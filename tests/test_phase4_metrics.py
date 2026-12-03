@@ -70,6 +70,17 @@ class TestPhase4Metrics(unittest.TestCase):
         self.assertEqual(stats['eligible_positive_classes'], [])
         self.assertIsNone(stats['macro_positive_dice'])
 
+    def test_binary_union_dice_multiclass(self):
+        # pred predicts class 2 where gt is class 1 -> per-class dice = 0, but binary union dice = 1.0
+        gt = np.zeros((4, 4, 4), dtype=np.uint8)
+        pred = np.zeros((4, 4, 4), dtype=np.uint8)
+        gt[1:3, 1:3, 1:3] = 1
+        pred[1:3, 1:3, 1:3] = 2
+        rec = case_segmentation_stats(pred, gt, num_classes=6)
+        self.assertAlmostEqual(rec['binary_union_dice'], 1.0)
+        agg = aggregate_segmentation_stats([rec])
+        self.assertAlmostEqual(agg['binary_union_dice'], 1.0)
+
 
 if __name__ == '__main__':
     unittest.main()

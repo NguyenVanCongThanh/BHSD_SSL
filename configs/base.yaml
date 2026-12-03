@@ -67,6 +67,7 @@ logging:
   val_gaussian: true
   val_surface_metrics: false
   val_tta: false
+  selection_metric: "val_mDice"  # "val_mDice" (default) or "macro_positive_dice" (recommended for multiclass)
   val_visualize: true
   num_vis_samples: 4
   visual_every_n_validations: 1

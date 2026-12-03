@@ -372,6 +372,7 @@ KNOWN_SECTION_KEYS = {
         'epoch_artifact_interval', 'artifact_keep_versions', 'artifact_cache_size',
         'artifact_cache_cleanup_interval', 'artifact_async_upload',
         'val_amp', 'val_gaussian', 'val_surface_metrics', 'val_tta', 'val_visualize',
+        'selection_metric',
         'num_vis_samples', 'visual_every_n_validations', 'visualization', 'val_eval_space', 'raw_gt_dir'
     }
 }
@@ -430,6 +431,8 @@ def validate_config(cfg_dict: Dict[str, Any]) -> None:
         raise ValueError('logging.hf_repo_id must be string or null')
     if 'artifact_backend' in logging_cfg and logging_cfg['artifact_backend'] not in ('huggingface', 'wandb', 'both', None):
         raise ValueError("logging.artifact_backend must be 'huggingface', 'wandb', 'both', or null")
+    if 'selection_metric' in logging_cfg and logging_cfg['selection_metric'] not in ('val_mDice', 'macro_positive_dice', None):
+        raise ValueError("logging.selection_metric must be 'val_mDice', 'macro_positive_dice', or null")
     if 'val_step_size' in logging_cfg and logging_cfg['val_step_size'] is not None:
         vss = logging_cfg['val_step_size']
         if not (_is_finite_number(vss) and 0.0 < vss <= 1.0):

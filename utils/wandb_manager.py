@@ -137,6 +137,7 @@ class WandbManager:
                 self.run.define_metric(prefix, step_metric='global_step')
             self.run.define_metric('val/mDice', step_metric='global_step', summary='max')
             self.run.define_metric('val/macro_positive_dice', step_metric='global_step', summary='max')
+            self.run.define_metric('val/binary_union_dice', step_metric='global_step', summary='max')
             self.run.define_metric('train/total', step_metric='global_step', summary='min')
             self.run_id = self.run.id
             self.entity = getattr(self.run, 'entity', None) or self.entity

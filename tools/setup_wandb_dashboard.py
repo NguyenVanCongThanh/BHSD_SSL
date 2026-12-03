@@ -68,8 +68,8 @@ def build_overview_workspace(
     )
     p_pos_macro = wr.LinePlot(
         x=step_metric,
-        y=["val/macro_positive_dice"],
-        title="Macro Positive Dice (Eligible Classes with Lesions)"
+        y=["val/macro_positive_dice", "val/binary_union_dice"] if len(classes) > 1 else ["val/macro_positive_dice"],
+        title="Macro Positive Dice & Binary Union Dice" if len(classes) > 1 else "Macro Positive Dice (Eligible Classes with Lesions)"
     )
     p_dice_class = wr.LinePlot(
         x=step_metric,

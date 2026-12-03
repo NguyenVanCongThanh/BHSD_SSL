@@ -199,3 +199,42 @@ class TestValidationCoordinator(unittest.TestCase):
         self.assertEqual(payload['val/predictions'], 'image')
         self.assertIs(payload['val/evaluation_table'], table)
         callbacks.publish_validation_state.assert_called_once_with(0.85, details)
+
+    def test_multiclass_selection_metric_macro_positive_and_binary_union_logged(self):
+        req, rt = self._build_request_and_runtime(best_dice=0.40)
+        req.selection_metric = 'macro_positive_dice'
+        rt.class_names = ['Background', 'EDH', 'IPH', 'IVH', 'SAH', 'SDH']
+        details = {
+            'macro_positive_dice': 0.52,
+            'binary_union_dice': 0.64,
+        }
+        saved_checkpoints = []
+        callbacks = ValidationCallbacks(
+            validate=MagicMock(return_value=(0.82, np.array([0.9, 0.8, 0.8, 0.8, 0.8]))),
+            save_checkpoint=lambda **kw: saved_checkpoints.append(kw),
+            cloud_latest_due=lambda it: False,
+            build_visual_payload=lambda r: {},
+            get_validation_details=lambda: details,
+            resume_training_mode=MagicMock(),
+            publish_validation_state=MagicMock(),
+        )
+        wandb_mgr = SimpleNamespace(
+            enabled=True,
+            update_summary=MagicMock(),
+            log_metrics=MagicMock(),
+            build_evaluation_table=MagicMock(return_value=None),
+        )
+        writer = MagicMock()
+
+        outcome = ValidationCoordinator().handle(
+            request=req, runtime=rt, callbacks=callbacks, writer=writer, wandb_manager=wandb_mgr
+        )
+
+        # Selected by macro_positive_dice (0.52), not inflated case-mean mDice (0.82)
+        self.assertAlmostEqual(outcome.best_dice, 0.52)
+        best_ckpt = [kw for kw in saved_checkpoints if kw['path'].endswith('best_model.pth')][0]
+        self.assertEqual(best_ckpt['extra_state']['selection_metric'], 'macro_positive_dice')
+        payload = wandb_mgr.log_metrics.call_args.args[0]
+        self.assertAlmostEqual(payload['val/macro_positive_dice'], 0.52)
+        self.assertAlmostEqual(payload['val/binary_union_dice'], 0.64)
+        self.assertAlmostEqual(payload['val/mDice'], 0.82)

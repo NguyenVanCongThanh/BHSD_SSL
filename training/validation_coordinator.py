@@ -29,6 +29,7 @@ class ValidationRequest:
     art_prefix: str
     latest_pth: str
     should_vis: bool
+    selection_metric: str = "val_mDice"
 
 
 @dataclass
@@ -101,9 +102,34 @@ class ValidationCoordinator:
         if is_main_process():
             class_names = runtime.class_names[1:]
             summary_str = format_dice_summary(per_class, class_names)
+            selection_metric = str(request.selection_metric or "val_mDice").strip()
+            macro_pos = details.get('macro_positive_dice') if details else None
+            if selection_metric == "macro_positive_dice":
+                if macro_pos is not None and np.isfinite(macro_pos):
+                    selection_score = float(macro_pos)
+                else:
+                    logging.warning(
+                        "selection_metric='macro_positive_dice' unavailable/non-finite at iter %d; falling back to val_mDice",
+                        request.iter_num,
+                    )
+                    selection_score = float(val_mdice)
+            elif selection_metric == "val_mDice":
+                selection_score = float(val_mdice)
+            else:
+                raise ValueError(
+                    f"Unsupported selection_metric: {selection_metric!r}. Expected 'val_mDice' or 'macro_positive_dice'."
+                )
+
+            extra_summary = []
+            if macro_pos is not None:
+                extra_summary.append(f"macroPos: {float(macro_pos):.4f}")
+            binary_union = details.get('binary_union_dice') if details else None
+            if binary_union is not None and len(runtime.class_names) > 2:
+                extra_summary.append(f"binUnion: {float(binary_union):.4f}")
+            extra_str = f" | {' | '.join(extra_summary)}" if extra_summary else ""
             end_msg = (
                 f"<<< [{request.phase} Validation] Iter {request.iter_num} | "
-                f"mDice: {val_mdice:.4f} (Best: {best_dice:.4f}) | {summary_str}"
+                f"mDice: {val_mdice:.4f}{extra_str} (Best [{selection_metric}]: {best_dice:.4f}) | {summary_str}"
             )
             logging.info(end_msg)
 
@@ -112,8 +138,8 @@ class ValidationCoordinator:
                 for c, d in enumerate(per_class):
                     writer.add_scalar(f'val/dice_{class_names[c]}', d, request.global_step)
 
-            if val_mdice > best_dice:
-                best_dice = val_mdice
+            if selection_score > best_dice:
+                best_dice = selection_score
                 best_pth = os.path.join(request.snap_dir, request.best_model_name)
                 callbacks.save_checkpoint(
                     path=best_pth,
@@ -125,7 +151,7 @@ class ValidationCoordinator:
                     aliases=["latest", "best"],
                     extra_state={
                         "checkpoint_kind": "best",
-                        "selection_metric": "val_mDice",
+                        "selection_metric": selection_metric,
                         "selected_iter": request.iter_num
                     }
                 )
@@ -138,15 +164,16 @@ class ValidationCoordinator:
                         phase=request.phase,
                         extra_state={
                             "checkpoint_kind": "best",
-                            "selection_metric": "val_mDice",
+                            "selection_metric": selection_metric,
                             "selected_iter": request.iter_num
                         }
                     )
-                logging.info(f"  [★ NEW BEST MODEL] Saved best model with mDice: {best_dice:.4f}")
+                logging.info(f"  [★ NEW BEST MODEL] Saved best model with {selection_metric}: {best_dice:.4f}")
                 wandb_manager.update_summary({
                     f'{request.phase}/best_mDice': best_dice,
                     f'{request.phase}/best_iter': request.iter_num,
-                    'best_mDice': best_dice
+                    'best_mDice': best_dice,
+                    'selection_metric': selection_metric,
                 })
 
             # Save latest checkpoint
@@ -172,11 +199,15 @@ class ValidationCoordinator:
             if request.should_vis and visual_samples:
                 val_log.update(callbacks.build_visual_payload(visual_samples))
 
-            macro_pos = details.get('macro_positive_dice') if details else None
             if macro_pos is not None:
                 val_log['val/macro_positive_dice'] = float(macro_pos)
                 if writer is not None:
                     writer.add_scalar('val/macro_positive_dice', float(macro_pos), request.global_step)
+
+            if binary_union is not None and len(runtime.class_names) > 2:
+                val_log['val/binary_union_dice'] = float(binary_union)
+                if writer is not None:
+                    writer.add_scalar('val/binary_union_dice', float(binary_union), request.global_step)
 
             if wandb_manager.enabled and details and details.get('per_class'):
                 eval_table = wandb_manager.build_evaluation_table(details, runtime.class_names)

@@ -536,6 +536,7 @@ class BaseMethod(abc.ABC):
             art_prefix=art_prefix,
             latest_pth=latest_pth,
             should_vis=should_vis,
+            selection_metric=str(getattr(self.cfg.logging, 'selection_metric', 'val_mDice') or 'val_mDice'),
         )
         runtime = ValidationRuntime(
             device=self.device,

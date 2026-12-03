@@ -171,7 +171,7 @@ def case_segmentation_stats(pred, gt, num_classes=6, spacing=None, compute_surfa
         classes.append({**surface, 'tp': tp, 'fp': fp, 'fn': fn,
                         'dice': 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else 1.,
                         'fp_ml': fp * voxel_ml if voxel_ml is not None else None})
-    return {'classes': classes}
+    return {'classes': classes, 'binary_union_dice': cal_binary_dice(pred, gt)}
 
 
 def aggregate_segmentation_stats(records):
@@ -214,6 +214,8 @@ def aggregate_segmentation_stats(records):
 
     result['macro_case_mean_dice'] = float(np.mean([item['dice_case_mean'] for item in result['per_class']])) if result['per_class'] else None
     result['macro_positive_dice'] = float(np.mean(positive_dices)) if positive_dices else None
+    union_vals = [r['binary_union_dice'] for r in records if r.get('binary_union_dice') is not None]
+    result['binary_union_dice'] = float(np.mean(union_vals)) if union_vals else None
     result['eligible_positive_classes'] = eligible_classes
     result['positive_support'] = positive_support
     return result
