@@ -1,10 +1,11 @@
-# Experiment Preset: BHSD Binary SWDL matching Original Codebase (~/SSL_method/SWDL, BSPC 2026)
+# Experiment Preset: BHSD Binary SWDL aligned with nnU-Net / FSL W&B Benchmark (Fold 0)
 # Notes:
-# - Matches train_SWDL.py defaults: binary (2 classes), patch_size [16, 64, 64], batch_size 32,
-#   labeled_bs 5 (single GPU; for 2x GPU DDP override --data.labeled_bs 6), batchnorm, has_dropout=true,
-#   SGD(lr=0.01, momentum=0.9, weight_decay=1e-4, nesterov=false), FP32 (amp=false), no grad clipping,
-#   legacy RandomRotFlip + uniform RandomCrop, and original_loss_mode=true with fixed consistency weight 1.0.
-# - Adjust data.labelnum to match 5% of your train split size (e.g., 8 for ~153 cases, 15 for ~300 cases).
+# - Aligns data, augmentation, normalization, optimizer, clipping, AMP, and validation with FSL (xlgxzpzw)
+#   and LeFeD (x36t5i6a) on W&B: patch_size [32, 256, 256], instancenorm, aug_preset=nnunet, extended_aug=true,
+#   foreground_prob=0.5, SGD(lr=0.01, momentum=0.99, nesterov=true, wd=3e-5, clip_norm=12.0), amp=true,
+#   val_gaussian=true, val_amp=true, labelnum=8, max_samples=154, labeled_sampling=stratified.
+# - Keeps SWDL original batch_size=32 (labeled_bs=6 for 2x GPU DDP; use --data.labeled_bs 5 on 1 GPU)
+#   and SWDL core mechanism (3-step feedback, Laplacian Pyramid decoder, has_dropout=true, original_loss_mode=true).
 experiment:
   name: "bhsd_swdl_binary_original_fold0"
   task: "binary"
@@ -12,7 +13,7 @@ experiment:
   fold: 0
   seed: 1337
   deterministic: true
-  amp: false
+  amp: true
 
 dataset: "bhsd_binary"
 
@@ -20,7 +21,7 @@ model:
   name: "swdl_net"
   in_channels: 1
   n_filters: 16
-  normalization: "batchnorm"
+  normalization: "instancenorm"
   has_dropout: true
   has_residual: false
 
@@ -28,10 +29,10 @@ method:
   name: "swdl"
   optimizer: "sgd"
   base_lr: 0.01
-  momentum: 0.9
-  nesterov: false
-  weight_decay: 0.0001
-  clip_norm: 0.0
+  momentum: 0.99
+  nesterov: true
+  weight_decay: 0.00003
+  clip_norm: 12.0
   lr_scheduler: "poly"
   poly_power: 0.9
   max_iteration: 15000
@@ -44,18 +45,19 @@ method:
   original_loss_mode: true
 
 data:
-  patch_size: [16, 64, 64]
+  patch_size: [32, 256, 256]
   batch_size: 32
-  labeled_bs: 5
-  labelnum: 15
-  labeled_sampling: "first"
-  aug_preset: "legacy"
-  extended_aug: false
-  foreground_prob: 0.0
+  labeled_bs: 6
+  labelnum: 8
+  max_samples: 154
+  labeled_sampling: "stratified"
+  aug_preset: "nnunet"
+  extended_aug: true
+  foreground_prob: 0.5
 
 logging:
   val_interval: 500
   save_interval: 1000
   val_step_size: 0.5
-  val_gaussian: false
-  val_amp: false
+  val_gaussian: true
+  val_amp: true
