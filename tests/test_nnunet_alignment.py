@@ -176,6 +176,50 @@ class TestNNUNetAlignment(unittest.TestCase):
         s_out = scaler({"image": neg_vol, "label": np.zeros((12, 24, 24), dtype=np.int64)})["image"]
         self.assertLessEqual(float(s_out[0, 0, 0]), -1.9)
 
+    def test_nnunet_padded_precrop_preserves_foreground_and_handles_all_shapes(self):
+        from data.transforms3d import compute_precrop_size
+
+        self.assertEqual(compute_precrop_size((16, 64, 64), (0.7, 1.4), True), (23, 130, 130))
+
+        # 1. Foreground near border must still appear inside final patch when foreground_prob=1.0
+        pipeline_fg = build_bhsd_transforms(
+            patch_size=(16, 64, 64),
+            extended_aug=True,
+            foreground_prob=1.0,
+            aug_preset="nnunet",
+        )
+        np.random.seed(42)
+        vol = np.random.randn(36, 200, 200).astype(np.float32)
+        lbl = np.zeros((36, 200, 200), dtype=np.int64)
+        lbl[0:4, 0:6, 0:6] = 1  # lesion directly at corner boundary
+        for _ in range(5):
+            out = pipeline_fg({"image": vol.copy(), "label": lbl.copy()})
+            self.assertEqual(tuple(out["image"].shape), (1, 16, 64, 64))
+            self.assertEqual(tuple(out["label"].shape), (16, 64, 64))
+            self.assertNotIn("_precrop_centered", out)
+            self.assertGreater(int((out["label"] > 0).sum()), 0)
+
+        # 2. Volume smaller than patch_size pads cleanly without crashing
+        small_vol = np.random.randn(10, 48, 48).astype(np.float32)
+        small_lbl = np.zeros((10, 48, 48), dtype=np.int64)
+        small_lbl[4:6, 20:24, 20:24] = 1
+        out_small = pipeline_fg({"image": small_vol, "label": small_lbl})
+        self.assertEqual(tuple(out_small["image"].shape), (1, 16, 64, 64))
+        self.assertEqual(tuple(out_small["label"].shape), (16, 64, 64))
+        self.assertNotIn("_precrop_centered", out_small)
+
+        # 3. Large patch_size where precrop >= volume still produces valid random crops
+        pipeline_large = build_bhsd_transforms(
+            patch_size=(16, 64, 64),
+            extended_aug=True,
+            foreground_prob=0.0,
+            aug_preset="nnunet",
+        )
+        out_large = pipeline_large({"image": np.random.randn(20, 80, 80).astype(np.float32),
+                                    "label": np.zeros((20, 80, 80), dtype=np.int64)})
+        self.assertEqual(tuple(out_large["image"].shape), (1, 16, 64, 64))
+        self.assertNotIn("_precrop_centered", out_large)
+
     def test_experiment_configs_and_kaggle_presets_aligned(self):
         presets = [
             "configs/experiments/bhsd_supervised_vnet_opt1_fold0.yaml",

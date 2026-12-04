@@ -51,6 +51,9 @@ from data.transforms3d import (
     RandomRotFlip,
     RandomAxialRotate3D,
     RandomCrop,
+    CenterCrop,
+    RandomPaddedPreCrop,
+    compute_precrop_size,
     ToTensor,
     RandomScaling3D,
     GaussianBlur3D,
@@ -136,22 +139,41 @@ def build_bhsd_transforms(
 
     if preset == "nnunet":
         mirror_z = bool(resolved_aug.get('mirror_z', True))
-        aug_list = [RandomRotFlip(mirror_z=mirror_z)]
         if extended_aug:
             deg = float(resolved_aug.get('rotation_deg', 180.0))
-            aug_list.extend([
+            rot_prob = float(resolved_aug['rotation_prob'])
+            scale_range = tuple(resolved_aug['scale_range'])
+            scale_prob = float(resolved_aug['scale_prob'])
+            precrop_size = compute_precrop_size(
+                patch_size=patch_size,
+                scale_range=scale_range if scale_prob > 0.0 else (1.0, 1.0),
+                has_axial_rotation=(rot_prob > 0.0 and deg > 0.0),
+            )
+            aug_list = [
+                RandomPaddedPreCrop(
+                    patch_size=patch_size,
+                    precrop_size=precrop_size,
+                    foreground_prob=fg_prob,
+                    pad_to_min=True,
+                ),
+                RandomRotFlip(mirror_z=mirror_z),
                 RandomAxialRotate3D(
                     deg_range=(-deg, deg),
-                    prob=float(resolved_aug['rotation_prob']),
+                    prob=rot_prob,
                     pad_to_min=True,
                 ),
                 RandomScaling3D(
-                    scale_range=tuple(resolved_aug['scale_range']),
-                    prob=float(resolved_aug['scale_prob']),
+                    scale_range=scale_range,
+                    prob=scale_prob,
                     pad_to_min=True,
                 ),
-            ])
-        aug_list.append(RandomCrop(patch_size, foreground_prob=fg_prob, pad_to_min=True))
+                CenterCrop(patch_size, pad_to_min=True),
+            ]
+        else:
+            aug_list = [
+                RandomRotFlip(mirror_z=mirror_z),
+                RandomCrop(patch_size, foreground_prob=fg_prob, pad_to_min=True),
+            ]
         if extended_aug:
             aug_list.extend([
                 GaussianNoise(

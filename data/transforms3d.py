@@ -3,6 +3,7 @@
 """
 
 from typing import Tuple, Dict, Optional
+import math
 import numpy as np
 import torch
 import torch.nn.functional as F
@@ -26,6 +27,9 @@ class RandomRotFlip(object):
         k = np.random.randint(0, 4)
         image = np.rot90(image, k, axes=(1, 2))
         label = np.rot90(label, k, axes=(1, 2))
+        if '_precrop_centered' in sample and (k % 2 == 1):
+            cz, cy, cx = sample['_precrop_centered']
+            sample['_precrop_centered'] = (cz, cx, cy)
 
         if self.mirror_z:
             # Independent mirroring across all 3 axes (nnU-Net 3D MirrorTransform)
@@ -165,10 +169,142 @@ class RandomCrop(object):
         return sample
 
 
+def compute_precrop_size(
+    patch_size: Tuple[int, int, int],
+    scale_range: Tuple[float, float] = (0.7, 1.4),
+    has_axial_rotation: bool = True,
+) -> Tuple[int, int, int]:
+    """
+    Compute the minimum padded pre-crop box (Z, Y, X) around a target center so that
+    in-plane axial rotation and 3D scaling never expose artificial border padding
+    inside the final `patch_size` crop (following nnU-Net v2's pre-crop design).
+    """
+    pz, py, px = (int(patch_size[0]), int(patch_size[1]), int(patch_size[2]))
+    s_min = max(min(float(scale_range[0]), 1.0), 0.1)
+    cz = int(math.ceil(pz / s_min))
+    if has_axial_rotation:
+        diag_xy = math.hypot(py, px)
+        cxy = int(math.ceil(diag_xy / s_min))
+        return (cz, cxy, cxy)
+    cy = int(math.ceil(py / s_min))
+    cx = int(math.ceil(px / s_min))
+    return (cz, cy, cx)
+
+
+class RandomPaddedPreCrop(object):
+    """
+    nnU-Net v2-style padded pre-crop executed BEFORE expensive 3D rotation/scaling.
+    Selects a crop center using `foreground_prob` (foreground oversampling), then slices
+    a padded box of size `min(precrop_size[d], vol_shape[d])` centered on that point so
+    that downstream 3D rotation/scaling operate on a small local region instead of the
+    entire CT volume. Pair with `CenterCrop(patch_size, pad_to_min=True)` afterwards.
+    """
+    def __init__(
+        self,
+        patch_size: Tuple[int, int, int],
+        precrop_size: Tuple[int, int, int],
+        foreground_prob: float = DEFAULT_FOREGROUND_OVERSAMPLE_PROB,
+        jitter_z: int = DEFAULT_CROP_JITTER_Z,
+        jitter_xy: int = DEFAULT_CROP_JITTER_XY,
+        pad_to_min: bool = True,
+    ):
+        self.patch_size = tuple(int(v) for v in patch_size)
+        self.precrop_size = tuple(int(v) for v in precrop_size)
+        self.foreground_prob = float(foreground_prob)
+        self.jitter_z = int(jitter_z)
+        self.jitter_xy = int(jitter_xy)
+        self.pad_to_min = bool(pad_to_min)
+
+    def __call__(self, sample: Dict) -> Dict:
+        image, label = sample['image'], sample['label']
+        vol_shape = image.shape  # (Z, Y, X)
+
+        force_fg = (np.random.random() < self.foreground_prob)
+        fg_coords = None
+        if force_fg and np.any(label > 0):
+            fg_coords = np.argwhere(label > 0)
+
+        if fg_coords is not None and len(fg_coords) > 0:
+            target_idx = np.random.randint(0, len(fg_coords))
+            cz, cy, cx = [int(v) for v in fg_coords[target_idx]]
+            max_jz = min(self.jitter_z, max(self.patch_size[0] // 2 - 1, 0))
+            max_jy = min(self.jitter_xy, max(self.patch_size[1] // 2 - 1, 0))
+            max_jx = min(self.jitter_xy, max(self.patch_size[2] // 2 - 1, 0))
+            if max_jz > 0:
+                cz += int(np.random.randint(-max_jz, max_jz + 1))
+            if max_jy > 0:
+                cy += int(np.random.randint(-max_jy, max_jy + 1))
+            if max_jx > 0:
+                cx += int(np.random.randint(-max_jx, max_jx + 1))
+            centers = (
+                max(0, min(cz, vol_shape[0] - 1)),
+                max(0, min(cy, vol_shape[1] - 1)),
+                max(0, min(cx, vol_shape[2] - 1)),
+            )
+            used_fg = True
+        else:
+            # Uniformly sample a valid target patch center inside the volume
+            c_list = []
+            for d in range(3):
+                low = min(self.patch_size[d] // 2, vol_shape[d] - 1)
+                high = max(vol_shape[d] - (self.patch_size[d] - self.patch_size[d] // 2), low)
+                c_list.append(int(np.random.randint(low, high + 1)))
+            centers = (c_list[0], c_list[1], c_list[2])
+            used_fg = False
+
+        box_shape = tuple(min(self.precrop_size[d], vol_shape[d]) for d in range(3))
+
+        # Fast path: no dimension cropped and no foreground re-centering needed
+        if (not used_fg) and box_shape == vol_shape:
+            sample['_precrop_centered'] = (False, False, False)
+            return sample
+
+        pad_widths = []
+        slices = []
+        centered_flags = []
+        for d in range(3):
+            vd = vol_shape[d]
+            bd = box_shape[d]
+            if (not used_fg) and bd == vd:
+                pad_widths.append((0, 0))
+                slices.append(slice(0, vd))
+                centered_flags.append(False)
+                continue
+
+            start = centers[d] - bd // 2
+            end = start + bd
+            if used_fg:
+                # Keep the chosen foreground center exactly at box center even near borders
+                pl = max(0, -start)
+                pr = max(0, end - vd)
+                pad_widths.append((pl, pr))
+                slices.append(slice(start + pl, end + pl))
+                centered_flags.append(True)
+            else:
+                start = max(0, min(start, vd - bd))
+                pad_widths.append((0, 0))
+                slices.append(slice(start, start + bd))
+                centered_flags.append(True)
+
+        if any(pl > 0 or pr > 0 for pl, pr in pad_widths):
+            pad_val = float(image.min()) if self.pad_to_min else 0
+            image = np.pad(image, pad_widths, mode='constant', constant_values=pad_val)
+            label = np.pad(label, pad_widths, mode='constant', constant_values=0)
+
+        sample['image'] = image[slices[0], slices[1], slices[2]]
+        sample['label'] = label[slices[0], slices[1], slices[2]]
+        sample['_precrop_centered'] = (centered_flags[0], centered_flags[1], centered_flags[2])
+        return sample
+
+
 class CenterCrop(object):
-    """Center crop of a 3D volume to target output_size (Z, Y, X)."""
-    def __init__(self, output_size: Tuple[int, int, int]):
+    """Center crop of a 3D volume to target output_size (Z, Y, X).
+    When paired with RandomPaddedPreCrop, axes that were not pre-cropped around a center
+    are randomly cropped to preserve uniform spatial coverage.
+    """
+    def __init__(self, output_size: Tuple[int, int, int], pad_to_min: bool = False):
         self.output_size = output_size
+        self.pad_to_min = bool(pad_to_min)
 
     def __call__(self, sample: Dict) -> Dict:
         image, label = sample['image'], sample['label']
@@ -182,13 +318,15 @@ class CenterCrop(object):
             pad_z = (pz // 2, pz - pz // 2)
             pad_y = (py // 2, py - py // 2)
             pad_x = (px // 2, px - px // 2)
-            image = np.pad(image, [pad_z, pad_y, pad_x], mode='constant', constant_values=0)
+            pad_val = float(image.min()) if self.pad_to_min else 0
+            image = np.pad(image, [pad_z, pad_y, pad_x], mode='constant', constant_values=pad_val)
             label = np.pad(label, [pad_z, pad_y, pad_x], mode='constant', constant_values=0)
             z, y, x = image.shape
 
-        z1 = (z - self.output_size[0]) // 2
-        y1 = (y - self.output_size[1]) // 2
-        x1 = (x - self.output_size[2]) // 2
+        centered = sample.pop('_precrop_centered', (True, True, True))
+        z1 = (z - self.output_size[0]) // 2 if centered[0] else int(np.random.randint(0, max(z - self.output_size[0] + 1, 1)))
+        y1 = (y - self.output_size[1]) // 2 if centered[1] else int(np.random.randint(0, max(y - self.output_size[1] + 1, 1)))
+        x1 = (x - self.output_size[2]) // 2 if centered[2] else int(np.random.randint(0, max(x - self.output_size[2] + 1, 1)))
 
         sample['image'] = image[
             z1:z1 + self.output_size[0],
