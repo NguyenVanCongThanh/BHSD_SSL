@@ -138,7 +138,7 @@ def build_bhsd_transforms(
     fg_prob = DEFAULT_FOREGROUND_OVERSAMPLE_PROB if foreground_prob is None else float(foreground_prob)
 
     if preset == "nnunet":
-        mirror_z = bool(resolved_aug.get('mirror_z', True))
+        mirror_z = bool(resolved_aug.get('mirror_z', False))
         if extended_aug:
             deg = float(resolved_aug.get('rotation_deg', 180.0))
             rot_prob = float(resolved_aug['rotation_prob'])

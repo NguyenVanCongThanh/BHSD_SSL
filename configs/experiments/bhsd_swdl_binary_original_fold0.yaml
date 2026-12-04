@@ -55,6 +55,7 @@ data:
   aug_preset: "nnunet"
   extended_aug: true
   foreground_prob: 0.5
+  aug_mirror_z: false
 
 logging:
   val_interval: 500

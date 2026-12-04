@@ -126,7 +126,7 @@ DEFAULT_AUGMENTATION_CONFIG: Dict[str, object] = {
     "lowres_scale_range": (0.5, 1.0),
     "lowres_prob": 0.25,
     "invert_gamma_prob": 0.1,
-    "mirror_z": True,
+    "mirror_z": False,
 }
 
 
