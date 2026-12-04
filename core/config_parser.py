@@ -357,7 +357,7 @@ KNOWN_SECTION_KEYS = {
         'ema_decay', 'ema_schedule', 'u_weight', 'temperature', 'threshold',
         'warmup_epochs', 'warmup_iters', 'min_lr', 'nesterov', 'betas', 'eps',
         'loss_name', 'aux_loss_weight', 'optimizer',
-        'feedback_steps', 'feedback_scale', 'feedback_update_mode', 'ds_weights', 'ds_loss_weight',
+        'feedback_steps', 'feedback_scale', 'feedback_update_mode', 'ds_weights', 'ds_loss_weight', 'original_loss_mode',
         'loss_type', 'tversky_alpha', 'tversky_beta', 'focal_gamma', 'ds_rampdown_start',
         'batch_dice', 'ds_zero_lowest_scale', 'ds_downsample_target',
         'mc_t', 'mc_noise_std', 'mc_noise_clamp', 'uncertainty_min_ratio', 'uncertainty_max_ratio',
@@ -557,8 +557,11 @@ def validate_config(cfg_dict: Dict[str, Any]) -> None:
             raise ValueError(f"method.base_lr must be positive finite float, got {lr}")
     if 'clip_norm' in method and method['clip_norm'] is not None:
         cn = method['clip_norm']
-        if not (_is_finite_number(cn) and cn > 0):
-            raise ValueError(f"method.clip_norm must be positive finite float, got {cn}")
+        if not (_is_finite_number(cn) and cn >= 0):
+            raise ValueError(f"method.clip_norm must be non-negative finite float (0 disables clipping), got {cn}")
+    if 'original_loss_mode' in method and method['original_loss_mode'] is not None:
+        if not isinstance(method['original_loss_mode'], bool):
+            raise ValueError(f"method.original_loss_mode must be boolean, got {method['original_loss_mode']!r}")
     for w_key in ('consistency_dice_weight', 'consistency_mse_weight', 'sup_ce_weight', 'sup_dice_weight'):
         if w_key in method and method[w_key] is not None:
             wv = method[w_key]

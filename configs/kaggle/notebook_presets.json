@@ -298,6 +298,36 @@
         "extra_cli_lines": []
       }
     }
+  },
+  "swdl": {
+    "defaults": {
+      "fold_id": 0,
+      "task": "binary",
+      "labelnum": 8,
+      "max_samples": 2200,
+      "labeled_sampling": "first",
+      "val_interval": 500,
+      "save_interval": 1000,
+      "wandb_project": "BHSD_SWDL"
+    },
+    "aliases": {
+      "original": "default",
+      "swdl": "default"
+    },
+    "settings": {
+      "default": {
+        "model_name": "swdl_net",
+        "batch_size": 32,
+        "labeled_bs": 6,
+        "max_iter": 15000,
+        "val_stride_xy": 32,
+        "val_stride_z": 8,
+        "patch_size_eval": ["16", "64", "64"],
+        "config_file": "configs/experiments/bhsd_swdl_binary_original_fold0.yaml",
+        "arch_desc": "- **Kiến trúc SWDL 5-Stage Dual-Decoder với Deep Laplacian Pyramid (`swdl_net`, BSPC 2026)**: BatchNorm3d, Dropout, Feedback 3 bước, patch [16, 64, 64], batch_size 32, SGD(lr=0.01, momentum=0.9, wd=1e-4, nesterov=False), FP32, original_loss_mode=True (SquaredDice + CE) khớp cấu hình gốc `~/SSL_method/SWDL`.\n",
+        "extra_cli_lines": []
+      }
+    }
   }
 }
 

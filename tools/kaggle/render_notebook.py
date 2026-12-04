@@ -30,6 +30,7 @@ NOTEBOOK_TYPE_TO_METHOD: Dict[str, Tuple[str, str]] = {
     "mean_teacher": ("mean_teacher", "default"),
     "pick": ("pick", "default"),
     "lefed": ("lefed", "vnet5"),
+    "swdl": ("swdl", "default"),
     "supervised": ("supervised", "opt1_nnunet"),
     "supervised_vnet": ("supervised", "vnet"),
     "supervised_vnet_v2": ("supervised", "vnet_v2"),
@@ -93,6 +94,24 @@ _METHOD_METADATA: Dict[str, Dict[str, Any]] = {
         "timestamp_fmt": "%Y%m%d_%H%M%S",
         "ckpt_candidates": ("best_model.pth", "checkpoint_latest.pth"),
         "default_setting": "vnet5",
+    },
+    "swdl": {
+        "title": "# MedSSL-BHSD: SWDL Semi-Supervised Segmentation on Kaggle GPU\n",
+        "subtitle": (
+            "3D brain hemorrhage segmentation using **SWDL (Stratum-Wise Difference Learning "
+            "with Deep Laplacian Pyramid, BSPC 2026)** matching original repository settings.\n"
+        ),
+        "locate_mode": "mt",
+        "with_magic_cd": True,
+        "clone_timeout": 120,
+        "clone_non_interactive": True,
+        "gpu_detailed": True,
+        "verify_viewer": True,
+        "step_headings": True,
+        "train_heading": "### Step 6: Train SWDL End-to-End",
+        "timestamp_fmt": "%Y%m%d_%H%M%S",
+        "ckpt_candidates": ("best_model.pth", "checkpoint_latest.pth"),
+        "default_setting": "default",
     },
     "pick": {
         "title": "# MedSSL-BHSD: PICK Semi-Supervised Segmentation on Dual GPU T4 (Kaggle)\n",
@@ -440,6 +459,12 @@ def _build_exp_name_line(
         task_tag = "bin" if task == "binary" else "mc"
         gpu_tag = "1gpu" if options.single_gpu else "ddp"
         name_parts = ["lefed", canonical_setting, task_tag, f"f{fold_id}", gpu_tag, f"lbl{int(labelnum)}", f"i{max_iter}"]
+        return f"EXP_NAME = f{json.dumps('_'.join(name_parts) + '_{RUN_TIMESTAMP}')}\n"
+
+    if method_key == "swdl":
+        task_tag = "bin" if task == "binary" else "mc"
+        gpu_tag = "1gpu" if options.single_gpu else "ddp"
+        name_parts = ["swdl", canonical_setting, task_tag, f"f{fold_id}", gpu_tag, f"lbl{int(labelnum)}", f"i{max_iter}"]
         return f"EXP_NAME = f{json.dumps('_'.join(name_parts) + '_{RUN_TIMESTAMP}')}\n"
 
     if method_key == "mean_teacher":

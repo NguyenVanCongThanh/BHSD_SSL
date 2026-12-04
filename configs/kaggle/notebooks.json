@@ -177,6 +177,22 @@
       ],
       "description": "Huấn luyện LeFeD Semi-Supervised Segmentation (5-Stage Dual-Decoder Feedback) trên Dual GPU T4"
     },
+    "swdl": {
+      "slug": "kaggle-bhsd-swdl-dual-gpu",
+      "title": "kaggle_bhsd_swdl_dual_gpu",
+      "code_file": "kaggle_bhsd_swdl_dual_gpu.ipynb",
+      "generator_script": "tools/generate_swdl_notebook.py",
+      "language": "python",
+      "kernel_type": "notebook",
+      "is_private": true,
+      "enable_gpu": true,
+      "enable_tpu": false,
+      "enable_internet": true,
+      "dataset_sources": [
+        "thnhnguynvncng/bhsd-fold0-optimal"
+      ],
+      "description": "Huấn luyện SWDL Semi-Supervised Segmentation (5-Stage Dual-Decoder Deep Laplacian Pyramid, cấu hình gốc BSPC 2026) trên Kaggle GPU"
+    },
     "nnunet_plan": {
       "slug": "kaggle-bhsd-nnunet-plan",
       "title": "kaggle_bhsd_nnunet_plan",

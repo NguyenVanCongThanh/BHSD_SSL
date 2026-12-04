@@ -64,6 +64,7 @@ class NotebookBuilder:
         supported_resume_notebooks = (
             "mean_teacher",
             "lefed",
+            "swdl",
             "supervised",
             "supervised_vnet",
             "supervised_vnet_v2",

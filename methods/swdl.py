@@ -47,6 +47,7 @@ class SWDLMethod(BaseMethod):
         self.feedback_steps = int(getattr(self.cfg.method, 'feedback_steps', 3))
         self.feedback_scale = float(getattr(self.cfg.method, 'feedback_scale', 1e-3))
         self.ds_weights = getattr(self.cfg.method, 'ds_weights', DEFAULT_SWDL_DS_WEIGHTS)
+        self.original_loss_mode = bool(getattr(self.cfg.method, 'original_loss_mode', False))
 
         sup_ce_cfg = getattr(self.cfg.method, 'sup_ce_weight', None)
         sup_dice_cfg = getattr(self.cfg.method, 'sup_dice_weight', None)
@@ -63,6 +64,21 @@ class SWDLMethod(BaseMethod):
         return self.consistency * compute_rampup_factor(
             iter_num, epoch, self.consistency_rampup, self.consistency_rampup_unit
         )
+
+    @staticmethod
+    def _squared_dice_loss(logits: torch.Tensor, target: torch.Tensor, smooth: float = 1e-5) -> torch.Tensor:
+        """Original SWDL squared-denominator foreground Dice loss (losses.dice_loss)."""
+        probs = F.softmax(logits.float(), dim=1)
+        num_fg = probs.shape[1] - 1
+        loss_sum = torch.tensor(0.0, device=logits.device, dtype=torch.float32)
+        for cls_idx in range(1, probs.shape[1]):
+            score = probs[:, cls_idx]
+            tgt = (target == cls_idx).float()
+            intersect = torch.sum(score * tgt)
+            y_sum = torch.sum(tgt * tgt)
+            z_sum = torch.sum(score * score)
+            loss_sum = loss_sum + (1.0 - (2.0 * intersect + smooth) / (z_sum + y_sum + smooth))
+        return loss_sum / max(num_fg, 1)
 
     def _feedback_steps(
         self,
@@ -97,24 +113,33 @@ class SWDLMethod(BaseMethod):
             out2_lab = outputs2[:self.labeled_bs]
             target_lab = label_batch[:self.labeled_bs]
 
-            l_ce1 = F.cross_entropy(out1_lab, target_lab)
-            l_dice1 = self.dice_loss(out1_lab, target_lab)
-            loss_sup1 = self.sup_ce_weight * l_ce1 + self.sup_dice_weight * l_dice1
+            if self.original_loss_mode:
+                # Original SWDL: Squared-Dice on Decoder 1 + Cross-Entropy on Decoder 2
+                loss_sup1 = self._squared_dice_loss(out1_lab, target_lab)
+                loss_sup2 = F.cross_entropy(out2_lab, target_lab)
+                loss_sup = loss_sup1 + loss_sup2
+            else:
+                l_ce1 = F.cross_entropy(out1_lab, target_lab)
+                l_dice1 = self.dice_loss(out1_lab, target_lab)
+                loss_sup1 = self.sup_ce_weight * l_ce1 + self.sup_dice_weight * l_dice1
 
-            l_ce2 = F.cross_entropy(out2_lab, target_lab)
-            l_dice2 = self.dice_loss(out2_lab, target_lab)
-            loss_sup2 = self.sup_ce_weight * l_ce2 + self.sup_dice_weight * l_dice2
+                l_ce2 = F.cross_entropy(out2_lab, target_lab)
+                l_dice2 = self.dice_loss(out2_lab, target_lab)
+                loss_sup2 = self.sup_ce_weight * l_ce2 + self.sup_dice_weight * l_dice2
 
-            loss_sup = loss_sup1 + loss_sup2
+                loss_sup = loss_sup1 + loss_sup2
 
             # 2. Multi-level deep supervision
             loss_ds = torch.tensor(0.0, device=self.device)
             for ds_idx, ds_out in enumerate(deep_outs):
                 ds_lab = ds_out[:self.labeled_bs]
                 w = self.ds_weights[ds_idx] if ds_idx < len(self.ds_weights) else 0.1
-                l_ce = F.cross_entropy(ds_lab, target_lab)
-                l_dice = self.dice_loss(ds_lab, target_lab)
-                loss_ds = loss_ds + w * (self.sup_ce_weight * l_ce + self.sup_dice_weight * l_dice)
+                if self.original_loss_mode:
+                    loss_ds = loss_ds + w * self._squared_dice_loss(ds_lab, target_lab)
+                else:
+                    l_ce = F.cross_entropy(ds_lab, target_lab)
+                    l_dice = self.dice_loss(ds_lab, target_lab)
+                    loss_ds = loss_ds + w * (self.sup_ce_weight * l_ce + self.sup_dice_weight * l_dice)
 
             # 3. Stratum-wise consistency between Decoder 1 and Decoder 2
             prob1 = F.softmax(outputs1, dim=1)

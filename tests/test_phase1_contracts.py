@@ -272,6 +272,53 @@ class TestSWDLContracts(unittest.TestCase):
             for key in ("total", "supervised", "consistency", "weight"):
                 self.assertIn(key, logs)
 
+    def test_swdl_original_loss_mode_and_unclipped_gradients(self):
+        from core.config_parser import load_config
+        from methods.swdl import SWDLMethod
+        from models.backbones.swdl_net import SWDLNet
+
+        # 1. Verify preset loads cleanly and validates against SWDLNet signature
+        preset_cfg = load_config(config_path="configs/experiments/bhsd_swdl_binary_original_fold0.yaml")
+        self.assertEqual(preset_cfg.experiment.task, "binary")
+        self.assertEqual(int(preset_cfg.experiment.num_classes), 2)
+        self.assertFalse(bool(preset_cfg.experiment.amp))
+        self.assertFalse(bool(preset_cfg.method.nesterov))
+        self.assertTrue(bool(preset_cfg.method.original_loss_mode))
+        self.assertEqual(float(preset_cfg.method.clip_norm), 0.0)
+        spec = model_spec_from_config(preset_cfg.to_dict(), num_classes=2)
+        self.assertEqual(spec["name"], "swdl_net")
+        self.assertEqual(spec["kwargs"]["normalization"], "batchnorm")
+        self.assertTrue(spec["kwargs"]["has_dropout"])
+
+        # 2. Verify original_loss_mode + clip_norm=0.0 updates parameters without zeroing gradients
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Config({
+                "data": {"batch_size": 4, "labeled_bs": 2, "task": "binary", "num_classes": 2, "patch_size": [16, 16, 16]},
+                "model": {"name": "swdl_net", "normalization": "batchnorm", "has_dropout": True},
+                "method": {
+                    "name": "swdl",
+                    "feedback_steps": 2,
+                    "consistency": 1.0,
+                    "consistency_rampup": 0.0,
+                    "consistency_rampup_unit": "epoch",
+                    "original_loss_mode": True,
+                    "clip_norm": 0.0,
+                    "nesterov": False,
+                },
+                "experiment": {"exp_dir": tmp, "name": "swdl_orig_test", "amp": False, "resume": False},
+                "logging": {"val_interval": 10, "save_interval": 10},
+            })
+            model = SWDLNet(in_channels=1, num_classes=2, n_filters=4, normalization="batchnorm", has_dropout=True)
+            trainer = _build_trainer(SWDLMethod, cfg, model=model, shape=(16, 16, 16))
+            before = model.decoder1.out_conv.weight.detach().clone()
+            loss, logs = trainer.optimize_batch(_make_batch(shape=(16, 16, 16)), iter_num=0)
+            self.assertTrue(torch.isfinite(loss))
+            self.assertAlmostEqual(logs["weight"], 1.0, places=6)
+            self.assertFalse(
+                torch.equal(before, model.decoder1.out_conv.weight.detach()),
+                "clip_norm=0.0 must disable clipping rather than zeroing gradients",
+            )
+
 
 class TestURPCAndRampupContracts(unittest.TestCase):
     def test_urpc_rejects_single_scale_output_and_5stage_vnet(self):

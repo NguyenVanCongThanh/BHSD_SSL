@@ -75,9 +75,10 @@ class GradientHandler:
                     raise FloatingPointError(f'GradScaler scale underflow at iteration {iter_num}: model or loss diverged')
                 return False
             else:
-                for m in self.models:
-                    raw_m = get_raw_model(m)
-                    torch.nn.utils.clip_grad_norm_(raw_m.parameters(), max_norm=self.clip_norm)
+                if self.clip_norm is not None and self.clip_norm > 0:
+                    for m in self.models:
+                        raw_m = get_raw_model(m)
+                        torch.nn.utils.clip_grad_norm_(raw_m.parameters(), max_norm=self.clip_norm)
 
                 for optimizer in self.optimizers:
                     self.scaler.step(optimizer)
@@ -88,9 +89,10 @@ class GradientHandler:
                 return True
         else:
             loss.backward()
-            for m in self.models:
-                raw_m = get_raw_model(m)
-                torch.nn.utils.clip_grad_norm_(raw_m.parameters(), max_norm=self.clip_norm)
+            if self.clip_norm is not None and self.clip_norm > 0:
+                for m in self.models:
+                    raw_m = get_raw_model(m)
+                    torch.nn.utils.clip_grad_norm_(raw_m.parameters(), max_norm=self.clip_norm)
 
             finite = torch.ones((), device=self.device, dtype=torch.int32)
             for optimizer in self.optimizers:

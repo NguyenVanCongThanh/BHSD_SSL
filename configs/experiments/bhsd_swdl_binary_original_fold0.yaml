@@ -1,0 +1,61 @@
+# Experiment Preset: BHSD Binary SWDL matching Original Codebase (~/SSL_method/SWDL, BSPC 2026)
+# Notes:
+# - Matches train_SWDL.py defaults: binary (2 classes), patch_size [16, 64, 64], batch_size 32,
+#   labeled_bs 5 (single GPU; for 2x GPU DDP override --data.labeled_bs 6), batchnorm, has_dropout=true,
+#   SGD(lr=0.01, momentum=0.9, weight_decay=1e-4, nesterov=false), FP32 (amp=false), no grad clipping,
+#   legacy RandomRotFlip + uniform RandomCrop, and original_loss_mode=true with fixed consistency weight 1.0.
+# - Adjust data.labelnum to match 5% of your train split size (e.g., 8 for ~153 cases, 15 for ~300 cases).
+experiment:
+  name: "bhsd_swdl_binary_original_fold0"
+  task: "binary"
+  num_classes: 2
+  fold: 0
+  seed: 1337
+  deterministic: true
+  amp: false
+
+dataset: "bhsd_binary"
+
+model:
+  name: "swdl_net"
+  in_channels: 1
+  n_filters: 16
+  normalization: "batchnorm"
+  has_dropout: true
+  has_residual: false
+
+method:
+  name: "swdl"
+  optimizer: "sgd"
+  base_lr: 0.01
+  momentum: 0.9
+  nesterov: false
+  weight_decay: 0.0001
+  clip_norm: 0.0
+  lr_scheduler: "poly"
+  poly_power: 0.9
+  max_iteration: 15000
+  consistency: 1.0
+  consistency_rampup: 0.0
+  consistency_rampup_unit: "epoch"
+  feedback_steps: 3
+  feedback_scale: 0.001
+  ds_weights: [0.8, 0.6, 0.4, 0.2, 0.1]
+  original_loss_mode: true
+
+data:
+  patch_size: [16, 64, 64]
+  batch_size: 32
+  labeled_bs: 5
+  labelnum: 15
+  labeled_sampling: "first"
+  aug_preset: "legacy"
+  extended_aug: false
+  foreground_prob: 0.0
+
+logging:
+  val_interval: 500
+  save_interval: 1000
+  val_step_size: 0.5
+  val_gaussian: false
+  val_amp: false
