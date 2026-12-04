@@ -455,11 +455,14 @@ def build_bhsd_dataloaders(
         num_workers = int(getattr(cfg.data, 'num_workers', 2 if is_ddp else 4))
         pin_memory = bool(getattr(cfg.data, 'pin_memory', is_ddp))
         drop_last = bool(getattr(cfg.data, 'drop_last', True))
+        pw_cfg = getattr(cfg.data, 'persistent_workers', None)
+        persistent_workers = (num_workers > 0) if pw_cfg is None else (bool(pw_cfg) and num_workers > 0)
         trainloader = DataLoader(
             labeled_dataset, batch_size=batch_size, sampler=train_sampler,
             shuffle=train_sampler is None, drop_last=drop_last,
             num_workers=num_workers, pin_memory=pin_memory,
             worker_init_fn=worker_init,
+            persistent_workers=persistent_workers,
         )
         return DataLoaderBundle(
             db_train=db_train,
@@ -488,10 +491,13 @@ def build_bhsd_dataloaders(
     num_workers = int(getattr(cfg.data, 'num_workers', 2 if is_ddp else 4))
     pin_mem = getattr(cfg.data, 'pin_memory', None)
     pin_memory = (is_ddp if pin_mem is None else bool(pin_mem))
+    pw_cfg = getattr(cfg.data, 'persistent_workers', None)
+    persistent_workers = (num_workers > 0) if pw_cfg is None else (bool(pw_cfg) and num_workers > 0)
     trainloader = DataLoader(
         db_train, batch_sampler=batch_sampler,
         num_workers=num_workers, pin_memory=pin_memory,
         worker_init_fn=worker_init,
+        persistent_workers=persistent_workers,
     )
 
     return DataLoaderBundle(
