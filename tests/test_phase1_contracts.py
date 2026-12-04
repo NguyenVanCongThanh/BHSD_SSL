@@ -285,7 +285,7 @@ class TestSWDLContracts(unittest.TestCase):
         self.assertTrue(bool(preset_cfg.method.nesterov))
         self.assertTrue(bool(preset_cfg.method.original_loss_mode))
         self.assertEqual(float(preset_cfg.method.clip_norm), 12.0)
-        self.assertEqual(list(preset_cfg.data.patch_size), [32, 256, 256])
+        self.assertEqual(list(preset_cfg.data.patch_size), [16, 64, 64])
         self.assertEqual(int(preset_cfg.data.batch_size), 32)
         self.assertEqual(int(preset_cfg.data.max_samples), 154)
         self.assertEqual(preset_cfg.data.labeled_sampling, "stratified")

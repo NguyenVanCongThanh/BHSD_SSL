@@ -1,11 +1,12 @@
 # Experiment Preset: BHSD Binary SWDL aligned with nnU-Net / FSL W&B Benchmark (Fold 0)
 # Notes:
 # - Aligns data, augmentation, normalization, optimizer, clipping, AMP, and validation with FSL (xlgxzpzw)
-#   and LeFeD (x36t5i6a) on W&B: patch_size [32, 256, 256], instancenorm, aug_preset=nnunet, extended_aug=true,
-#   foreground_prob=0.5, SGD(lr=0.01, momentum=0.99, nesterov=true, wd=3e-5, clip_norm=12.0), amp=true,
-#   val_gaussian=true, val_amp=true, labelnum=8, max_samples=154, labeled_sampling=stratified.
-# - Keeps SWDL original batch_size=32 (labeled_bs=6 for 2x GPU DDP; use --data.labeled_bs 5 on 1 GPU)
-#   and SWDL core mechanism (3-step feedback, Laplacian Pyramid decoder, has_dropout=true, original_loss_mode=true).
+#   and LeFeD (x36t5i6a) on W&B: instancenorm, aug_preset=nnunet, extended_aug=true, foreground_prob=0.5,
+#   SGD(lr=0.01, momentum=0.99, nesterov=true, wd=3e-5, clip_norm=12.0), amp=true, val_gaussian=true,
+#   val_amp=true, labelnum=8, max_samples=154, labeled_sampling=stratified.
+# - Keeps SWDL original patch_size=[16, 64, 64], batch_size=32 (labeled_bs=6 for 2x GPU DDP;
+#   use --data.labeled_bs 5 on 1 GPU) and SWDL core mechanism (3-step feedback, Laplacian Pyramid decoder,
+#   has_dropout=true, original_loss_mode=true).
 experiment:
   name: "bhsd_swdl_binary_original_fold0"
   task: "binary"
@@ -45,7 +46,7 @@ method:
   original_loss_mode: true
 
 data:
-  patch_size: [32, 256, 256]
+  patch_size: [16, 64, 64]
   batch_size: 32
   labeled_bs: 6
   labelnum: 8
