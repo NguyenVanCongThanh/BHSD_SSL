@@ -23,10 +23,12 @@ class RandomRotFlip(object):
 
     def __call__(self, sample: Dict) -> Dict:
         image, label = sample['image'], sample['label']
+        is_unlabeled = bool(sample.get('_is_unlabeled', False))
         # Random rotation in axial plane (Y, X)
         k = np.random.randint(0, 4)
         image = np.rot90(image, k, axes=(1, 2))
-        label = np.rot90(label, k, axes=(1, 2))
+        if not is_unlabeled:
+            label = np.rot90(label, k, axes=(1, 2))
         if '_precrop_centered' in sample and (k % 2 == 1):
             cz, cy, cx = sample['_precrop_centered']
             sample['_precrop_centered'] = (cz, cx, cy)
@@ -36,14 +38,15 @@ class RandomRotFlip(object):
             for axis in (0, 1, 2):
                 if np.random.rand() < 0.5:
                     image = np.flip(image, axis=axis)
-                    label = np.flip(label, axis=axis)
+                    if not is_unlabeled:
+                        label = np.flip(label, axis=axis)
             image = image.copy()
-            label = label.copy()
+            label = np.zeros(image.shape, dtype=label.dtype) if is_unlabeled else label.copy()
         else:
             # Legacy random flip along Y or X axis
             axis = np.random.randint(1, 3)
             image = np.flip(image, axis=axis).copy()
-            label = np.flip(label, axis=axis).copy()
+            label = np.zeros(image.shape, dtype=label.dtype) if is_unlabeled else np.flip(label, axis=axis).copy()
 
         sample['image'] = image
         sample['label'] = label
@@ -80,17 +83,18 @@ class RandomAxialRotate3D(object):
                 mode='constant',
                 cval=cval,
             )
-            rot_lbl = rotate(
-                label,
-                angle=angle,
-                axes=(1, 2),
-                reshape=False,
-                order=0,
-                mode='constant',
-                cval=0,
-            )
             sample['image'] = rot_img.astype(image.dtype, copy=False)
-            sample['label'] = rot_lbl.astype(label.dtype, copy=False)
+            if not sample.get('_is_unlabeled', False):
+                rot_lbl = rotate(
+                    label,
+                    angle=angle,
+                    axes=(1, 2),
+                    reshape=False,
+                    order=0,
+                    mode='constant',
+                    cval=0,
+                )
+                sample['label'] = rot_lbl.astype(label.dtype, copy=False)
         return sample
 
 
@@ -217,9 +221,10 @@ class RandomPaddedPreCrop(object):
 
     def __call__(self, sample: Dict) -> Dict:
         image, label = sample['image'], sample['label']
+        is_unlabeled = bool(sample.get('_is_unlabeled', False))
         vol_shape = image.shape  # (Z, Y, X)
 
-        force_fg = (np.random.random() < self.foreground_prob)
+        force_fg = (not is_unlabeled) and (np.random.random() < self.foreground_prob)
         fg_coords = None
         if force_fg and np.any(label > 0):
             fg_coords = np.argwhere(label > 0)
@@ -289,10 +294,14 @@ class RandomPaddedPreCrop(object):
         if any(pl > 0 or pr > 0 for pl, pr in pad_widths):
             pad_val = float(image.min()) if self.pad_to_min else 0
             image = np.pad(image, pad_widths, mode='constant', constant_values=pad_val)
-            label = np.pad(label, pad_widths, mode='constant', constant_values=0)
+            if not is_unlabeled:
+                label = np.pad(label, pad_widths, mode='constant', constant_values=0)
 
         sample['image'] = image[slices[0], slices[1], slices[2]]
-        sample['label'] = label[slices[0], slices[1], slices[2]]
+        if is_unlabeled:
+            sample['label'] = np.zeros(sample['image'].shape, dtype=label.dtype)
+        else:
+            sample['label'] = label[slices[0], slices[1], slices[2]]
         sample['_precrop_centered'] = (centered_flags[0], centered_flags[1], centered_flags[2])
         return sample
 
@@ -308,6 +317,7 @@ class CenterCrop(object):
 
     def __call__(self, sample: Dict) -> Dict:
         image, label = sample['image'], sample['label']
+        is_unlabeled = bool(sample.get('_is_unlabeled', False))
         z, y, x = image.shape
 
         pz = max(self.output_size[0] - z, 0)
@@ -320,7 +330,8 @@ class CenterCrop(object):
             pad_x = (px // 2, px - px // 2)
             pad_val = float(image.min()) if self.pad_to_min else 0
             image = np.pad(image, [pad_z, pad_y, pad_x], mode='constant', constant_values=pad_val)
-            label = np.pad(label, [pad_z, pad_y, pad_x], mode='constant', constant_values=0)
+            if not is_unlabeled:
+                label = np.pad(label, [pad_z, pad_y, pad_x], mode='constant', constant_values=0)
             z, y, x = image.shape
 
         centered = sample.pop('_precrop_centered', (True, True, True))
@@ -333,11 +344,14 @@ class CenterCrop(object):
             y1:y1 + self.output_size[1],
             x1:x1 + self.output_size[2]
         ]
-        sample['label'] = label[
-            z1:z1 + self.output_size[0],
-            y1:y1 + self.output_size[1],
-            x1:x1 + self.output_size[2]
-        ]
+        if is_unlabeled:
+            sample['label'] = np.zeros(sample['image'].shape, dtype=label.dtype)
+        else:
+            sample['label'] = label[
+                z1:z1 + self.output_size[0],
+                y1:y1 + self.output_size[1],
+                x1:x1 + self.output_size[2]
+            ]
         return sample
 
 
@@ -373,15 +387,18 @@ class RandomScaling3D(object):
         if np.random.rand() < self.prob:
             scale = np.random.uniform(self.scale_range[0], self.scale_range[1])
             image, label = sample['image'], sample['label']
+            is_unlabeled = bool(sample.get('_is_unlabeled', False))
             orig_shape = image.shape  # (Z, Y, X)
             pad_val = float(image.min()) if self.pad_to_min else 0.0
 
             # Convert to torch tensor for fast 3D GPU/CPU trilinear/nearest interpolation
             img_t = torch.from_numpy(image).unsqueeze(0).unsqueeze(0).float()
-            lbl_t = torch.from_numpy(label).unsqueeze(0).unsqueeze(0).float()
-
             scaled_img = F.interpolate(img_t, scale_factor=scale, mode='trilinear', align_corners=False)
-            scaled_lbl = F.interpolate(lbl_t, scale_factor=scale, mode='nearest')
+            if not is_unlabeled:
+                lbl_t = torch.from_numpy(label).unsqueeze(0).unsqueeze(0).float()
+                scaled_lbl = F.interpolate(lbl_t, scale_factor=scale, mode='nearest')
+            else:
+                scaled_lbl = None
 
             # Crop or symmetric pad back to original volume shape
             sz, sy, sx = scaled_img.shape[2:]
@@ -391,37 +408,44 @@ class RandomScaling3D(object):
             if sz > oz:
                 start_z = (sz - oz) // 2
                 scaled_img = scaled_img[:, :, start_z:start_z + oz, :, :]
-                scaled_lbl = scaled_lbl[:, :, start_z:start_z + oz, :, :]
+                if scaled_lbl is not None:
+                    scaled_lbl = scaled_lbl[:, :, start_z:start_z + oz, :, :]
             elif sz < oz:
                 pad_z1 = (oz - sz) // 2
                 pad_z2 = oz - sz - pad_z1
                 scaled_img = F.pad(scaled_img, (0, 0, 0, 0, pad_z1, pad_z2), mode='constant', value=pad_val)
-                scaled_lbl = F.pad(scaled_lbl, (0, 0, 0, 0, pad_z1, pad_z2), mode='constant', value=0)
+                if scaled_lbl is not None:
+                    scaled_lbl = F.pad(scaled_lbl, (0, 0, 0, 0, pad_z1, pad_z2), mode='constant', value=0)
 
             # Handle Y
             if sy > oy:
                 start_y = (sy - oy) // 2
                 scaled_img = scaled_img[:, :, :, start_y:start_y + oy, :]
-                scaled_lbl = scaled_lbl[:, :, :, start_y:start_y + oy, :]
+                if scaled_lbl is not None:
+                    scaled_lbl = scaled_lbl[:, :, :, start_y:start_y + oy, :]
             elif sy < oy:
                 pad_y1 = (oy - sy) // 2
                 pad_y2 = oy - sy - pad_y1
                 scaled_img = F.pad(scaled_img, (0, 0, pad_y1, pad_y2, 0, 0), mode='constant', value=pad_val)
-                scaled_lbl = F.pad(scaled_lbl, (0, 0, pad_y1, pad_y2, 0, 0), mode='constant', value=0)
+                if scaled_lbl is not None:
+                    scaled_lbl = F.pad(scaled_lbl, (0, 0, pad_y1, pad_y2, 0, 0), mode='constant', value=0)
 
             # Handle X
             if sx > ox:
                 start_x = (sx - ox) // 2
                 scaled_img = scaled_img[:, :, :, :, start_x:start_x + ox]
-                scaled_lbl = scaled_lbl[:, :, :, :, start_x:start_x + ox]
+                if scaled_lbl is not None:
+                    scaled_lbl = scaled_lbl[:, :, :, :, start_x:start_x + ox]
             elif sx < ox:
                 pad_x1 = (ox - sx) // 2
                 pad_x2 = ox - sx - pad_x1
                 scaled_img = F.pad(scaled_img, (pad_x1, pad_x2, 0, 0, 0, 0), mode='constant', value=pad_val)
-                scaled_lbl = F.pad(scaled_lbl, (pad_x1, pad_x2, 0, 0, 0, 0), mode='constant', value=0)
+                if scaled_lbl is not None:
+                    scaled_lbl = F.pad(scaled_lbl, (pad_x1, pad_x2, 0, 0, 0, 0), mode='constant', value=0)
 
             sample['image'] = scaled_img.squeeze(0).squeeze(0).numpy()
-            sample['label'] = scaled_lbl.squeeze(0).squeeze(0).numpy().astype(label.dtype)
+            if scaled_lbl is not None:
+                sample['label'] = scaled_lbl.squeeze(0).squeeze(0).numpy().astype(label.dtype)
 
         return sample
 
@@ -584,6 +608,7 @@ class SimulateLowResolution3D(object):
 class ToTensor(object):
     """Convert numpy ndarrays to PyTorch Tensors and add channel dimension (1, Z, Y, X)."""
     def __call__(self, sample: Dict) -> Dict:
+        sample.pop('_is_unlabeled', None)
         image = sample['image']
         image = image.reshape(1, image.shape[0], image.shape[1], image.shape[2]).astype(np.float32)
         sample['image'] = torch.from_numpy(image)

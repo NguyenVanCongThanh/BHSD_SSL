@@ -108,6 +108,7 @@ def sliding_window_inference_3d(
     use_gaussian: bool = True,
     use_tta: bool = False,
     step_size: float = DEFAULT_VAL_STEP_SIZE,
+    sw_batch_size: Optional[int] = None,
 ) -> np.ndarray:
     """
     Run 3D sliding-window inference on a single 3D volume.
@@ -157,51 +158,79 @@ def sliding_window_inference_3d(
 
     w_z, w_y, w_x = image.shape
 
-    # 2. Compute step counts
+    # 2. Compute step counts & patch coordinates
     sz = max(int(np.ceil((w_z - pz) / stride_z)) + 1, 1)
     sy = max(int(np.ceil((w_y - py) / stride_xy)) + 1, 1)
     sx = max(int(np.ceil((w_x - px) / stride_xy)) + 1, 1)
 
-    score_map = np.zeros((num_classes, w_z, w_y, w_x), dtype=np.float32)
-    cnt = np.zeros((w_z, w_y, w_x), dtype=np.float32)
+    coords: List[Tuple[int, int, int]] = [
+        (min(iz * stride_z, w_z - pz), min(iy * stride_xy, w_y - py), min(ix * stride_xy, w_x - px))
+        for iz in range(sz)
+        for iy in range(sy)
+        for ix in range(sx)
+    ]
 
-    # Precompute Gaussian importance weight map
-    gaussian = compute_gaussian_weight_map((pz, py, px)) if use_gaussian else None
+    if sw_batch_size is None:
+        patch_voxels = max(pz * py * px, 1)
+        # Keep per-step activation budget ~2M voxels (1x [32,256,256] or 32x [16,64,64])
+        resolved_sw_bs = max(1, min(32, (2 * 1024 * 1024) // patch_voxels))
+    else:
+        resolved_sw_bs = max(1, int(sw_batch_size))
+
+    score_map = torch.zeros((num_classes, w_z, w_y, w_x), dtype=torch.float32, device=device)
+    cnt = torch.zeros((w_z, w_y, w_x), dtype=torch.float32, device=device)
+
+    # Precompute Gaussian importance weight map on target device
+    gaussian_t = (
+        torch.from_numpy(compute_gaussian_weight_map((pz, py, px))).to(device=device, dtype=torch.float32)
+        if use_gaussian
+        else None
+    )
 
     model.eval()
     with torch.no_grad():
-        for iz in range(sz):
-            zs = min(iz * stride_z, w_z - pz)
-            for iy in range(sy):
-                ys = min(iy * stride_xy, w_y - py)
-                for ix in range(sx):
-                    xs = min(ix * stride_xy, w_x - px)
+        for start in range(0, len(coords), resolved_sw_bs):
+            batch_coords = coords[start:start + resolved_sw_bs]
+            if len(batch_coords) == 1:
+                zs, ys, xs = batch_coords[0]
+                patch_np = np.ascontiguousarray(image[zs:zs + pz, ys:ys + py, xs:xs + px], dtype=np.float32)
+                patch_tensor = torch.from_numpy(patch_np).unsqueeze(0).unsqueeze(0).to(
+                    device=device, non_blocking=(device.type == 'cuda')
+                )
+            else:
+                batch_np = np.stack(
+                    [image[zs:zs + pz, ys:ys + py, xs:xs + px] for (zs, ys, xs) in batch_coords],
+                    axis=0,
+                ).astype(np.float32, copy=False)
+                patch_tensor = torch.from_numpy(batch_np).unsqueeze(1).to(
+                    device=device, non_blocking=(device.type == 'cuda')
+                )
 
-                    patch = image[zs:zs + pz, ys:ys + py, xs:xs + px]
-                    patch_tensor = torch.from_numpy(patch).unsqueeze(0).unsqueeze(0).to(device=device, dtype=torch.float32)
+            if use_tta:
+                prob_batch = _forward_with_tta(model, patch_tensor, use_amp=use_amp, device=device)
+            else:
+                if use_amp and device.type == 'cuda':
+                    with torch.amp.autocast('cuda'):
+                        logits = _forward_model(model, patch_tensor)
+                else:
+                    logits = _forward_model(model, patch_tensor)
+                prob_batch = F.softmax(logits.float(), dim=1)
 
-                    if use_tta:
-                        prob_tensor = _forward_with_tta(model, patch_tensor, use_amp=use_amp, device=device)
-                        prob = prob_tensor.squeeze(0).cpu().numpy()
-                    else:
-                        if use_amp and device.type == 'cuda':
-                            with torch.amp.autocast('cuda'):
-                                logits = _forward_model(model, patch_tensor)
-                        else:
-                            logits = _forward_model(model, patch_tensor)
-                        prob = F.softmax(logits.float(), dim=1).squeeze(0).cpu().numpy()
+            expected_shape = (len(batch_coords), num_classes, pz, py, px)
+            if tuple(prob_batch.shape) != expected_shape or not torch.isfinite(prob_batch).all():
+                raise ValueError(f'Invalid model probabilities: shape={tuple(prob_batch.shape)}')
 
-                    if prob.shape != (num_classes, pz, py, px) or not np.isfinite(prob).all():
-                        raise ValueError(f'Invalid model probabilities: shape={prob.shape}')
-                    if gaussian is not None:
-                        score_map[:, zs:zs + pz, ys:ys + py, xs:xs + px] += prob * gaussian
-                        cnt[zs:zs + pz, ys:ys + py, xs:xs + px] += gaussian
-                    else:
-                        score_map[:, zs:zs + pz, ys:ys + py, xs:xs + px] += prob
-                        cnt[zs:zs + pz, ys:ys + py, xs:xs + px] += 1.0
+            for b_idx, (zs, ys, xs) in enumerate(batch_coords):
+                prob = prob_batch[b_idx]
+                if gaussian_t is not None:
+                    score_map[:, zs:zs + pz, ys:ys + py, xs:xs + px].add_(prob * gaussian_t)
+                    cnt[zs:zs + pz, ys:ys + py, xs:xs + px].add_(gaussian_t)
+                else:
+                    score_map[:, zs:zs + pz, ys:ys + py, xs:xs + px].add_(prob)
+                    cnt[zs:zs + pz, ys:ys + py, xs:xs + px].add_(1.0)
 
-    score_map = score_map / np.expand_dims(cnt, axis=0)
-    pred = np.argmax(score_map, axis=0)[:z, :y, :x]
+    score_map.div_(cnt.unsqueeze(0))
+    pred = torch.argmax(score_map, dim=0)[:z, :y, :x].cpu().numpy()
     return pred
 
 
@@ -228,6 +257,7 @@ def evaluate_dataset_sliding_window(
     eval_space: str = 'preprocessed',
     raw_gt_dir: Optional[str] = None,
     step_size: float = DEFAULT_VAL_STEP_SIZE,
+    sw_batch_size: Optional[int] = None,
 ) -> Union[Tuple[float, List[float]], Tuple[float, List[float], List[Dict[str, Any]]]]:
     """
     Run 3D sliding window inference across a full validation dataset.
@@ -344,6 +374,7 @@ def evaluate_dataset_sliding_window(
             use_gaussian=use_gaussian,
             use_tta=use_tta,
             step_size=step_size,
+            sw_batch_size=sw_batch_size,
         )
 
         meta = sample.get('metadata', {})

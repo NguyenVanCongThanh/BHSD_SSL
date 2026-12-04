@@ -460,6 +460,15 @@ def build_bhsd_dataloaders(
     db_train.unlabeled_indices = set(unlabeled_idxs)
     db_train.max_samples = max_samples
 
+    # Optional pre-fork RAM cache (shared read-only across Linux forked DataLoader workers via COW).
+    cache_in_ram = bool(getattr(cfg.data, 'cache_in_ram', True))
+    cache_max_gb = float(getattr(cfg.data, 'cache_max_gb', 4.0))
+    if cache_in_ram and hasattr(db_train, 'preload_cache'):
+        db_train.preload_cache(
+            max_bytes=int(max(cache_max_gb, 0.0) * (1024 ** 3)),
+            priority_indices=labeled_idxs,
+        )
+
     method_name = str(getattr(cfg.method, 'name', 'pick')).lower()
     base_seed = int(getattr(cfg.experiment, 'seed', 1337))
     worker_init = make_worker_init_fn(base_seed=base_seed, rank=rank)
@@ -479,12 +488,17 @@ def build_bhsd_dataloaders(
         drop_last = bool(getattr(cfg.data, 'drop_last', True))
         pw_cfg = getattr(cfg.data, 'persistent_workers', None)
         persistent_workers = (num_workers > 0) if pw_cfg is None else (bool(pw_cfg) and num_workers > 0)
+        pf_cfg = getattr(cfg.data, 'prefetch_factor', None)
+        loader_kwargs: Dict[str, Any] = {}
+        if num_workers > 0:
+            loader_kwargs['prefetch_factor'] = 2 if pf_cfg is None else max(1, int(pf_cfg))
         trainloader = DataLoader(
             labeled_dataset, batch_size=batch_size, sampler=train_sampler,
             shuffle=train_sampler is None, drop_last=drop_last,
             num_workers=num_workers, pin_memory=pin_memory,
             worker_init_fn=worker_init,
             persistent_workers=persistent_workers,
+            **loader_kwargs,
         )
         return DataLoaderBundle(
             db_train=db_train,
@@ -497,29 +511,55 @@ def build_bhsd_dataloaders(
     if labelnum < batch_layout.global_labeled_bs or len(unlabeled_idxs) < batch_layout.global_unlabeled_bs:
         raise ValueError('Dataset must contain at least one global batch of both labeled and unlabeled cases.')
 
+    num_workers = int(getattr(cfg.data, 'num_workers', 2 if is_ddp else 4))
+    bpe_cfg = getattr(cfg.data, 'batches_per_epoch', None)
     unlabeled_bs = batch_layout.local_unlabeled_bs
+    base_epoch_len = max(
+        1,
+        (len(labeled_idxs) // (world_size if is_ddp else 1)) // max(batch_size - unlabeled_bs, 1)
+    )
+    if bpe_cfg is None:
+        # Low-label SSL can have epoch_len=1..4, which terminates the DataLoader iterator
+        # after each batch and completely disables multi-worker prefetching.
+        if num_workers > 0 and base_epoch_len < 32:
+            batches_per_epoch: Optional[int] = 64
+            logging.info(
+                "[DataLoader] Expanding tiny SSL epoch_len=%d to batches_per_epoch=%d for continuous worker prefetching.",
+                base_epoch_len, batches_per_epoch,
+            )
+        else:
+            batches_per_epoch = None
+    else:
+        batches_per_epoch = int(bpe_cfg) if int(bpe_cfg) > 0 else None
+
     if is_ddp:
         batch_sampler = DistributedTwoStreamBatchSampler(
             labeled_idxs, unlabeled_idxs,
             batch_size=batch_size, secondary_batch_size=unlabeled_bs,
             num_replicas=world_size, rank=rank,
             seed=base_seed,
+            batches_per_epoch=batches_per_epoch,
         )
     else:
         batch_sampler = TwoStreamBatchSampler(
             labeled_idxs, unlabeled_idxs, batch_size, unlabeled_bs,
+            batches_per_epoch=batches_per_epoch,
         )
 
-    num_workers = int(getattr(cfg.data, 'num_workers', 2 if is_ddp else 4))
     pin_mem = getattr(cfg.data, 'pin_memory', None)
     pin_memory = (is_ddp if pin_mem is None else bool(pin_mem))
     pw_cfg = getattr(cfg.data, 'persistent_workers', None)
     persistent_workers = (num_workers > 0) if pw_cfg is None else (bool(pw_cfg) and num_workers > 0)
+    pf_cfg = getattr(cfg.data, 'prefetch_factor', None)
+    loader_kwargs = {}
+    if num_workers > 0:
+        loader_kwargs['prefetch_factor'] = 2 if pf_cfg is None else max(1, int(pf_cfg))
     trainloader = DataLoader(
         db_train, batch_sampler=batch_sampler,
         num_workers=num_workers, pin_memory=pin_memory,
         worker_init_fn=worker_init,
         persistent_workers=persistent_workers,
+        **loader_kwargs,
     )
 
     return DataLoaderBundle(

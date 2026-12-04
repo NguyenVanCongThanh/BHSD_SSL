@@ -71,6 +71,8 @@ class BHSDDataset(Dataset):
         self.unlabeled_indices = None
         self.max_samples = kwargs.get('max_samples')
         self._fallback_depth = 0
+        self._ram_cache: Dict[int, Tuple[np.ndarray, Optional[np.ndarray]]] = {}
+        self._validated_indices: set = set()
 
         if self.binary:
             self.num_classes = 2
@@ -157,94 +159,193 @@ class BHSDDataset(Dataset):
                 raise ValueError(f"No alternative sample available for corrupt index {idx}")
             return (idx + 1) % max_idx
 
+    def _validate_volume(self, case_name: str, image: np.ndarray, label: Optional[np.ndarray]) -> Tuple[bool, Optional[str]]:
+        """Validate 3D image and optional label arrays. Returns (ok, error_message)."""
+        if image.ndim != 3 or any(dim == 0 for dim in image.shape) or not np.isfinite(image).all():
+            return False, f'{case_name}: expected matching finite 3D image and label with non-zero dimensions'
+        if label is not None:
+            if image.shape != label.shape or not np.isfinite(label).all():
+                return False, f'{case_name}: expected matching finite 3D image and label with non-zero dimensions'
+            if label.size > 0:
+                if not np.issubdtype(label.dtype, np.integer) and not np.all(np.equal(np.mod(label, 1), 0)):
+                    return False, f'{case_name}: non-integer label values detected'
+                if label.min() < 0:
+                    return False, f'{case_name}: negative labels not allowed'
+                if not self.binary and label.max() >= self.num_classes:
+                    return False, f'{case_name}: labels outside configured class range'
+                if self.binary and label.max() > 5:
+                    return False, f'{case_name}: labels outside valid source class range'
+        return True, None
+
+    def preload_cache(
+        self,
+        max_bytes: int = 4 * (1024 ** 3),
+        priority_indices: Optional[List[int]] = None,
+    ) -> int:
+        """
+        Preload training HDF5 volumes into read-only RAM cache before DataLoader forks workers.
+        On Linux, forked workers share these read-only pages via Copy-on-Write with zero duplication.
+        Unlabeled cases cache only `image` (skipping `label` I/O and memory).
+        """
+        if self.split != 'train' or h5py is None or max_bytes <= 0 or not self.base_dir:
+            return 0
+        limit = (
+            min(int(self.max_samples), len(self.image_list))
+            if (self.max_samples is not None and int(self.max_samples) > 0)
+            else len(self.image_list)
+        )
+        ordered: List[int] = []
+        seen = set()
+        for idx in (priority_indices or []):
+            if 0 <= int(idx) < limit and int(idx) not in seen:
+                ordered.append(int(idx))
+                seen.add(int(idx))
+        for idx in range(limit):
+            if idx not in seen:
+                ordered.append(idx)
+                seen.add(idx)
+
+        used_bytes = 0
+        cached_count = 0
+        for idx in ordered:
+            if idx in self._ram_cache:
+                continue
+            case_name = self.image_list[idx]
+            h5_path = os.path.join(self.base_dir, "data", f"{case_name}.h5")
+            if not os.path.isfile(h5_path):
+                continue
+            is_unlabeled = (self.labeled_indices is not None and idx not in self.labeled_indices)
+            try:
+                with h5py.File(h5_path, 'r') as h5f:
+                    image = h5f['image'][:]
+                    label = None if is_unlabeled else h5f['label'][:]
+            except Exception:
+                continue
+
+            ok, _ = self._validate_volume(case_name, image, label)
+            if not ok:
+                continue
+
+            if label is not None:
+                label = (label > 0).astype(np.uint8) if self.binary else label.astype(np.uint8)
+
+            entry_bytes = int(image.nbytes) + (int(label.nbytes) if label is not None else 0)
+            if used_bytes + entry_bytes > max_bytes:
+                break
+
+            image.setflags(write=False)
+            if label is not None:
+                label.setflags(write=False)
+            self._ram_cache[idx] = (image, label)
+            self._validated_indices.add(idx)
+            used_bytes += entry_bytes
+            cached_count += 1
+
+        if cached_count > 0:
+            logging.info(
+                "[BHSDDataset] Preloaded %d/%d train volumes into shared RAM cache (%.2f GB).",
+                cached_count, limit, used_bytes / (1024 ** 3),
+            )
+        return cached_count
+
     def __getitem__(self, idx: int) -> Union[Dict[str, Any], Tuple[Dict[str, Any], np.ndarray]]:
         case_name = self.image_list[idx]
-        h5_path = os.path.join(self.base_dir, "data", f"{case_name}.h5")
+        is_unlabeled = (
+            self.split == 'train'
+            and self.labeled_indices is not None
+            and idx not in self.labeled_indices
+        )
 
-        if h5py is None:
-            raise ImportError("h5py is required to read BHSD HDF5 (.h5) files. Install via: pip install h5py")
-
-        with h5py.File(h5_path, 'r') as h5f:
-            image = h5f['image'][:]
-            label = h5f['label'][:]
+        if idx in self._ram_cache and self.split == 'train':
+            image, cached_label = self._ram_cache[idx]
+            if is_unlabeled or cached_label is None:
+                label = np.zeros(image.shape, dtype=np.uint8)
+            else:
+                label = cached_label
             metadata = {}
-            if self.split != 'train':
-                for source, key in [
-                    ('target_spacing', 'spacing'),
-                    ('orig_spacing', 'orig_spacing'),
-                    ('orig_shape', 'orig_shape'),
-                    ('bbox_used', 'bbox_used'),
-                    ('crop_bbox', 'crop_bbox'),
-                    ('cropped_shape', 'cropped_shape'),
-                    ('final_shape', 'final_shape'),
-                    ('norm_params', 'norm_params'),
-                    ('clip_range', 'clip_range'),
-                    ('itk_origin', 'itk_origin'),
-                    ('itk_spacing', 'itk_spacing'),
-                    ('itk_direction', 'itk_direction'),
-                    ('affine', 'affine'),
-                ]:
-                    value = h5f.attrs.get(source)
-                    if isinstance(value, bytes):
-                        value = value.decode('utf-8')
-                    if isinstance(value, str):
-                        try:
-                            value = ast.literal_eval(value)
-                        except (ValueError, SyntaxError):
-                            if key in ('spacing', 'norm_params', 'clip_range'):
-                                raise ValueError(f'{case_name}: invalid metadata {source}')
-                    if isinstance(value, np.ndarray):
-                        value = value.tolist()
-                    if value is not None:
-                        metadata[key] = value
-                metadata.update(intensity_units=self.intensity_units, normalization=self.normalization)
-
-        if (image.ndim != 3 or image.shape != label.shape or any(dim == 0 for dim in image.shape)
-                or not np.isfinite(image).all() or not np.isfinite(label).all()):
-            if self.split == 'train':
-                if self._fallback_depth >= 5:
-                    raise ValueError(f'{case_name}: exceeded fallback depth limit for corrupt volumes')
-                safe_idx = self._get_partition_safe_index(idx)
-                partition_str = 'labeled' if (self.labeled_indices is not None and idx in self.labeled_indices) else 'unlabeled'
-                import logging
-                logging.warning(
-                    'Corrupt/empty volume %s at index %d (%s); falling back to index %d in the same partition',
-                    case_name, idx, partition_str, safe_idx
-                )
-                try:
-                    self._fallback_depth += 1
-                    return self.__getitem__(safe_idx)
-                finally:
-                    self._fallback_depth -= 1
-            raise ValueError(f'{case_name}: expected matching finite 3D image and label with non-zero dimensions')
-        if label.size > 0:
-            if not np.all(np.equal(np.mod(label, 1), 0)):
-                raise ValueError(f'{case_name}: non-integer label values detected')
-            if label.min() < 0:
-                raise ValueError(f'{case_name}: negative labels not allowed')
-            if not self.binary and label.max() >= self.num_classes:
-                raise ValueError(f'{case_name}: labels outside configured class range')
-            if self.binary and label.max() > 5:
-                raise ValueError(f'{case_name}: labels outside valid source class range')
-
-        if self.labeled_indices is not None and idx not in self.labeled_indices:
-            label = np.zeros_like(label)
-        if self.binary:
-            label = (label > 0).astype(np.uint8)
         else:
-            label = label.astype(np.uint8)
+            h5_path = os.path.join(self.base_dir, "data", f"{case_name}.h5")
+
+            if h5py is None:
+                raise ImportError("h5py is required to read BHSD HDF5 (.h5) files. Install via: pip install h5py")
+
+            with h5py.File(h5_path, 'r') as h5f:
+                image = h5f['image'][:]
+                label = None if is_unlabeled else h5f['label'][:]
+                metadata = {}
+                if self.split != 'train':
+                    for source, key in [
+                        ('target_spacing', 'spacing'),
+                        ('orig_spacing', 'orig_spacing'),
+                        ('orig_shape', 'orig_shape'),
+                        ('bbox_used', 'bbox_used'),
+                        ('crop_bbox', 'crop_bbox'),
+                        ('cropped_shape', 'cropped_shape'),
+                        ('final_shape', 'final_shape'),
+                        ('norm_params', 'norm_params'),
+                        ('clip_range', 'clip_range'),
+                        ('itk_origin', 'itk_origin'),
+                        ('itk_spacing', 'itk_spacing'),
+                        ('itk_direction', 'itk_direction'),
+                        ('affine', 'affine'),
+                    ]:
+                        value = h5f.attrs.get(source)
+                        if isinstance(value, bytes):
+                            value = value.decode('utf-8')
+                        if isinstance(value, str):
+                            try:
+                                value = ast.literal_eval(value)
+                            except (ValueError, SyntaxError):
+                                if key in ('spacing', 'norm_params', 'clip_range'):
+                                    raise ValueError(f'{case_name}: invalid metadata {source}')
+                        if isinstance(value, np.ndarray):
+                            value = value.tolist()
+                        if value is not None:
+                            metadata[key] = value
+                    metadata.update(intensity_units=self.intensity_units, normalization=self.normalization)
+
+            if self.split != 'train' or idx not in self._validated_indices:
+                ok, err_msg = self._validate_volume(case_name, image, label)
+                if not ok:
+                    if self.split == 'train' and 'matching finite 3D image' in str(err_msg):
+                        if self._fallback_depth >= 5:
+                            raise ValueError(f'{case_name}: exceeded fallback depth limit for corrupt volumes')
+                        safe_idx = self._get_partition_safe_index(idx)
+                        partition_str = 'labeled' if (self.labeled_indices is not None and idx in self.labeled_indices) else 'unlabeled'
+                        logging.warning(
+                            'Corrupt/empty volume %s at index %d (%s); falling back to index %d in the same partition',
+                            case_name, idx, partition_str, safe_idx
+                        )
+                        try:
+                            self._fallback_depth += 1
+                            return self.__getitem__(safe_idx)
+                        finally:
+                            self._fallback_depth -= 1
+                    raise ValueError(err_msg)
+                if self.split == 'train':
+                    self._validated_indices.add(idx)
+
+            if is_unlabeled or label is None:
+                label = np.zeros(image.shape, dtype=np.uint8)
+            elif self.binary:
+                label = (label > 0).astype(np.uint8)
+            else:
+                label = label.astype(np.uint8)
 
         sample = {
             'image': image,
             'label': label,
             'case': case_name
         }
+        if is_unlabeled:
+            sample['_is_unlabeled'] = True
 
         if self.split != 'train':
             sample['metadata'] = metadata
 
         if self.transform is not None:
             sample = self.transform(sample)
+        sample.pop('_is_unlabeled', None)
 
         if self.return_mim_mask:
             mim_mask = self.get_mask_generator()()
