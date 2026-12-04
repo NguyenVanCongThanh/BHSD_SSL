@@ -326,6 +326,18 @@
         "config_file": "configs/experiments/bhsd_swdl_binary_original_fold0.yaml",
         "arch_desc": "- **Kiến trúc SWDL 5-Stage Dual-Decoder với Deep Laplacian Pyramid (`swdl_net`, BSPC 2026) — Aligned với nnU-Net/FSL**: InstanceNorm3d, Dropout (0.3/0.5), Feedback 3 bước, aug nnU-Net (fg_prob=0.5), SGD(lr=0.01, mom=0.99, nesterov=True, wd=3e-5, clip=12), AMP, val_gaussian=True, giữ nguyên patch [16, 64, 64] và batch_size=32 gốc SWDL.\n",
         "extra_cli_lines": []
+      },
+      "fsl_aligned": {
+        "model_name": "swdl_net",
+        "batch_size": 8,
+        "labeled_bs": 4,
+        "max_iter": 15000,
+        "val_stride_xy": 96,
+        "val_stride_z": 16,
+        "patch_size_eval": ["32", "192", "192"],
+        "config_file": "configs/experiments/bhsd_swdl_binary_fsl_aligned_fold0.yaml",
+        "arch_desc": "- **Kiến trúc SWDL 5-Stage Dual-Decoder với Deep Laplacian Pyramid (`swdl_net`, BSPC 2026) — Fair-Aligned với FSL/LeFeD**: InstanceNorm3d, patch [32, 192, 192], batch_size=8 (4L+4U), CE+MaskDiceLoss (original_loss_mode=False), consistency_rampup=1500 iters, SGD(lr=0.01, mom=0.9, nesterov=True), AMP, cudnn.benchmark, shared RAM cache.\n",
+        "extra_cli_lines": []
       }
     }
   }
