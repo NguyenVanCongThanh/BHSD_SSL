@@ -1,0 +1,47 @@
+{
+  "primary_hypothesis_on_exact_grid": "H5 / Hybrid: Partial Reuse or Independent Re-annotation",
+  "train_192_common_ids": 190,
+  "train_192_only_in_2023": [
+    "ID_1879071b_ID_4b8e1377e7",
+    "ID_6caf8d60_ID_3634a47122"
+  ],
+  "train_192_only_in_2025": [
+    "ID_ed6be50a_ID_5c28e39de3",
+    "ID_f551e132_ID_25d41a6cfd"
+  ],
+  "orientation_2023_vs_2025": "LAS (2023) -> LPS (2025) [100% Y-axis flipped]",
+  "train_exact_grid_cases": 80,
+  "train_gantry_tilt_shape_diff_cases": 110,
+  "train_exact_grid_ct_identical_after_flipY": 69,
+  "firststage_vs_val2025_overlap": 48,
+  "firststage_total": 50,
+  "val2025_total": 48,
+  "unlabel_1980_vs_caselabel_1980_common_ids": 1928,
+  "unlabel_1980_vs_caselabel_1980_identical_crc32": 0,
+  "exact_grid_n_exact_match_any_annotator": 0,
+  "exact_grid_n_near_exact_macro_dice_ge_099": 2,
+  "exact_grid_exact_match_per_annotator": {
+    "annot_1": 0,
+    "annot_2": 0,
+    "annot_3": 0,
+    "annot_4": 0
+  },
+  "exact_grid_best_match_per_annotator": {
+    "annot_1": 15,
+    "annot_2": 15,
+    "annot_3": 50,
+    "annot_4": 0
+  },
+  "exact_grid_verdict_breakdown": {
+    "Distinct / Divergent (<0.95)": 70,
+    "High Similarity (0.95-0.99)": 7,
+    "Near-Exact (>=0.99 Dice)": 2,
+    "High FG Match / Class Shift": 1
+  },
+  "exact_grid_mean_best_single_macro_dice": 0.74748,
+  "exact_grid_mean_second_single_macro_dice": 0.58553,
+  "exact_grid_mean_majority_fg_macro_dice": 0.63938,
+  "exact_grid_n_slice_mixed_cases": 0,
+  "train_inter_rater_mean_macro_dice": 0.53026,
+  "val_inter_rater_mean_macro_dice": 0.69273
+}
