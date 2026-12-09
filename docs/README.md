@@ -1,59 +1,40 @@
 # Tài liệu MedSSL-BHSD
 
-- [Kaggle/W&B capability audit](research-portal/provider-capabilities.md): dữ liệu live/final và mức hỗ trợ tool.
+Đối chiếu với mã nguồn và bộ cấu hình thực nghiệm ngày **09/12/2026**. Bắt đầu từ [README dự án](../README.md); sử dụng các hướng dẫn theo chủ đề bên dưới làm nguồn chuẩn. Các báo cáo phân tích run có gắn ngày chỉ phản ánh đúng snapshot tại thời điểm đó.
 
-Bộ hướng dẫn được đối chiếu với source ngày 29/10/2026. Bắt đầu từ [README dự án](../README.md); dùng hướng dẫn theo chủ đề bên dưới. Các báo cáo có ngày là bằng chứng tại snapshot tương ứng, không tự mô tả checkout mới.
+## 1. Hướng dẫn vận hành & thực nghiệm (Nguồn chuẩn hiện hành)
 
-## Hướng dẫn hiện hành
-
-| Nhu cầu | Nguồn chuẩn |
+| Nhu cầu | Tài liệu chuẩn |
 |---|---|
-| Cấu hình, batch, DDP và ngân sách | [Training](guides/training.md) |
-| Lưu checkpoint, local/cloud và policy phục hồi | [Checkpoint/resume](guides/checkpoint-resume.md) |
-| Chọn best/latest, strict load và checkpoint legacy | [Checkpoint evaluation](guides/checkpoint-evaluation.md) |
-| Điều kiện so sánh SSL, supervised và nnU-Net | [Benchmark protocol](guides/benchmark-protocol.md) |
-| Định nghĩa metrics, support, summary và W&B | [Metrics và W&B](guides/metrics-and-wandb.md) |
-| Intensity, cohort, panel và error map | [Validation visualization](guides/validation-visualization.md) |
-| Crawl, export, snapshot và retention | [Experiment data](guides/experiment-data.md) |
-| Bundle, tài khoản và submit | [Kaggle](guides/kaggle.md) |
-| Log trống, NCCL và điều tra tài nguyên | [Kaggle troubleshooting](guides/kaggle-troubleshooting.md) |
+| **Dành cho AI Agent:** Hướng dẫn vận hành & Manifest tự động 13 run | [AGENTS.md](../AGENTS.md) · [Official Runs Tracker](agent/official_runs_tracker.md) · [JSON Manifest](agent/official_runs_manifest.json) |
+| Giao thức so sánh & Ma trận Official Runs (Đợt 1–3) | [Benchmark protocol](guides/benchmark-protocol.md) |
+| Cấu hình YAML, batch size, DDP và ngân sách bước lặp | [Training](guides/training.md) |
+| Lưu checkpoint local/cloud và chính sách khôi phục | [Checkpoint & Resume](guides/checkpoint-resume.md) |
+| Đánh giá checkpoint (best/latest, strict load, legacy) | [Checkpoint evaluation](guides/checkpoint-evaluation.md) |
+| Định nghĩa metrics, support, FPV và theo dõi W&B | [Metrics & W&B](guides/metrics-and-wandb.md) |
+| Trực quan hóa dự đoán 4 cột và bản đồ lỗi | [Validation visualization](guides/validation-visualization.md) |
+| Trích xuất snapshot W&B và lưu trữ dữ liệu thực nghiệm | [Experiment data](guides/experiment-data.md) |
+| Build bundle, quản lý tài khoản và submit Kaggle | [Kaggle operations](guides/kaggle.md) |
+| Xử lý lỗi NCCL, log trống và OOM trên Kaggle | [Kaggle troubleshooting](guides/kaggle-troubleshooting.md) |
 
-## Kiến trúc
+## 2. Kiến trúc & Dữ liệu
 
-- [Training và ownership các module](architecture/training.md).
-- [Dataset preprocessing và phạm vi bằng chứng đối chiếu](architecture/dataset-preprocessing.md).
-- [Việc còn cần kiểm chứng](backlog.md): tách khỏi kết luận lịch sử trong audit.
+- [Kiến trúc training và phân định trách nhiệm module](architecture/training.md)
+- [Tiền xử lý dữ liệu Option 1 và phạm vi đối chiếu nnU-Net](architecture/dataset-preprocessing.md)
+- [Thiết kế đối chứng V-Net 7 tầng vs. nnU-Net 3D](architecture/vnet-7stage-ablation-benchmark.md)
+- [Danh mục hạng mục còn cần kiểm chứng (Backlog)](backlog.md)
 
-## Research Management Portal (Thiết kế & Kế hoạch)
+## 3. Phân tích dữ liệu & Nhật ký điều tra run lịch sử (`analysis/`)
 
-- **[Bắt đầu build: PoC-first với Streamlit và Python adapters](research-portal/poc-first.md)**
+- [Rà soát EDA BHSD Fold 0](analysis/bhsd-fold0-eda-review.md)
+- [Run `9tvq8qld` (16.250 iters — 28/10)](analysis/run-9tvq8qld-16250-2026-10-28.md) và [snapshot sớm 3.500 iters (27/10)](analysis/run-9tvq8qld-3500-2026-10-27.md)
+- [Run `o6s4pex3` (30/10)](analysis/run-o6s4pex3-2026-10-30.md) và [điều tra NCCL timeout `s9i9nsui` (26/10)](analysis/run-s9i9nsui-termination-2026-10-26.md)
+- [Rà soát chính sách lưu trữ checkpoint (29/10)](analysis/run-retention-audit-2026-10-29.md)
 
-- [Nền tảng miễn phí và managed services](research-portal/free-managed-options.md)
+## 4. Tài liệu tham khảo phụ & Lưu trữ lịch sử
 
-- [Chuyển repo và host khi làm việc trên HPC](research-portal/migration-and-hosting.md)
+- **Thiết kế Research Management Portal (tài liệu kế hoạch tách biệt, chưa triển khai trong pipeline huấn luyện lõi):** xem [docs/research-portal/README.md](research-portal/README.md) và [Kaggle/W&B capability audit](research-portal/provider-capabilities.md).
+- **Hồ sơ lịch sử (`archive/`):** xem [docs/archive/README.md](archive/README.md). Không sử dụng số lượng test, danh sách cấu hình hoặc hướng dẫn cũ trong `archive/` làm chuẩn hiện hành.
 
-- [Kaggle Operations MVP: account UI, heartbeat và submit options](research-portal/kaggle-operations-spec.md)
-- [Bắt đầu: trạng thái thiết kế và hướng đọc](research-portal/README.md)
-- [Đánh giá mở rộng 31/10: repo riêng, multi-account và MVP](research-portal/platform-review-2026-10-31.md)
-
-- [Tổng hợp yêu cầu & Danh mục chức năng](research-portal/requirements.md)
-- [Khảo sát giải pháp & Bảng phân định trách nhiệm](research-portal/solution-landscape.md)
-- [Kiến trúc hệ thống, Luồng dữ liệu & Bảo mật](research-portal/architecture.md)
-- [Mô hình dữ liệu, Lược đồ ER & JSON Schema](research-portal/data-model.md)
-- [Thiết kế UI/UX & Interactive Medical Slice Viewer](research-portal/ui-ux.md)
-- [Lộ trình triển khai theo giai đoạn (Roadmap)](research-portal/roadmap.md)
-- [Ma trận rủi ro & 10 Quyết định kiến trúc (ADRs)](research-portal/risks-and-decisions.md)
-
-## Phân tích run
-
-- [Run 9tvq8qld tới 16.250 iterations — 28/10](analysis/run-9tvq8qld-16250-2026-10-28.md): train 16.250, validation mới nhất 16.000.
-- [Snapshot sớm 3.500 iterations — 27/10](analysis/run-9tvq8qld-3500-2026-10-27.md): giữ để theo dõi diễn biến, không thay thế snapshot sau.
-- [Run s9i9nsui: điều tra termination — 26/10](analysis/run-s9i9nsui-termination-2026-10-26.md): NCCL timeout có bằng chứng; nguyên nhân rank ngừng tiến triển còn chưa xác định đầy đủ.
-
-`analysis/` còn chứa CSV/JSON/HTML tái tạo bởi `python tools/analyze_run_9tvq8qld.py`. Script đọc snapshot cố định và ghi các artifact `run_9tvq8qld_*`; không sinh hay ghi đè báo cáo Markdown đã đổi tên. Snapshot thô trong `experiment_data/` là dữ liệu local bị Git ignore.
-
-## Hồ sơ lịch sử
-
-Xem [archive và bảng chuyển đường dẫn](archive/README.md). Audit, kế hoạch và thiết kế cũ được giữ để truy vết; không xuất hiện như hướng dẫn hiện hành. Không lấy test count, inventory, credential setup hoặc checklist trong archive làm trạng thái hiện tại.
-
-Khi cập nhật tài liệu, giữ một nguồn chuẩn cho mỗi contract, dẫn liên kết thay vì lặp định nghĩa. Ghi rõ ngày/revision, phạm vi bằng chứng và phần chưa được kiểm chứng; báo cáo run phải dẫn snapshot bất biến thay vì chỉ alias `latest`.
+---
+*Quy tắc bảo trì:* Giữ một nguồn chuẩn duy nhất cho mỗi hợp đồng kỹ thuật; luôn ghi rõ ngày đối chiếu, phạm vi dữ liệu (Fold 0 vs. 5-fold, HDF5 vs. Native NIfTI) và phân tách rõ kết quả đã chạy xong với kế hoạch dự kiến.

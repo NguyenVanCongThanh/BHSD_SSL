@@ -31,6 +31,9 @@ NOTEBOOK_TYPE_TO_METHOD: Dict[str, Tuple[str, str]] = {
     "pick": ("pick", "default"),
     "lefed": ("lefed", "vnet5"),
     "swdl": ("swdl", "default"),
+    "bcp": ("bcp", "fsl_aligned"),
+    "cps": ("cps", "fsl_aligned"),
+    "uamt": ("uamt", "fsl_aligned"),
     "supervised": ("supervised", "opt1_nnunet"),
     "supervised_vnet": ("supervised", "vnet"),
     "supervised_vnet_v2": ("supervised", "vnet_v2"),
@@ -38,6 +41,7 @@ NOTEBOOK_TYPE_TO_METHOD: Dict[str, Tuple[str, str]] = {
     "supervised_vnet5_plain": ("supervised", "vnet5_plain"),
     "supervised_vnet5_res": ("supervised", "vnet5_res"),
     "supervised_unet3d": ("supervised", "unet3d"),
+    "supervised_unetr": ("supervised", "unetr"),
     "supervised_nnunet_v2_auto": ("supervised", "nnunet_v2_auto"),
 }
 
@@ -135,6 +139,60 @@ _METHOD_METADATA: Dict[str, Dict[str, Any]] = {
             "pre_train/VNet_best_model.pth",
         ),
         "default_setting": "default",
+    },
+    "bcp": {
+        "title": "# MedSSL-BHSD: BCP Semi-Supervised Segmentation on Dual GPU T4 (Kaggle)\n",
+        "subtitle": (
+            "3D brain hemorrhage segmentation on 2x T4 GPUs using **BCP "
+            "(Bidirectional Copy-Paste, CVPR 2023)** aligned on BHSD.\n"
+        ),
+        "locate_mode": "mt",
+        "with_magic_cd": True,
+        "clone_timeout": 120,
+        "clone_non_interactive": True,
+        "gpu_detailed": True,
+        "verify_viewer": True,
+        "step_headings": True,
+        "train_heading": "### Step 6: Train BCP End-to-End (DDP)",
+        "timestamp_fmt": "%Y%m%d_%H%M%S",
+        "ckpt_candidates": ("self_train/best_model.pth", "best_model.pth", "checkpoint_latest.pth"),
+        "default_setting": "fsl_aligned",
+    },
+    "cps": {
+        "title": "# MedSSL-BHSD: CPS Semi-Supervised Segmentation on Dual GPU T4 (Kaggle)\n",
+        "subtitle": (
+            "3D brain hemorrhage segmentation on 2x T4 GPUs using **CPS "
+            "(Cross Pseudo Supervision, CVPR 2021)** aligned on BHSD.\n"
+        ),
+        "locate_mode": "mt",
+        "with_magic_cd": True,
+        "clone_timeout": 120,
+        "clone_non_interactive": True,
+        "gpu_detailed": True,
+        "verify_viewer": True,
+        "step_headings": True,
+        "train_heading": "### Step 6: Train CPS End-to-End (DDP)",
+        "timestamp_fmt": "%Y%m%d_%H%M%S",
+        "ckpt_candidates": ("best_model.pth", "checkpoint_latest.pth"),
+        "default_setting": "fsl_aligned",
+    },
+    "uamt": {
+        "title": "# MedSSL-BHSD: UA-MT Semi-Supervised Segmentation on Dual GPU T4 (Kaggle)\n",
+        "subtitle": (
+            "3D brain hemorrhage segmentation on 2x T4 GPUs using **UA-MT "
+            "(Uncertainty-Aware Mean Teacher, MICCAI 2019)** aligned on BHSD.\n"
+        ),
+        "locate_mode": "mt",
+        "with_magic_cd": True,
+        "clone_timeout": 120,
+        "clone_non_interactive": True,
+        "gpu_detailed": True,
+        "verify_viewer": True,
+        "step_headings": True,
+        "train_heading": "### Step 6: Train UA-MT End-to-End (DDP)",
+        "timestamp_fmt": "%Y%m%d_%H%M%S",
+        "ckpt_candidates": ("best_model.pth", "checkpoint_latest.pth"),
+        "default_setting": "fsl_aligned",
     },
 }
 

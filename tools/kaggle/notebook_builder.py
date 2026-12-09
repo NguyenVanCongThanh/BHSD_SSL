@@ -65,6 +65,9 @@ class NotebookBuilder:
             "mean_teacher",
             "lefed",
             "swdl",
+            "bcp",
+            "cps",
+            "uamt",
             "supervised",
             "supervised_vnet",
             "supervised_vnet_v2",
@@ -72,6 +75,8 @@ class NotebookBuilder:
             "supervised_vnet5_plain",
             "supervised_vnet5_res",
             "supervised_unet3d",
+            "supervised_unetr",
+            "supervised_nnunet_v2_auto",
         )
         if resume_run and notebook_type not in supported_resume_notebooks:
             raise ValueError(f"--resume-run supports {', '.join(supported_resume_notebooks)}")

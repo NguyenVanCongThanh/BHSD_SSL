@@ -95,6 +95,30 @@
         "config_file": "configs/experiments/bhsd_mt_vnet_swdl_binary_fold0.yaml",
         "arch_desc": "- **Kiến trúc V-Net 7 Stages phong cách SWDL**: Sử dụng mô hình V-Net 7 stages với Long Skip Addition (+), ReLU activation, trọng số Deep Supervision [1.0, 0.8, 0.6, 0.4, 0.2, 0.1] từ repository SWDL để đánh giá hiệu quả tối ưu tham số và tốc độ hội tụ.\n",
         "extra_cli_lines": []
+      },
+      "fsl_aligned": {
+        "model_name": "vnet",
+        "batch_size": 8,
+        "labeled_bs": 4,
+        "max_iter": 15000,
+        "val_stride_xy": 128,
+        "val_stride_z": 16,
+        "patch_size_eval": ["32", "256", "256"],
+        "config_file": "configs/experiments/bhsd_mt_vnet5_fsl_aligned_fold0.yaml",
+        "arch_desc": "- **Mean Teacher 5-Stage Plain V-Net (FSL-Aligned, 15k iters)**: Đồng chuẩn 1:1 với SupOnly VNet5 Plain, LeFeD và SWDL trên `bhsd-fold0-optimal` (InstanceNorm3d, patch [32, 256, 256], aug nnU-Net, AMP).\n",
+        "extra_cli_lines": []
+      },
+      "mc_vnet5_plus": {
+        "model_name": "vnet",
+        "batch_size": 8,
+        "labeled_bs": 4,
+        "max_iter": 15000,
+        "val_stride_xy": 128,
+        "val_stride_z": 16,
+        "patch_size_eval": ["32", "256", "256"],
+        "config_file": "configs/experiments/bhsd_mt_vnet5_plus_mc_fold0.yaml",
+        "arch_desc": "- **Mean Teacher Multi-Class 5 Subtypes (VNet5+ Overlap nf=24, 154L+1978U)**: Đồng nhất 1:1 cùng backbone với Supervised 5 lớp (`M1/M2`) trên `bhsd-fold0-optimal`.\n",
+        "extra_cli_lines": []
       }
     }
   },
@@ -243,6 +267,34 @@
         "extra_cli_lines": [
           "    \"--model\", \"nnunet3d\",\n"
         ]
+      },
+      "unet3d_binary": {
+        "model_name": "unet3d",
+        "batch_size": 4,
+        "labeled_bs": 4,
+        "max_iter": 15000,
+        "val_stride_xy": 128,
+        "val_stride_z": 16,
+        "patch_size_eval": ["32", "256", "256"],
+        "config_file": "configs/experiments/bhsd_supervised_unet3d_binary_fold0.yaml",
+        "arch_desc": "- **3D U-Net Đẳng Hướng (Binary FSL-Aligned, 15k iters)**: Patch [32, 256, 256], aug nnU-Net, đối sánh trực tiếp với nnU-Net 3D 5 tầng (S2) và V-Net 5 tầng (S7).\n",
+        "extra_cli_lines": [
+          "    \"--model\", \"unet3d\",\n"
+        ]
+      },
+      "unetr": {
+        "model_name": "unetr",
+        "batch_size": 4,
+        "labeled_bs": 4,
+        "max_iter": 15000,
+        "val_stride_xy": 80,
+        "val_stride_z": 16,
+        "patch_size_eval": ["32", "160", "160"],
+        "config_file": "configs/experiments/bhsd_supervised_unetr_binary_fold0.yaml",
+        "arch_desc": "- **UNETR 3D ViT Transformer (146M params, Binary 15k iters)**: Patch [32, 160, 160], AdamW (lr=1e-4), aug nnU-Net, đối sánh Transformer 3D trên BHSD Fold 0.\n",
+        "extra_cli_lines": [
+          "    \"--model\", \"unetr\",\n"
+        ]
       }
     }
   },
@@ -337,6 +389,96 @@
         "patch_size_eval": ["32", "192", "192"],
         "config_file": "configs/experiments/bhsd_swdl_binary_fsl_aligned_fold0.yaml",
         "arch_desc": "- **Kiến trúc SWDL 5-Stage Dual-Decoder với Deep Laplacian Pyramid (`swdl_net`, BSPC 2026) — Fair-Aligned với FSL/LeFeD**: InstanceNorm3d, patch [32, 192, 192], batch_size=8 (4L+4U), CE+MaskDiceLoss (original_loss_mode=False), consistency_rampup=1500 iters, SGD(lr=0.01, mom=0.9, nesterov=True), AMP, cudnn.benchmark, shared RAM cache.\n",
+        "extra_cli_lines": []
+      }
+    }
+  },
+  "bcp": {
+    "defaults": {
+      "fold_id": 0,
+      "task": "binary",
+      "labelnum": 8,
+      "max_samples": 154,
+      "labeled_sampling": "stratified",
+      "val_interval": 500,
+      "save_interval": 1000,
+      "wandb_project": "BHSD_BCP"
+    },
+    "settings": {
+      "fsl_aligned": {
+        "model_name": "vnet",
+        "batch_size": 8,
+        "labeled_bs": 4,
+        "max_iter": 15000,
+        "val_stride_xy": 128,
+        "val_stride_z": 16,
+        "patch_size_eval": ["32", "256", "256"],
+        "config_file": "configs/experiments/bhsd_bcp_vnet5_fsl_aligned_fold0.yaml",
+        "arch_desc": "- **BCP 5-Stage Plain V-Net (FSL-Aligned, 3k pre + 12k self = 15k iters)**: Bidirectional Copy-Paste (CVPR 2023) đồng chuẩn 1:1 với SupOnly/LeFeD/SWDL trên `bhsd-fold0-optimal`.\n",
+        "extra_cli_lines": []
+      },
+      "mc_vnet5_plus": {
+        "model_name": "vnet",
+        "batch_size": 8,
+        "labeled_bs": 4,
+        "max_iter": 15000,
+        "val_stride_xy": 128,
+        "val_stride_z": 16,
+        "patch_size_eval": ["32", "256", "256"],
+        "config_file": "configs/experiments/bhsd_bcp_vnet5_plus_mc_fold0.yaml",
+        "arch_desc": "- **BCP Multi-Class 5 Subtypes (VNet5+ Overlap nf=24, 154L+1978U)**: Đồng nhất 1:1 cùng backbone với Supervised 5 lớp (`M1/M2`) trên `bhsd-fold0-optimal`.\n",
+        "extra_cli_lines": []
+      }
+    }
+  },
+  "cps": {
+    "defaults": {
+      "fold_id": 0,
+      "task": "binary",
+      "labelnum": 8,
+      "max_samples": 154,
+      "labeled_sampling": "stratified",
+      "val_interval": 500,
+      "save_interval": 1000,
+      "wandb_project": "BHSD_CPS"
+    },
+    "settings": {
+      "fsl_aligned": {
+        "model_name": "vnet",
+        "batch_size": 8,
+        "labeled_bs": 4,
+        "max_iter": 15000,
+        "val_stride_xy": 96,
+        "val_stride_z": 16,
+        "patch_size_eval": ["32", "192", "192"],
+        "config_file": "configs/experiments/bhsd_cps_vnet5_fsl_aligned_fold0.yaml",
+        "arch_desc": "- **CPS 5-Stage Plain V-Net (FSL-Aligned, 15k iters)**: Cross Pseudo Supervision (CVPR 2021) với hai mạng VNet5 độc lập, patch [32, 192, 192], InstanceNorm3d, AMP.\n",
+        "extra_cli_lines": []
+      }
+    }
+  },
+  "uamt": {
+    "defaults": {
+      "fold_id": 0,
+      "task": "binary",
+      "labelnum": 8,
+      "max_samples": 154,
+      "labeled_sampling": "stratified",
+      "val_interval": 500,
+      "save_interval": 1000,
+      "wandb_project": "BHSD_UAMT"
+    },
+    "settings": {
+      "fsl_aligned": {
+        "model_name": "vnet",
+        "batch_size": 8,
+        "labeled_bs": 4,
+        "max_iter": 15000,
+        "val_stride_xy": 128,
+        "val_stride_z": 16,
+        "patch_size_eval": ["32", "256", "256"],
+        "config_file": "configs/experiments/bhsd_uamt_vnet5_fsl_aligned_fold0.yaml",
+        "arch_desc": "- **UA-MT 5-Stage Plain V-Net (FSL-Aligned, 15k iters, MC-Dropout T=8)**: Uncertainty-Aware Mean Teacher (MICCAI 2019) đồng chuẩn 1:1 trên `bhsd-fold0-optimal`.\n",
         "extra_cli_lines": []
       }
     }

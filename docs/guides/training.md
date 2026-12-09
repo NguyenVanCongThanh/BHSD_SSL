@@ -1,21 +1,21 @@
 # Huấn luyện và cấu hình
 
-Đối chiếu source ngày 29/10/2026. Entry point: [train.py](../../train.py); parser: [core/config_parser.py](../../core/config_parser.py).
+Đối chiếu source ngày **09/12/2026**. Entry point duy nhất cho mọi run chính thức: [train.py](../../train.py); parser: [core/config_parser.py](../../core/config_parser.py). *(Không dùng các script rời cũ `BHSD_*_PICK_train.py` cho thực nghiệm báo cáo vì không đồng bộ schema W&B và thước đo.)*
 
 ## Chọn cấu hình
 
 ```bash
-python train.py --dataset bhsd_multiclass --method mean_teacher --fold 0 \
-  --data.root_path /path/to/BHSD_fold0 --experiment.name mt_fold0
-
+# Chạy từ preset official aligned (khuyến nghị)
 torchrun --standalone --nproc_per_node=2 train.py \
-  --dataset bhsd_multiclass --method mean_teacher --fold 0 \
-  --data.root_path /path/to/BHSD_fold0 --experiment.name mt_ddp_fold0
+  --config configs/experiments/bhsd_mt_vnet5_fsl_aligned_fold0.yaml \
+  --ddp --data.root_path /path/to/BHSD_fold0_optimal
+
+# Hoặc ghép selector động từ CLI
+python train.py --dataset bhsd_binary --method bcp --model vnet --fold 0 \
+  --data.root_path /path/to/BHSD_fold0_optimal --experiment.name bcp_fold0
 ```
 
-Config thường được ghép theo base → dataset → method → experiment preset → CLI; model được dựng từ cấu hình kiến trúc riêng để tránh lẫn tham số model khác. Selector mâu thuẫn với preset có thể gây lỗi. Dùng `--config configs/experiments/...yaml` khi cần preset hoàn chỉnh; kiểm tra `resolved_config.json` của run thay vì suy cấu hình từ tên notebook.
-
-Ngân sách Mean Teacher nằm ở `method.max_iteration`, không phải `experiment.max_iterations`. Method default đặt 30000; preset `bhsd_mt_nnunet_fold0.yaml` đặt 12000. LR, consistency, validation và save cần được xem cùng cấu hình đã resolve.
+Config được ghép theo thứ tự `base → dataset → method → model → experiment preset → CLI`. Luôn kiểm tra `resolved_config.json` của run thay vì suy cấu hình từ tên notebook. Ngân sách bước lặp nằm ở `method.max_iteration` (hoặc `pre_max_iteration` + `self_max_iteration` đối với BCP/PICK); toàn bộ preset official mới (`fsl_aligned`, `mc_vnet5_plus`, `unet3d_binary`, `unetr`) thống nhất tổng **15.000 bước**, `InstanceNorm3d`, `aug_preset=nnunet`, `aug_mirror_z=false`, `foreground_prob=0.5`, và `amp=true`.
 
 ## Batch size và DDP
 

@@ -1,0 +1,79 @@
+# Experiment Preset: BHSD Binary Mean Teacher (5-Stage Plain V-Net, FSL-Aligned, Fold 0)
+# Official Wave 1 (5% = 8L+146U) & Wave 3 (20% = 31L+123U via --data.labelnum 31) benchmark.
+# Fair 1:1 alignment with SupOnly (VNet5 Plain), LeFeD, and SWDL on bhsd-fold0-optimal.
+experiment:
+  name: "bhsd_mt_vnet5_fsl_aligned_fold0"
+  task: "binary"
+  num_classes: 2
+  fold: 0
+  seed: 1337
+  deterministic: false
+  phase: "all"
+  amp: true
+
+dataset: "bhsd_binary"
+
+model:
+  name: "vnet"
+  in_channels: 1
+  num_stages: 5
+  n_filters: 16
+  normalization: "instancenorm"
+  has_dropout: false
+  has_residual: false
+  deep_supervision: false
+
+method:
+  name: "mean_teacher"
+  optimizer: "sgd"
+  base_lr: 0.01
+  momentum: 0.99
+  nesterov: true
+  weight_decay: 0.00003
+  clip_norm: 12.0
+  lr_scheduler: "poly"
+  poly_power: 0.9
+  max_iteration: 15000
+  lr_max_iteration: 15000
+  batch_dice: true
+  ema_decay: 0.999
+  ema_schedule: "cosine"
+  consistency: 0.1
+  consistency_rampup: 2500.0
+  consistency_rampup_unit: "iter"
+  consistency_rampdown_start: 11000
+  consistency_min_factor: 0.25
+  consistency_type: "hybrid"
+  bg_consistency_weight: 0.05
+  confidence_thresh: 0.0
+  perturb_student: true
+  student_noise_std: 0.02
+  student_intensity_scale: 0.05
+
+data:
+  patch_size: [32, 256, 256]
+  batch_size: 8
+  labeled_bs: 4
+  labelnum: 8
+  max_samples: 154
+  labeled_sampling: "stratified"
+  aug_preset: "nnunet"
+  extended_aug: true
+  foreground_prob: 0.5
+  aug_mirror_z: false
+  batches_per_epoch: 64
+  cache_in_ram: true
+  cache_max_gb: 4.0
+
+logging:
+  val_interval: 500
+  save_interval: 1000
+  val_step_size: 0.5
+  val_eval_space: "preprocessed"
+  val_gaussian: true
+  val_amp: true
+  val_visualize: true
+  num_vis_samples: 4
+  use_wandb: true
+  save_wandb_model: true
+  wandb_project: "BHSD_MeanTeacher"

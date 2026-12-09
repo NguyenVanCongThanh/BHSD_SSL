@@ -1,0 +1,63 @@
+# Experiment Preset: BHSD Binary Supervised 3D U-Net (Isotropic Baseline, FSL-Aligned, Fold 0)
+# Official Wave 3 benchmark: 1:1 aligned with nnUNet3D 5-stage (S2) & VNet5 Plain (S7) (15k iters, 32x256^2).
+experiment:
+  name: "bhsd_supervised_unet3d_binary_fold0"
+  task: "binary"
+  num_classes: 2
+  fold: 0
+  seed: 1337
+  deterministic: false
+  phase: "all"
+  amp: true
+
+dataset: "bhsd_binary"
+
+model:
+  name: "unet3d"
+  in_channels: 1
+  has_dropout: false
+  residual: "conv"
+  feat_channels: [32, 64, 128, 256, 512]
+
+method:
+  name: "supervised"
+  optimizer: "sgd"
+  base_lr: 0.01
+  momentum: 0.99
+  nesterov: true
+  weight_decay: 0.00003
+  clip_norm: 12.0
+  lr_scheduler: "poly"
+  poly_power: 0.9
+  max_iteration: 15000
+  lr_max_iteration: 15000
+  deep_supervision: false
+  batch_dice: false
+
+data:
+  patch_size: [32, 256, 256]
+  batch_size: 4
+  labeled_bs: 4
+  labelnum: 154
+  max_samples: 154
+  labeled_sampling: "first"
+  foreground_prob: 0.5
+  aug_preset: "nnunet"
+  extended_aug: true
+  aug_mirror_z: false
+  batches_per_epoch: 64
+  cache_in_ram: true
+  cache_max_gb: 4.0
+
+logging:
+  val_interval: 500
+  save_interval: 1000
+  val_step_size: 0.5
+  val_eval_space: "preprocessed"
+  val_gaussian: true
+  val_amp: true
+  val_visualize: true
+  num_vis_samples: 4
+  use_wandb: true
+  save_wandb_model: true
+  wandb_project: "BHSD_Supervised"

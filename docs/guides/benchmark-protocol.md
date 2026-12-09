@@ -1,41 +1,42 @@
-# Giao thức benchmark
+# Giao thức Benchmark & Ma trận Thực nghiệm Chính thức
 
-Đối chiếu pipeline trong repo ngày 29/10/2026. Hỗ trợ một tùy chọn inference không chứng minh toàn pipeline đã tương đương nnU-Net. Các nhận xét thiết kế cũ nằm trong [archive](../archive/plans/benchmark-alignment-before-doc-review-2026-10-29.md).
+Đối chiếu pipeline và cấu hình trong repo ngày **09/12/2026**. Hỗ trợ một tùy chọn inference không chứng minh toàn pipeline đã tương đương nnU-Net. Các ghi chú thiết kế cũ được lưu tại [archive](../archive/plans/benchmark-alignment-before-doc-review-2026-10-29.md).
 
-## Điều kiện cần ghi nhận
+## 1. Điều kiện bắt buộc phải cố định khi đối sánh
 
-| Hạng mục | Cần thống nhất và báo cáo |
+| Hạng mục | Yêu cầu chuẩn hóa & báo cáo |
 |---|---|
-| Dữ liệu | Patient IDs, fold, labeled set, unlabeled pool và preprocessing version |
-| Không gian metric | Grid, spacing, nhãn, empty-mask policy và cách tổng hợp case/fold |
-| Inference | Patch, stride, Gaussian, TTA, AMP và nguồn trọng số EMA/student |
-| Chọn checkpoint | Metric chọn best, iteration, phase và provenance |
-| Ngân sách | Optimizer updates, labeled exposure, batch, GPU time và seed |
+| **Dữ liệu** | Cùng phân hoạch bệnh nhân (Fold 0), cùng tập có nhãn/không nhãn, cùng lưới tiền xử lý **BHSD-Opt** (`[2.715, 0.488, 0.488]` mm) |
+| **Không gian metric** | Hiện tại đánh giá trên lưới HDF5 tiền xử lý; ghi rõ quy ước tập rỗng, Positive-Case DSC, Case-Mean DSC, Micro Prec/Rec và FPV (mL) |
+| **Inference** | Cùng cửa sổ trượt 3D (`step=0.5`, Gaussian mặc định bật, TTA tắt trừ khi ablation), AMP FP16, cùng nguồn trọng số (EMA/Student) |
+| **Chọn checkpoint** | Nhị phân: `val_dice`; Đa lớp 5 phân loại: `macro_positive_dice` (tránh thiên lệch `Dice=1.0` trên lớp rỗng) |
+| **Ngân sách** | Cùng số bước cập nhật (**15.000 bước**), cùng `batch_size` (`4` cho Supervised; `8 = 4L+4U` cho SSL), cùng `aug_preset=nnunet` (`aug_mirror_z=false`, `p_fg=0.5`), cùng `seed=1337` |
 
-Pipeline hiện đánh giá prediction/GT trên grid dữ liệu H5 được nạp. Xuất mask và đánh giá trên không gian NIfTI gốc chưa được xác nhận trong pipeline hiện hành; không đánh dấu hoàn tất hạng mục này. So sánh preprocessing cần đọc [dataset preprocessing](../architecture/dataset-preprocessing.md), không suy tương đương toàn bộ từ một ca mẫu.
+> [!IMPORTANT]
+> Pipeline hiện đánh giá trên lưới HDF5 (`bhsd-fold0-optimal`), trong đó `test.list` trùng với `val.list` (38 ca). Mọi kết quả Fold 0 phải báo cáo trung thực là **Validation Benchmark**. Đánh giá trên không gian NIfTI gốc (`--eval_space native` + `HD95/NSD`) yêu cầu bộ HDF5 v2 có đủ `orig_spacing`/`bbox_used` (kế hoạch Giai đoạn 2).
 
-## Chạy evaluation
+## 2. Ma trận Official Runs đồng chuẩn (Giai đoạn 1)
 
-Gaussian mặc định bật; TTA mặc định tắt. Thêm `--use_tta` khi protocol đã chọn TTA cho các bên; `--no_gaussian` dành cho ablation có ghi nhận.
+Để tránh lỗi so sánh lệch chuẩn (khác lưới 5mm vs. 2,715mm, khác backbone 5 tầng vs. 7 tầng, hoặc cắt ngang ở 5k bước), toàn bộ thực nghiệm chính thức được tổ chức thành 3 đợt sử dụng chung bộ preset `fsl_aligned` / `mc_vnet5_plus`:
+
+| Đợt | Nhiệm vụ & Dữ liệu | Backbone chuẩn | Patch / Bước | Các cấu hình YAML chuẩn |
+|---|---|---|---|---|
+| **Đợt 1** | Binary 3D SSL mốc **5%** (`8L + 146U`) | V-Net 5t Plain (`9.91M`; riêng LeFeD/SWDL dùng giải mã kép) | `32×256²` (`32×192²` cho CPS/SWDL) · **15k** | `bhsd_mt_vnet5_fsl_aligned_fold0`, `bhsd_uamt_vnet5_fsl_aligned_fold0`, `bhsd_cps_vnet5_fsl_aligned_fold0`, `bhsd_bcp_vnet5_fsl_aligned_fold0`, `bhsd_lefed_vnet5_binary_fold0`, `bhsd_swdl_binary_fsl_aligned_fold0` |
+| **Đợt 2** | Multi-class **5 phân loại** (`154L` vs. `154L + 1.978U`) | **Cùng 1 backbone** V-Net 5+ Overlap (`24.09M`) | `32×256²` · **15k** | `bhsd_supervised_vnet5_plus_mc_fold0` (đã có), `bhsd_mt_vnet5_plus_mc_fold0`, `bhsd_bcp_vnet5_plus_mc_fold0` |
+| **Đợt 3** | Supervised đối chứng (`154L`) & Binary SSL **20%** (`31L + 123U`) | 3D U-Net (`26.24M`), UNETR (`146.35M`); SSL 20% trên V-Net 5t | `32×256²` (`32×160²` UNETR) · **15k** | `bhsd_supervised_unet3d_binary_fold0`, `bhsd_supervised_unetr_binary_fold0`; và MT / BCP / LeFeD với `--data.labelnum 31` |
+
+*Các mốc chuẩn đã đạt điều kiện và được giữ nguyên:* `SupOnly` 5%–100% trên V-Net 5t Plain (`15k` bước), `nnU-Net 3D 5 tầng` (`15k`), `V-Net 5+ Overlap` nhị phân & đa lớp (`15k`), và `SWDL 20%` (`15k`). Không đưa các run chạy bằng script PICK rời cũ hoặc các run dừng sớm chưa đủ pha giảm LR vào bảng đối sánh chính thức.
+
+## 3. Chạy Evaluation chuẩn hóa
 
 ```bash
 python evaluate.py --dataset bhsd_multiclass \
-  --root_path /path/to/BHSD_fold0 \
+  --root_path /path/to/BHSD_fold0_optimal \
   --checkpoint /path/to/best_model.pth \
-  --patch_size 32 192 192 --use_tta \
-  --metrics_output /tmp/evaluation_metrics.json
-
-python evaluate.py --dataset bhsd_multiclass \
-  --root_path /path/to/BHSD_fold0 \
-  --exp_dir /path/to/experiment --patch_size 32 192 192 --use_tta
+  --patch_size 32 256 256 \
+  --metrics_output evaluation_results.json
 ```
 
-Model được dựng từ checkpoint config/model spec khi có; không ép `--model nnunet3d` cho checkpoint kiến trúc khác. Xem [checkpoint evaluation](checkpoint-evaluation.md) cho best/latest, legacy và missing folds. Thêm `--surface_metrics` chỉ khi dataset cung cấp spacing hợp lệ.
-
-## Thiết kế so sánh
-
-So SSL với supervised nội bộ dưới backbone, nhãn, augmentation và ngân sách được kiểm soát; ghi rõ khác biệt do phương pháp. Có thể báo cáo thêm baseline nnU-Net theo recipe riêng cùng chi phí thực tế. Không gọi hai recipe là matched-budget nếu số updates, exposure hoặc compute khác nhau.
-
-Báo cáo Dice case cùng positive Dice, support, precision/recall và FP ca âm; surface metrics cần cùng định nghĩa/spacing. Trung bình qua fold không thay thế thống kê gộp theo ca. Kiểm định thống kê cần prediction/metric ghép cặp thực tế và quy trình định trước; chưa có bằng chứng chạy thì không đánh dấu hoàn tất.
-
-Không có bảo đảm SSL hội tụ sau 20–30k bước, tăng batch sẽ tăng throughput theo tỷ lệ cố định, hoặc recipe nào chắc chắn thắng baseline. Cần ablation và nhiều seed/fold phù hợp nguồn lực. Xem [metrics](metrics-and-wandb.md) và [tối ưu training](training.md).
+- Model được dựng từ checkpoint spec khi có; không ép `--model` sai kiến trúc.
+- Chỉ bật `--surface_metrics` khi tệp dữ liệu cung cấp `orig_spacing` hợp lệ.
+- Không gọi hai cấu hình là *matched-budget* nếu khác số optimizer updates, khác kích thước patch hoặc khác số ca có nhãn. Xem thêm [Metrics & W&B](metrics-and-wandb.md) và [Training](training.md).

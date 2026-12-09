@@ -193,6 +193,66 @@
       ],
       "description": "Huấn luyện SWDL Semi-Supervised Segmentation (5-Stage Dual-Decoder Deep Laplacian Pyramid, cấu hình gốc BSPC 2026) trên Kaggle GPU"
     },
+    "bcp": {
+      "slug": "kaggle-bhsd-bcp-dual-gpu",
+      "title": "kaggle_bhsd_bcp_dual_gpu",
+      "code_file": "kaggle_bhsd_bcp_dual_gpu.ipynb",
+      "language": "python",
+      "kernel_type": "notebook",
+      "is_private": true,
+      "enable_gpu": true,
+      "enable_tpu": false,
+      "enable_internet": true,
+      "dataset_sources": [
+        "thnhnguynvncng/bhsd-fold0-optimal"
+      ],
+      "description": "Huấn luyện BCP (Bidirectional Copy-Paste) 3D SSL trên Dual GPU T4"
+    },
+    "cps": {
+      "slug": "kaggle-bhsd-cps-dual-gpu",
+      "title": "kaggle_bhsd_cps_dual_gpu",
+      "code_file": "kaggle_bhsd_cps_dual_gpu.ipynb",
+      "language": "python",
+      "kernel_type": "notebook",
+      "is_private": true,
+      "enable_gpu": true,
+      "enable_tpu": false,
+      "enable_internet": true,
+      "dataset_sources": [
+        "thnhnguynvncng/bhsd-fold0-optimal"
+      ],
+      "description": "Huấn luyện CPS (Cross Pseudo Supervision) 3D SSL trên Dual GPU T4"
+    },
+    "uamt": {
+      "slug": "kaggle-bhsd-uamt-dual-gpu",
+      "title": "kaggle_bhsd_uamt_dual_gpu",
+      "code_file": "kaggle_bhsd_uamt_dual_gpu.ipynb",
+      "language": "python",
+      "kernel_type": "notebook",
+      "is_private": true,
+      "enable_gpu": true,
+      "enable_tpu": false,
+      "enable_internet": true,
+      "dataset_sources": [
+        "thnhnguynvncng/bhsd-fold0-optimal"
+      ],
+      "description": "Huấn luyện UA-MT (Uncertainty-Aware Mean Teacher) 3D SSL trên Dual GPU T4"
+    },
+    "supervised_unetr": {
+      "slug": "kaggle-bhsd-supervised-unetr-dual-gpu",
+      "title": "kaggle_bhsd_supervised_unetr_dual_gpu",
+      "code_file": "kaggle_bhsd_supervised_unetr_dual_gpu.ipynb",
+      "language": "python",
+      "kernel_type": "notebook",
+      "is_private": true,
+      "enable_gpu": true,
+      "enable_tpu": false,
+      "enable_internet": true,
+      "dataset_sources": [
+        "thnhnguynvncng/bhsd-fold0-optimal"
+      ],
+      "description": "Huấn luyện Supervised UNETR (3D ViT Transformer, Patch 32x160x160) trên Dual GPU T4"
+    },
     "nnunet_plan": {
       "slug": "kaggle-bhsd-nnunet-plan",
       "title": "kaggle_bhsd_nnunet_plan",

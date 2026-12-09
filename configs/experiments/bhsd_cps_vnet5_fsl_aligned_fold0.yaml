@@ -1,0 +1,69 @@
+# Experiment Preset: BHSD Binary CPS (5-Stage Plain V-Net, FSL-Aligned, Fold 0)
+# Official Wave 1 (5% = 8L+146U) Cross Pseudo Supervision benchmark on bhsd-fold0-optimal.
+# Uses patch [32, 192, 192] for safe dual-network 2x T4 16GB VRAM (override to [32, 256, 256] if headroom allows).
+experiment:
+  name: "bhsd_cps_vnet5_fsl_aligned_fold0"
+  task: "binary"
+  num_classes: 2
+  fold: 0
+  seed: 1337
+  deterministic: false
+  phase: "all"
+  amp: true
+
+dataset: "bhsd_binary"
+
+model:
+  name: "vnet"
+  in_channels: 1
+  num_stages: 5
+  n_filters: 16
+  normalization: "instancenorm"
+  has_dropout: false
+  has_residual: false
+  deep_supervision: false
+
+method:
+  name: "cps"
+  optimizer: "sgd"
+  base_lr: 0.01
+  momentum: 0.99
+  nesterov: true
+  weight_decay: 0.00003
+  clip_norm: 12.0
+  lr_scheduler: "poly"
+  poly_power: 0.9
+  max_iteration: 15000
+  lr_max_iteration: 15000
+  batch_dice: true
+  cps_weight: 1.5
+  consistency_rampup: 2500.0
+  consistency_rampup_unit: "iter"
+
+data:
+  patch_size: [32, 192, 192]
+  batch_size: 8
+  labeled_bs: 4
+  labelnum: 8
+  max_samples: 154
+  labeled_sampling: "stratified"
+  aug_preset: "nnunet"
+  extended_aug: true
+  foreground_prob: 0.5
+  aug_mirror_z: false
+  batches_per_epoch: 64
+  cache_in_ram: true
+  cache_max_gb: 4.0
+
+logging:
+  val_interval: 500
+  save_interval: 1000
+  val_step_size: 0.5
+  val_eval_space: "preprocessed"
+  val_gaussian: true
+  val_amp: true
+  val_visualize: true
+  num_vis_samples: 4
+  use_wandb: true
+  save_wandb_model: true
+  wandb_project: "BHSD_CPS"
