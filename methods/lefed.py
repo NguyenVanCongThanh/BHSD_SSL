@@ -24,6 +24,7 @@ from core.constants import (
 from losses import MaskDiceLoss, ConsistencyLoss
 from losses.deep_supervision import downsample_target_for_ds
 from methods.base_method import BaseMethod
+from training.gradient_handler import check_gradients_finite
 from utils.checkpoint import get_raw_model
 from utils.ramps import compute_rampup_factor, resolve_rampup_unit
 
@@ -139,8 +140,8 @@ class LeFeDMethod(BaseMethod):
         return base_w
 
     def _feedback_steps(self, sampled_batch: Dict, iter_num: int, mim_mask: Optional[torch.Tensor] = None) -> Iterator[Tuple[torch.Tensor, Dict[str, float]]]:
-        volume_batch = sampled_batch['image'].to(self.device)
-        label_batch = sampled_batch['label'].to(self.device)
+        volume_batch = sampled_batch['image'].to(self.device, non_blocking=True)
+        label_batch = sampled_batch['label'].to(self.device, non_blocking=True)
 
         cur_epoch = iter_num / max(len(self.trainloader), 1)
         consistency_weight = self.get_current_consistency_weight(cur_epoch, iter_num=iter_num)
@@ -201,10 +202,10 @@ class LeFeDMethod(BaseMethod):
             loss_step = loss_sup + loss_ds + consistency_weight * loss_cons
 
             yield loss_step, {
-                'total': float(loss_step.detach()),
-                'supervised': float(loss_sup.detach()),
-                'deep_supervision': float(loss_ds.detach()) if isinstance(loss_ds, torch.Tensor) else float(loss_ds),
-                'consistency': float(loss_cons.detach()),
+                'total': loss_step.detach(),
+                'supervised': loss_sup.detach(),
+                'deep_supervision': loss_ds.detach() if isinstance(loss_ds, torch.Tensor) else float(loss_ds),
+                'consistency': loss_cons.detach(),
                 'weight': float(consistency_weight),
             }
 
@@ -214,8 +215,24 @@ class LeFeDMethod(BaseMethod):
         return sum(loss for loss, _ in steps) / len(steps), self._mean_logs(steps)
 
     @staticmethod
-    def _mean_logs(steps):
-        return {key: sum(log[key] for _, log in steps) / len(steps) for key in steps[0][1]}
+    def _mean_logs(steps) -> Dict[str, float]:
+        n = float(len(steps))
+        keys = list(steps[0][1].keys())
+        tensor_keys: List[str] = []
+        tensor_means: List[torch.Tensor] = []
+        result: Dict[str, float] = {}
+        for key in keys:
+            vals = [log[key] for _, log in steps]
+            if isinstance(vals[0], torch.Tensor):
+                tensor_keys.append(key)
+                tensor_means.append(torch.stack([v.float() for v in vals]).mean())
+            else:
+                result[key] = float(sum(vals) / n)
+        if tensor_means:
+            synced = torch.stack(tensor_means).detach().cpu().tolist()
+            for key, val in zip(tensor_keys, synced):
+                result[key] = float(val)
+        return result
 
     def _optimize_batch_accumulated(self, sampled_batch, iter_num, mim_mask=None):
         """
@@ -255,16 +272,8 @@ class LeFeDMethod(BaseMethod):
 
         if self.use_amp and self.scaler is not None:
             self.scaler.unscale_(self.optimizer)
-            is_finite = torch.ones((), device=self.device, dtype=torch.int32)
-            for group in self.optimizer.param_groups:
-                for param in group['params']:
-                    if param.grad is not None:
-                        is_finite.mul_(torch.isfinite(param.grad).all().to(torch.int32))
-            if self.is_ddp:
-                torch.distributed.all_reduce(is_finite, op=torch.distributed.ReduceOp.MIN)
-
             scale_before = self.scaler.get_scale()
-            if is_finite.item() == 0:
+            if not check_gradients_finite([self.optimizer], self.device, is_ddp=self.is_ddp):
                 new_scale = scale_before * self.scaler.get_backoff_factor()
                 self.scaler.update(new_scale=new_scale)
                 logging.warning(
@@ -283,14 +292,7 @@ class LeFeDMethod(BaseMethod):
                     self.successful_updates += 1
         else:
             torch.nn.utils.clip_grad_norm_(get_raw_model(self.model).parameters(), max_norm=clip_norm)
-            finite = torch.ones((), device=self.device, dtype=torch.int32)
-            for group in self.optimizer.param_groups:
-                for param in group['params']:
-                    if param.grad is not None:
-                        finite.mul_(torch.isfinite(param.grad).all().to(torch.int32))
-            if self.is_ddp:
-                torch.distributed.all_reduce(finite, op=torch.distributed.ReduceOp.MIN)
-            if not finite.item():
+            if not check_gradients_finite([self.optimizer], self.device, is_ddp=self.is_ddp):
                 raise FloatingPointError(f'Nonfinite gradients at iteration {iter_num}')
             self.optimizer.step()
             self.after_optimizer_step(iter_num)

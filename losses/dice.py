@@ -21,6 +21,20 @@ def reduce_batch_stats(*tensors: torch.Tensor, ddp: Optional[bool] = None):
         if ddp is None
         else bool(ddp) and is_dist_avail_and_initialized() and get_world_size() > 1
     )
+    if (
+        use_ddp
+        and len(tensors) > 1
+        and all(
+            t.shape == tensors[0].shape
+            and t.dtype == tensors[0].dtype
+            and t.device == tensors[0].device
+            for t in tensors[1:]
+        )
+    ):
+        stacked = torch.stack(tensors, dim=0)
+        gathered = AllGatherGrad.apply(stacked).sum(dim=0, dtype=torch.float32)
+        return tuple(gathered.sum(dim=1, keepdim=True).unbind(dim=0))
+
     reduced = []
     for tensor in tensors:
         if use_ddp:
@@ -39,14 +53,16 @@ def expand_spatial_mask(mask, target):
         raise ValueError(f'Mask {tuple(mask.shape)} cannot cover targets {tuple(target.shape)}') from exc
 
 
-def to_one_hot(tensor: torch.Tensor, num_classes: int) -> torch.Tensor:
+def to_one_hot(tensor: torch.Tensor, num_classes: int, validate: bool = False) -> torch.Tensor:
     """
     Convert target integer tensor [N, 1, ...] to one-hot format [N, num_classes, ...].
+    Set validate=True only for debugging; range checks trigger GPU-CPU syncs via .item().
     """
-    assert tensor.max().item() < num_classes, (
-        f"Target label max ({tensor.max().item()}) >= num_classes ({num_classes})"
-    )
-    assert tensor.min().item() >= 0, f"Target label min ({tensor.min().item()}) < 0"
+    if validate:
+        assert tensor.max().item() < num_classes, (
+            f"Target label max ({tensor.max().item()}) >= num_classes ({num_classes})"
+        )
+        assert tensor.min().item() >= 0, f"Target label min ({tensor.min().item()}) < 0"
 
     shape = list(tensor.shape)
     assert shape[1] == 1, f"Expected channel dimension 1, got shape {shape}"
@@ -107,6 +123,11 @@ class MaskDiceLoss(nn.Module):
 
         if not torch.isfinite(weights).all() or (weights < 0).any() or weights.sum() <= 0:
             raise ValueError('Class weights must be finite, nonnegative, and have a positive sum')
+        selected_weights = weights[:, 1:] if (not self.include_background and nclass > 1) else weights
+        selected_weight_sum = float(selected_weights.sum().item())
+        if selected_weight_sum <= 0:
+            raise ValueError('Selected foreground classes must have positive total weight')
+        self._selected_weight_sum = selected_weight_sum
         self.register_buffer("class_weights", weights)
 
     def _reduce_dice(self, dice):
@@ -115,9 +136,7 @@ class MaskDiceLoss(nn.Module):
             raise ValueError('Dice loss class count does not match predictions')
         if not self.include_background and dice.shape[1] > 1:
             dice, weights = dice[:, 1:], weights[:, 1:]
-        if weights.sum() <= 0:
-            raise ValueError('Selected foreground classes must have positive total weight')
-        return 1.0 - (dice * weights).sum() / (weights.sum() * dice.shape[0])
+        return 1.0 - (dice * weights).sum() / (self._selected_weight_sum * dice.shape[0])
 
     def prob_forward(
         self,

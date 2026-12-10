@@ -23,7 +23,7 @@ class DownsamplingConvBlock(nn.Module):
         padding: Optional[Union[int, Tuple[int, int, int]]] = 0,
         normalization: str = "none",
         activation: str = "relu",
-        inplace: bool = False,
+        inplace: bool = True,
         kernel_size: Optional[Union[int, Tuple[int, int, int]]] = None,
     ):
         super(DownsamplingConvBlock, self).__init__()
@@ -61,7 +61,7 @@ class UpsamplingDeconvBlock(nn.Module):
         padding: Union[int, Tuple[int, int, int]] = 0,
         normalization: str = "none",
         activation: str = "relu",
-        inplace: bool = False,
+        inplace: bool = True,
     ):
         super(UpsamplingDeconvBlock, self).__init__()
         use_bias = str(normalization).lower() in ("none", "", "identity")
@@ -89,7 +89,7 @@ class Upsampling(nn.Module):
         stride: int = 2,
         normalization: str = "none",
         activation: str = "relu",
-        inplace: bool = False,
+        inplace: bool = True,
     ):
         super(Upsampling, self).__init__()
         ops = []
@@ -121,7 +121,7 @@ class UpsamplingFunction(nn.Module):
         mode_upsampling: int = 1,
         activation: str = "relu",
         kernel_size: Union[int, Tuple[int, int, int]] = 3,
-        inplace: bool = False,
+        inplace: bool = True,
     ):
         super(UpsamplingFunction, self).__init__()
         use_bias = str(normalization).lower() in ("none", "", "identity")

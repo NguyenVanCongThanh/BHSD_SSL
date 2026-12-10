@@ -35,7 +35,7 @@ class ConvBlock(nn.Module):
         padding: Optional[Union[int, Tuple[int, int, int]]] = None,
         normalization: str = "none",
         activation: str = "relu",
-        inplace: bool = False,
+        inplace: bool = True,
     ):
         super(ConvBlock, self).__init__()
         resolved_padding = _resolve_padding(kernel_size, padding)
@@ -77,7 +77,7 @@ class ResidualConvBlock(nn.Module):
         padding: Optional[Union[int, Tuple[int, int, int]]] = None,
         normalization: str = "none",
         activation: str = "relu",
-        inplace: bool = False,
+        inplace: bool = True,
     ):
         super(ResidualConvBlock, self).__init__()
         resolved_padding = _resolve_padding(kernel_size, padding)

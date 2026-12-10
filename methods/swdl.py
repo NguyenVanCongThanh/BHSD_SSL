@@ -86,8 +86,8 @@ class SWDLMethod(BaseMethod):
         iter_num: int,
         mim_mask: Optional[torch.Tensor] = None
     ) -> Iterator[Tuple[torch.Tensor, Dict[str, float]]]:
-        volume_batch = sampled_batch['image'].to(self.device)
-        label_batch = sampled_batch['label'].to(self.device)
+        volume_batch = sampled_batch['image'].to(self.device, non_blocking=True)
+        label_batch = sampled_batch['label'].to(self.device, non_blocking=True)
 
         cur_epoch = iter_num / max(len(self.trainloader), 1)
         consistency_weight = self.get_current_consistency_weight(cur_epoch, iter_num=iter_num)
@@ -149,12 +149,32 @@ class SWDLMethod(BaseMethod):
             loss_step = loss_sup + loss_ds + consistency_weight * loss_cons
 
             yield loss_step, {
-                'total': float(loss_step.detach()),
-                'supervised': float(loss_sup.detach()),
-                'deep_supervision': float(loss_ds.detach()),
-                'consistency': float(loss_cons.detach()),
+                'total': loss_step.detach(),
+                'supervised': loss_sup.detach(),
+                'deep_supervision': loss_ds.detach(),
+                'consistency': loss_cons.detach(),
                 'weight': float(consistency_weight),
             }
+
+    @staticmethod
+    def _mean_logs(steps) -> Dict[str, float]:
+        n = float(len(steps))
+        keys = list(steps[0][1].keys())
+        tensor_keys: List[str] = []
+        tensor_means: List[torch.Tensor] = []
+        result: Dict[str, float] = {}
+        for key in keys:
+            vals = [log[key] for _, log in steps]
+            if isinstance(vals[0], torch.Tensor):
+                tensor_keys.append(key)
+                tensor_means.append(torch.stack([v.float() for v in vals]).mean())
+            else:
+                result[key] = float(sum(vals) / n)
+        if tensor_means:
+            synced = torch.stack(tensor_means).detach().cpu().tolist()
+            for key, val in zip(tensor_keys, synced):
+                result[key] = float(val)
+        return result
 
     def train_step(
         self,
@@ -164,8 +184,7 @@ class SWDLMethod(BaseMethod):
     ) -> Tuple[torch.Tensor, Dict[str, float]]:
         steps = list(self._feedback_steps(sampled_batch, iter_num, mim_mask))
         mean_loss = sum(loss for loss, _ in steps) / len(steps)
-        mean_logs = {k: sum(log[k] for _, log in steps) / len(steps) for k in steps[0][1]}
-        return mean_loss, mean_logs
+        return mean_loss, self._mean_logs(steps)
 
     def optimize_batch(self, sampled_batch, iter_num, mim_mask=None, step_fn=None):
         """Execute gradient updates across feedback steps with AMP support."""
@@ -181,5 +200,4 @@ class SWDLMethod(BaseMethod):
                     break
             self.apply_gradients(loss, iter_num)
             steps.append((loss.detach(), logs))
-        mean_logs = {k: sum(log[k] for _, log in steps) / len(steps) for k in steps[0][1]}
-        return steps[-1][0], mean_logs
+        return steps[-1][0], self._mean_logs(steps)

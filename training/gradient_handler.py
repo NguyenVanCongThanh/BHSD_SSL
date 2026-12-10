@@ -10,6 +10,33 @@ import torch.nn as nn
 from utils.checkpoint import get_raw_model
 
 
+def check_gradients_finite(
+    optimizers: List[torch.optim.Optimizer],
+    device: torch.device,
+    is_ddp: bool = False,
+) -> bool:
+    """Check gradient finiteness across all optimizers (and DDP ranks) via fused foreach norm."""
+    grads = [
+        param.grad
+        for optimizer in optimizers
+        for group in optimizer.param_groups
+        for param in group['params']
+        if param.grad is not None
+    ]
+    is_finite = torch.ones((), device=device, dtype=torch.int32)
+    if grads:
+        buckets: dict = {}
+        for g in grads:
+            buckets.setdefault((g.device, g.dtype), []).append(g)
+        for bucket in buckets.values():
+            norms = torch._foreach_norm(bucket, ord=float('inf'))
+            bucket_ok = torch.isfinite(torch.stack(norms)).all().to(device=device, dtype=torch.int32)
+            is_finite.mul_(bucket_ok)
+    if is_ddp:
+        torch.distributed.all_reduce(is_finite, op=torch.distributed.ReduceOp.MIN)
+    return bool(is_finite.item())
+
+
 class GradientHandler:
     """
     Coordinates gradient backpropagation, all-rank consensus, clipping,
@@ -53,17 +80,8 @@ class GradientHandler:
             for optimizer in self.optimizers:
                 self.scaler.unscale_(optimizer)
 
-            is_finite = torch.ones((), device=self.device, dtype=torch.int32)
-            for optimizer in self.optimizers:
-                for group in optimizer.param_groups:
-                    for param in group['params']:
-                        if param.grad is not None:
-                            is_finite.mul_(torch.isfinite(param.grad).all().to(torch.int32))
-            if self.is_ddp:
-                torch.distributed.all_reduce(is_finite, op=torch.distributed.ReduceOp.MIN)
-
             scale_before = self.scaler.get_scale()
-            if is_finite.item() == 0:
+            if not check_gradients_finite(self.optimizers, self.device, is_ddp=self.is_ddp):
                 new_scale = scale_before * self.scaler.get_backoff_factor()
                 self.scaler.update(new_scale=new_scale)
                 logging.warning(
@@ -94,15 +112,7 @@ class GradientHandler:
                     raw_m = get_raw_model(m)
                     torch.nn.utils.clip_grad_norm_(raw_m.parameters(), max_norm=self.clip_norm)
 
-            finite = torch.ones((), device=self.device, dtype=torch.int32)
-            for optimizer in self.optimizers:
-                for group in optimizer.param_groups:
-                    for param in group['params']:
-                        if param.grad is not None:
-                            finite.mul_(torch.isfinite(param.grad).all().to(torch.int32))
-            if self.is_ddp:
-                torch.distributed.all_reduce(finite, op=torch.distributed.ReduceOp.MIN)
-            if not finite.item():
+            if not check_gradients_finite(self.optimizers, self.device, is_ddp=self.is_ddp):
                 raise FloatingPointError(f'Nonfinite gradients at iteration {iter_num}')
 
             for optimizer in self.optimizers:
