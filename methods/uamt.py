@@ -43,9 +43,13 @@ class UAMTMethod(MeanTeacherMethod):
         self.uncertainty_min_ratio = float(getattr(self.cfg.method, 'uncertainty_min_ratio', 0.75))
         self.uncertainty_max_ratio = float(getattr(self.cfg.method, 'uncertainty_max_ratio', 1.0))
 
+    _DROPOUT_TYPES = (nn.Dropout, nn.Dropout1d, nn.Dropout2d, nn.Dropout3d, nn.AlphaDropout)
+
     def _estimate_teacher_uncertainty(self, unlabeled_volume: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
         """
         Perform T stochastic forward passes through EMA Teacher to compute mean prediction and entropy.
+        Temporarily enables Dropout layers on EMA Teacher (MC-Dropout) while keeping normalization
+        layers in eval mode, then restores the original training flags.
         Returns:
             mean_prob: Tensor [B, C, D, H, W]
             uncertainty_entropy: Tensor [B, 1, D, H, W]
@@ -53,15 +57,27 @@ class UAMTMethod(MeanTeacherMethod):
         bs, _, d, h, w = unlabeled_volume.shape
         prob_accum = torch.zeros((bs, self.num_classes, d, h, w), device=self.device)
 
-        with torch.no_grad():
-            for _ in range(self.mc_t):
-                noise = torch.randn_like(unlabeled_volume) * self.mc_noise_std
-                noise = torch.clamp(noise, -self.mc_noise_clamp, self.mc_noise_clamp)
-                perturbed_input = unlabeled_volume + noise
+        dropout_states = [
+            (module, module.training)
+            for module in self.ema_model.modules()
+            if isinstance(module, self._DROPOUT_TYPES)
+        ]
+        for module, _ in dropout_states:
+            module.train(True)
 
-                t_out = self.ema_model(perturbed_input)
-                t_logits = extract_logits(t_out)
-                prob_accum += F.softmax(t_logits, dim=1)
+        try:
+            with torch.no_grad():
+                for _ in range(self.mc_t):
+                    noise = torch.randn_like(unlabeled_volume) * self.mc_noise_std
+                    noise = torch.clamp(noise, -self.mc_noise_clamp, self.mc_noise_clamp)
+                    perturbed_input = unlabeled_volume + noise
+
+                    t_out = self.ema_model(perturbed_input)
+                    t_logits = extract_logits(t_out)
+                    prob_accum += F.softmax(t_logits, dim=1)
+        finally:
+            for module, was_training in dropout_states:
+                module.train(was_training)
 
         mean_prob = prob_accum / float(self.mc_t)
         entropy = -torch.sum(mean_prob * torch.log(mean_prob + 1e-6), dim=1, keepdim=True)
