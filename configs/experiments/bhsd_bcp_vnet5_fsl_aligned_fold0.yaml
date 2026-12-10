@@ -62,7 +62,6 @@ logging:
   val_eval_space: "preprocessed"
   val_gaussian: true
   val_amp: true
-  val_surface_metrics: true
   val_visualize: true
   num_vis_samples: 4
   use_wandb: true
