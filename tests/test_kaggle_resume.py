@@ -261,3 +261,58 @@ class ResumeTests(unittest.TestCase):
                                         max_iteration=25000, lr_max_iteration=25000)
             self.assertEqual(new_cfg['method']['max_iteration'], 25000)
             self.assertEqual(new_cfg['method']['lr_max_iteration'], 25000)
+
+    def test_bcp_resume_stages_pretrain_and_selftrain(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules):
+            tmp_path = Path(directory)
+            base_cfg = {
+                'experiment': {'name': 'bcp_exp', 'fold': 0, 'task': 'binary', 'num_classes': 2, 'phase': 'all'},
+                'method': {'name': 'bcp', 'pre_max_iteration': 3000, 'self_max_iteration': 12000, 'max_iteration': 15000},
+                'data': {'name': 'bhsd', 'task': 'binary', 'num_classes': 2,
+                         'class_names': ['Background', 'Hemorrhage'], 'root_path': 'old', 'batch_size': 8},
+                'logging': {},
+                'model': {'name': 'vnet'},
+                'model_spec': {'name': 'vnet', 'kwargs': {}},
+                'resolved': {'batch_layout': {'world_size': 2}},
+            }
+
+            class FakeArtifact:
+                def __init__(self, name, filename, content):
+                    self.name = name
+                    self.metadata = {'iter_num': 3000}
+                    self._filename = filename
+                    self._content = content
+
+                def download(self, root):
+                    p = Path(root) / self.name.replace(':', '_')
+                    p.mkdir(parents=True, exist_ok=True)
+                    (p / self._filename).write_bytes(self._content)
+                    return str(p)
+
+            pre_arts = [
+                FakeArtifact('bcp_exp_pretrain_fold0_latest:v1', 'checkpoint_latest.pth', b'pre_latest'),
+                FakeArtifact('bcp_exp_pretrain_fold0_best:v1', 'best_model.pth', b'pre_best'),
+            ]
+            run_pre = types.SimpleNamespace(
+                config=base_cfg, state='crashed', name='bcp_exp', logged_artifacts=lambda: pre_arts
+            )
+            sys.modules['wandb'] = types.SimpleNamespace(
+                Api=lambda: types.SimpleNamespace(run=lambda p: run_pre)
+            )
+            args, cfg = prepare_resume('entity/BHSD_BCP/haeomtpd', 'latest', '/input/data', tmp_path / 's1', 2)
+            self.assertIn('--resume', args)
+            self.assertEqual((tmp_path / 's1/bcp_exp/fold_0/pre_train/checkpoint_latest.pth').read_bytes(), b'pre_latest')
+            self.assertEqual((tmp_path / 's1/bcp_exp/fold_0/pre_train/best_model.pth').read_bytes(), b'pre_best')
+            self.assertFalse((tmp_path / 's1/bcp_exp/fold_0/self_train/checkpoint_latest.pth').exists())
+
+            self_arts = pre_arts + [
+                FakeArtifact('bcp_exp_self_fold0_latest:v2', 'checkpoint_latest.pth', b'self_latest'),
+            ]
+            run_self = types.SimpleNamespace(
+                config=base_cfg, state='crashed', name='bcp_exp', logged_artifacts=lambda: self_arts
+            )
+            sys.modules['wandb'] = types.SimpleNamespace(
+                Api=lambda: types.SimpleNamespace(run=lambda p: run_self)
+            )
+            prepare_resume('entity/BHSD_BCP/haeomtpd2', 'latest', '/input/data', tmp_path / 's2', 2)
+            self.assertEqual((tmp_path / 's2/bcp_exp/fold_0/self_train/checkpoint_latest.pth').read_bytes(), b'self_latest')

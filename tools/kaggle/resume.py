@@ -51,7 +51,18 @@ def prepare_resume(
         )
         # Probe known projects for run ID
         candidate = None
-        for proj in ('BHSD_Supervised', 'BHSD_MeanTeacher', 'BHSD_LeFeD', 'PICK_BHSD'):
+        for proj in (
+            'BHSD_Supervised',
+            'BHSD_Supervised_Multiclass',
+            'BHSD_MeanTeacher',
+            'BHSD_UAMT',
+            'BHSD_CPS',
+            'BHSD_BCP',
+            'BHSD_LeFeD',
+            'BHSD_SWDL',
+            'BHSD_Multiclass_SSL',
+            'PICK_BHSD',
+        ):
             try:
                 p = f"{entity}/{proj}/{run_path}"
                 candidate = api.run(p)
@@ -83,62 +94,127 @@ def prepare_resume(
         raise RuntimeError('Source run is still running; stop it before resuming')
     cfg = copy.deepcopy(dict(run.config))
     method_name = cfg.get('method', {}).get('name')
-    if method_name not in ('mean_teacher', 'supervised', 'lefed', 'swdl'):
-        raise ValueError('Only Mean Teacher, Supervised, LeFeD, and SWDL resume are supported')
+    if method_name not in ('mean_teacher', 'supervised', 'lefed', 'swdl', 'cps', 'uamt', 'bcp'):
+        raise ValueError('Only Mean Teacher, Supervised, LeFeD, SWDL, CPS, UAMT, and BCP resume are supported')
     exp = cfg['experiment']
     layout = cfg.get('resolved', {}).get('batch_layout', {})
     if layout.get('world_size', 1) != max(1, num_gpus):
         raise ValueError('Resume requires the original GPU/world size')
-    prefix = f"{exp['name']}_fold{exp['fold']}_{checkpoint_kind}:"
-    candidates = [a for a in run.logged_artifacts() if a.name.startswith(prefix)]
-    artifact = max(candidates, key=lambda a: int(a.name.rsplit(':v', 1)[1])) if candidates else None
-
-    # If not on W&B, check if HF storage might have it
-    run_name = getattr(run, 'name', None)
-    if not artifact and not run_name:
-        raise FileNotFoundError(f'No {checkpoint_kind} checkpoint uploaded by this run')
-
     source_name = exp['name']
     if resume_mode == 'new-run':
         exp['name'] = f"{source_name}_resume_{uuid.uuid4().hex[:8]}"
     destination = Path(exp_dir) / exp['name'] / f"fold_{exp['fold']}"
     destination.mkdir(parents=True, exist_ok=True)
-    target = destination / 'checkpoint_latest.pth'
-    if target.exists():
-        raise FileExistsError(f'Refusing to replace an existing checkpoint: {target}')
+    run_name = getattr(run, 'name', None)
 
-    staged = False
-    # Attempt restoration via Hugging Face Hub first if run has a valid name
-    if run_name:
-        try:
-            from utils.hf_storage import HFStorageManager
-            hf_mgr = HFStorageManager()
-            if hf_mgr.enabled:
-                hf_cand = "checkpoint_latest.pth" if checkpoint_kind == 'latest' else "best_model.pth"
-                hf_res = hf_mgr.restore_checkpoint(hf_cand, str(destination), run_name=run_name)
-                if hf_res and Path(hf_res).exists():
-                    if Path(hf_res).resolve() != target.resolve():
-                        shutil.copy2(hf_res, target)
-                    staged = True
-                    print(f"[RESUME] Checkpoint successfully restored from Hugging Face: {run_name}/{hf_cand}", flush=True)
-                # Also restore best_model.pth if resuming latest to preserve best evaluation metric
-                if checkpoint_kind == 'latest':
-                    try:
-                        hf_mgr.restore_checkpoint("best_model.pth", str(destination), run_name=run_name)
-                    except Exception:
-                        pass
-        except Exception as e:
-            print(f"[RESUME WARNING] HF restore attempt encountered: {e}", flush=True)
+    def _latest_artifact(prefix_name: str):
+        matches = [a for a in run.logged_artifacts() if a.name.startswith(prefix_name)]
+        return max(matches, key=lambda a: int(a.name.rsplit(':v', 1)[1])) if matches else None
 
-    # Fallback to W&B logged artifacts
-    if not staged:
-        if not artifact:
-            raise FileNotFoundError(f'No {checkpoint_kind} checkpoint uploaded by this run')
-        downloaded = Path(artifact.download(root=str(destination / 'resume_download')))
+    def _stage_artifact_file(art, dest_file: Path):
+        downloaded = Path(art.download(root=str(destination / 'resume_download')))
         files = list(downloaded.rglob('*.pth'))
         if len(files) != 1:
             raise RuntimeError('Expected exactly one checkpoint file in artifact')
-        shutil.copy2(files[0], target)
+        dest_file.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(files[0], dest_file)
+
+    if method_name == 'bcp':
+        pre_dir = destination / 'pre_train'
+        self_dir = destination / 'self_train'
+        pre_dir.mkdir(parents=True, exist_ok=True)
+        self_dir.mkdir(parents=True, exist_ok=True)
+        for existing in (self_dir / 'checkpoint_latest.pth', pre_dir / 'checkpoint_latest.pth'):
+            if existing.exists():
+                raise FileExistsError(f'Refusing to replace an existing checkpoint: {existing}')
+
+        self_art = _latest_artifact(f"{source_name}_self_fold{exp['fold']}_{checkpoint_kind}:")
+        pre_latest_art = _latest_artifact(f"{source_name}_pretrain_fold{exp['fold']}_latest:")
+        pre_best_art = _latest_artifact(f"{source_name}_pretrain_fold{exp['fold']}_best:")
+        artifact = self_art or pre_latest_art or pre_best_art
+        if not artifact and not run_name:
+            raise FileNotFoundError(f'No {checkpoint_kind} checkpoint uploaded by this BCP run')
+
+        staged_self = False
+        staged_pre_latest = False
+        staged_pre_best = False
+
+        # Try Hugging Face Hub first (handles 0-byte W&B HF-reference artifacts cleanly)
+        if run_name:
+            try:
+                from utils.hf_storage import HFStorageManager
+                hf_mgr = HFStorageManager()
+                if hf_mgr.enabled:
+                    hf_latest = hf_mgr.restore_checkpoint('checkpoint_latest.pth', str(destination), run_name=run_name)
+                    hf_best = hf_mgr.restore_checkpoint('best_model.pth', str(destination), run_name=run_name)
+                    if self_art is not None and hf_latest and Path(hf_latest).exists():
+                        shutil.copy2(hf_latest, self_dir / 'checkpoint_latest.pth')
+                        staged_self = True
+                    elif self_art is None and hf_latest and Path(hf_latest).exists():
+                        shutil.copy2(hf_latest, pre_dir / 'checkpoint_latest.pth')
+                        staged_pre_latest = True
+                    if hf_best and Path(hf_best).exists():
+                        target_best_dir = self_dir if self_art is not None else pre_dir
+                        shutil.copy2(hf_best, target_best_dir / 'best_model.pth')
+                        if self_art is None:
+                            staged_pre_best = True
+            except Exception as e:
+                print(f"[RESUME WARNING] HF restore attempt encountered: {e}", flush=True)
+
+        # Fallback to W&B logged artifacts for any unstaged checkpoint
+        if self_art is not None and not staged_self:
+            _stage_artifact_file(self_art, self_dir / 'checkpoint_latest.pth')
+            staged_self = True
+        if self_art is None:
+            if pre_latest_art is not None and not staged_pre_latest:
+                _stage_artifact_file(pre_latest_art, pre_dir / 'checkpoint_latest.pth')
+                staged_pre_latest = True
+            if pre_best_art is not None and not staged_pre_best:
+                _stage_artifact_file(pre_best_art, pre_dir / 'best_model.pth')
+                staged_pre_best = True
+
+        if not (staged_self or staged_pre_latest or staged_pre_best):
+            raise FileNotFoundError(f'No {checkpoint_kind} checkpoint uploaded by this BCP run')
+    else:
+        prefix = f"{source_name}_fold{exp['fold']}_{checkpoint_kind}:"
+        artifact = _latest_artifact(prefix)
+
+        # If not on W&B, check if HF storage might have it
+        if not artifact and not run_name:
+            raise FileNotFoundError(f'No {checkpoint_kind} checkpoint uploaded by this run')
+
+        target = destination / 'checkpoint_latest.pth'
+        if target.exists():
+            raise FileExistsError(f'Refusing to replace an existing checkpoint: {target}')
+
+        staged = False
+        # Attempt restoration via Hugging Face Hub first if run has a valid name
+        if run_name:
+            try:
+                from utils.hf_storage import HFStorageManager
+                hf_mgr = HFStorageManager()
+                if hf_mgr.enabled:
+                    hf_cand = "checkpoint_latest.pth" if checkpoint_kind == 'latest' else "best_model.pth"
+                    hf_res = hf_mgr.restore_checkpoint(hf_cand, str(destination), run_name=run_name)
+                    if hf_res and Path(hf_res).exists():
+                        if Path(hf_res).resolve() != target.resolve():
+                            shutil.copy2(hf_res, target)
+                        staged = True
+                        print(f"[RESUME] Checkpoint successfully restored from Hugging Face: {run_name}/{hf_cand}", flush=True)
+                    # Also restore best_model.pth if resuming latest to preserve best evaluation metric
+                    if checkpoint_kind == 'latest':
+                        try:
+                            hf_mgr.restore_checkpoint("best_model.pth", str(destination), run_name=run_name)
+                        except Exception:
+                            pass
+            except Exception as e:
+                print(f"[RESUME WARNING] HF restore attempt encountered: {e}", flush=True)
+
+        # Fallback to W&B logged artifacts
+        if not staged:
+            if not artifact:
+                raise FileNotFoundError(f'No {checkpoint_kind} checkpoint uploaded by this run')
+            _stage_artifact_file(artifact, target)
     entity, project, run_id = run_path.split('/')
     exp.update(resume=True, resume_policy='latest', exp_dir=str(exp_dir))
     cfg['data']['root_path'] = str(data_root)

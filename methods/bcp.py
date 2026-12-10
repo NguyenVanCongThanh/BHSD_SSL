@@ -374,8 +374,15 @@ class BCPMethod(BaseMethod):
 
     def train(self):
         """Execute requested lifecycle: pre_train, self_train, or both."""
+        resume = bool(getattr(self.cfg.experiment, 'resume', False))
+        policy = str(getattr(self.cfg.experiment, 'resume_policy', 'latest')).lower()
+        target_name = "checkpoint_epoch_latest.pth" if policy == 'epoch_boundary' else "checkpoint_latest.pth"
+        has_self_ckpt = (
+            os.path.exists(os.path.join(self.self_snapshot_path, target_name))
+            or os.path.exists(os.path.join(self.self_snapshot_path, "checkpoint_latest.pth"))
+        )
         try:
-            if self.phase in ('pre_train', 'all'):
+            if self.phase in ('pre_train', 'all') and not (resume and self.phase == 'all' and has_self_ckpt):
                 self.run_pre_train()
             if self.phase in ('self_train', 'all'):
                 self.run_self_train()
