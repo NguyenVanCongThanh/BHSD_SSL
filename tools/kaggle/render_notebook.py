@@ -513,16 +513,10 @@ def _build_exp_name_line(
             name_parts.append(f"i{max_iter}")
         return f"EXP_NAME = f{json.dumps('_'.join(name_parts) + '_{RUN_TIMESTAMP}')}\n"
 
-    if method_key == "lefed":
+    if method_key in ("lefed", "swdl", "bcp", "cps", "uamt"):
         task_tag = "bin" if task == "binary" else "mc"
         gpu_tag = "1gpu" if options.single_gpu else "ddp"
-        name_parts = ["lefed", canonical_setting, task_tag, f"f{fold_id}", gpu_tag, f"lbl{int(labelnum)}", f"i{max_iter}"]
-        return f"EXP_NAME = f{json.dumps('_'.join(name_parts) + '_{RUN_TIMESTAMP}')}\n"
-
-    if method_key == "swdl":
-        task_tag = "bin" if task == "binary" else "mc"
-        gpu_tag = "1gpu" if options.single_gpu else "ddp"
-        name_parts = ["swdl", canonical_setting, task_tag, f"f{fold_id}", gpu_tag, f"lbl{int(labelnum)}", f"i{max_iter}"]
+        name_parts = [method_key, canonical_setting, task_tag, f"f{fold_id}", gpu_tag, f"lbl{int(labelnum)}", f"i{max_iter}"]
         return f"EXP_NAME = f{json.dumps('_'.join(name_parts) + '_{RUN_TIMESTAMP}')}\n"
 
     if method_key == "mean_teacher":
@@ -554,9 +548,6 @@ def render_training_notebook(
 
     task = opts.task or defaults.get("task", "multiclass")
     fold_id = opts.fold_id if opts.fold_id is not None else int(defaults.get("fold_id", 0))
-    val_interval = int(defaults["val_interval"])
-    save_interval = int(defaults["save_interval"])
-    wandb_project = defaults["wandb_project"]
     exp_dir = repo["exp_dir"]
 
     if "settings" in method_section:
@@ -569,13 +560,17 @@ def render_training_notebook(
         canonical_setting = "default"
         spec = defaults
 
+    val_interval = int(spec.get("val_interval", defaults["val_interval"]))
+    save_interval = int(spec.get("save_interval", defaults["save_interval"]))
+    wandb_project = spec.get("wandb_project", defaults["wandb_project"])
+
     model_name = spec["model_name"]
     batch_size = int(opts.batch_size if opts.batch_size is not None else spec["batch_size"])
     labeled_bs = int(opts.labeled_bs if opts.labeled_bs is not None else spec["labeled_bs"])
     max_iter = opts.max_iteration if opts.max_iteration is not None else spec.get("max_iter")
-    labelnum = opts.labelnum if opts.labelnum is not None else defaults.get("labelnum")
-    max_samples = opts.max_samples if opts.max_samples is not None else defaults.get("max_samples")
-    labeled_sampling = opts.labeled_sampling or defaults.get("labeled_sampling")
+    labelnum = opts.labelnum if opts.labelnum is not None else spec.get("labelnum", defaults.get("labelnum"))
+    max_samples = opts.max_samples if opts.max_samples is not None else spec.get("max_samples", defaults.get("max_samples"))
+    labeled_sampling = opts.labeled_sampling or spec.get("labeled_sampling", defaults.get("labeled_sampling"))
     config_file = spec["config_file"]
     arch_desc = spec.get("arch_desc", "")
     patch_size_eval = list(spec["patch_size_eval"]) if spec.get("patch_size_eval") is not None else None
