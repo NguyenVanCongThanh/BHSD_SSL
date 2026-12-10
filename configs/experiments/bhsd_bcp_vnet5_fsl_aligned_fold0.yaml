@@ -38,6 +38,8 @@ method:
   batch_dice: true
   mask_ratio: 0.666667
   u_weight: 0.5
+  consistency_rampup: 2000
+  consistency_rampup_unit: "iter"
   ema_decay: 0.99
 
 data:
