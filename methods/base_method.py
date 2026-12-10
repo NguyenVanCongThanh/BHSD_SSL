@@ -171,13 +171,19 @@ class BaseMethod(abc.ABC):
                         'SyncBatchNorm had no effect.',
                         active_norms or 'none',
                     )
-            is_pick = str(getattr(cfg.method, 'name', '')).lower() == 'pick'
+            method_name = str(getattr(cfg.method, 'name', '')).lower()
+            model_name = str(getattr(cfg.model, 'name', '')).lower()
+            is_pick = method_name == 'pick'
+            ds_cfg = getattr(cfg.model, 'deep_supervision', False)
+            has_ds = bool(ds_cfg.get('enabled', False) if isinstance(ds_cfg, dict) else ds_cfg)
+            # Single-branch backbones without deep supervision use every parameter on every forward pass.
+            find_unused = not (model_name in {'vnet', 'unet3d', 'unetr'} and not has_ds and not is_pick)
             self.model = nn.parallel.DistributedDataParallel(
                 self.model,
                 device_ids=[local_rank] if self.device.type == "cuda" else None,
                 output_device=local_rank if self.device.type == "cuda" else None,
                 broadcast_buffers=False,
-                find_unused_parameters=True,
+                find_unused_parameters=find_unused,
                 static_graph=is_pick
             )
             logging.info('[Model] DDP initialized on %s (rank %s/%s)', self.device, self.rank, self.world_size)
@@ -671,6 +677,7 @@ class BaseMethod(abc.ABC):
 
         start_epoch = completed_epochs
         last_epoch_ckpt_iter = iter_num
+        session_step = 0
         for epoch_idx in range(max_epoch):
             current_epoch = start_epoch + epoch_idx
             if self.is_ddp and hasattr(self, 'train_sampler') and hasattr(self.train_sampler, 'set_epoch'):
@@ -691,6 +698,7 @@ class BaseMethod(abc.ABC):
                     sampled_batch, iter_num, mim_mask, step_fn=step_callback)
 
                 iter_num += 1
+                session_step += 1
                 global_step = start_step_offset + iter_num
 
                 # TensorBoard & W&B logging (Rank 0 only)
@@ -707,11 +715,11 @@ class BaseMethod(abc.ABC):
                     log_interval = int(getattr(self.cfg.logging, 'log_interval', 10))
                     if log_interval < 1:
                         raise ValueError('log_interval must be positive')
-                    if iter_num == 1 or iter_num % log_interval == 0:
+                    if session_step == 1 or iter_num == 1 or iter_num % log_interval == 0:
                         self.wandb_manager.log_metrics(wandb_dict, step=global_step)
 
                 # Console progress log (Rank 0 only)
-                if is_main_process() and (iter_num % 10 == 0 or iter_num == 1):
+                if is_main_process() and (session_step == 1 or iter_num == 1 or iter_num % 10 == 0):
                     iter_t0 = self._log_iteration_progress(iter_num, max_iters, loss_dict, iter_t0, phase)
 
                 # Periodic Checkpoint Saving between validation intervals

@@ -1,7 +1,7 @@
 # Official Runs Tracker (Human & AI Agent Runbook)
 
 - **Nguồn dữ liệu máy đọc đồng bộ:** [`official_runs_manifest.json`](official_runs_manifest.json)
-- **Cập nhật lần cuối:** 2026-12-09
+- **Cập nhật lần cuối:** 2026-12-11
 - **Chuẩn khóa chung:** `bhsd-fold0-optimal` (`[2.715, 0.488, 0.488]` mm), Fold 0, `InstanceNorm3d`, `aug_preset=nnunet` (`aug_mirror_z=false`, `p_fg=0.5`), `AMP FP16`, **15.000 bước**, `seed=1337`.
 
 ---
@@ -13,12 +13,12 @@
 ### Đợt 1 — Binary 3D SSL mốc 5% (`8L + 146U`, `15k` bước)
 | Mã | Trạng thái | Phương pháp & Cấu hình | Patch | Kaggle Acc | W&B ID | Best DSC (%) | Prec / Rec (%) | Thay thế / Cập nhật Thesis |
 |---|:---:|---|---|:---:|:---:|---:|---:|---|
-| **W1-01** | `[ ]` | Mean Teacher (`fsl_aligned`, V-Net 5t) | `32×256²` | — | — | — | — | Thay `B1/B2` (Bảng 5.5B, Hình 5.6, Bảng B.2) |
-| **W1-02** | `[ ]` | UA-MT (`fsl_aligned`, V-Net 5t, `T=8`) | `32×256²` | — | — | — | — | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
-| **W1-03** | `[ ]` | CPS (`fsl_aligned`, V-Net 5t × 2) | `32×192²` | — | — | — | — | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
+| **W1-01** | `[x]` | Mean Teacher (`fsl_aligned`, V-Net 5t) | `32×256²` | `acc6` | `yzdw5mfg` | 43,51 | 45,57 / 62,96 | Thay `B1/B2` (Bảng 5.5B, Hình 5.6, Bảng B.2) |
+| **W1-02** | `[x]` | UA-MT (`fsl_aligned`, V-Net 5t, `T=8`) | `32×256²` | `acc6` | `skifv276` | 45,18 | 53,11 / 64,57 | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
+| **W1-03** | `[x]` | CPS (`fsl_aligned`, V-Net 5t × 2) | `32×192²` | `acc7` | `qge411lq` | 50,80 | 65,76 / 59,06 | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
 | **W1-04** | `[ ]` | BCP (`fsl_aligned`, V-Net 5t, `3k+12k`) | `32×256²` | — | — | — | — | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
 | **W1-05** | `[ ]` | LeFeD 5% (`vnet5`, đủ `15k`) | `32×256²` | — | — | — | — | Nâng cấp `B6` từ `5k*` (Bảng 5.5B, Hình 5.6) |
-| **W1-06** | `[ ]` | SWDL 5% (`fsl_aligned`, đủ `15k`) | `32×192²` | — | — | — | — | Thay `B3/B4` `5k*` (Bảng 5.5B, Hình 5.6) |
+| **W1-06** | `[x]` | SWDL 5% (`fsl_aligned`, đủ `15k`) | `32×192²` | `acc6` | `txon996g` | 43,89 | 56,26 / 62,65 | Thay `B3/B4` `5k*` (Bảng 5.5B, Hình 5.6) |
 
 ### Đợt 2 — Multi-class 5 phân loại cùng backbone `V-Net 5+ Overlap` (`154L + 1.978U`, `15k` bước)
 | Mã | Trạng thái | Phương pháp & Cấu hình | Patch | Kaggle Acc | W&B ID | Macro Pos. DSC (%) | EDH / SAH / SDH (%) | Thay thế / Cập nhật Thesis |
