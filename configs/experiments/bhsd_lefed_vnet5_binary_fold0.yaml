@@ -9,7 +9,7 @@ experiment:
   num_classes: 2
   fold: 0
   seed: 1337
-  deterministic: true
+  deterministic: false
   phase: "all"
   amp: true
 
@@ -67,7 +67,13 @@ data:
   labelnum: 8
   max_samples: 154
   labeled_sampling: "stratified"
+  aug_preset: "nnunet"
   extended_aug: true
+  foreground_prob: 0.5
+  aug_mirror_z: false
+  batches_per_epoch: 64
+  cache_in_ram: true
+  cache_max_gb: 4.0
 
 logging:
   val_interval: 500
