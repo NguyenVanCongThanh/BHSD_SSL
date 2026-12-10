@@ -133,7 +133,7 @@ class BCPMethod(BaseMethod):
         """Return Stage 2 pseudo-label weight with optional sigmoid ramp-up."""
         if self.consistency_rampup <= 0.0:
             return self.u_weight
-        cur_epoch = iter_num / float(self.batches_per_epoch)
+        cur_epoch = iter_num / max(len(self.trainloader), 1)
         ramp = compute_rampup_factor(
             iter_num,
             cur_epoch,
