@@ -65,6 +65,16 @@ class LeFeDMethod(BaseMethod):
             raise ValueError(
                 f"feedback_update_mode must be 'sequential' or 'accumulate', got {self.feedback_update_mode!r}"
             )
+        self.feedback_direction = str(getattr(self.cfg.method, 'feedback_direction', 'A-B')).strip().upper()
+        if self.feedback_direction not in ('A-B', 'B-A'):
+            raise ValueError(
+                f"feedback_direction must be 'A-B' or 'B-A', got {self.feedback_direction!r}"
+            )
+        self.sup_branch_mode = str(getattr(self.cfg.method, 'sup_branch_mode', 'shared')).strip().lower()
+        if self.sup_branch_mode not in ('shared', 'differential'):
+            raise ValueError(
+                f"sup_branch_mode must be 'shared' or 'differential', got {self.sup_branch_mode!r}"
+            )
         self.ds_weights = list(getattr(self.cfg.method, 'ds_weights', DEFAULT_LEFED_DS_WEIGHTS))
         ds_loss_w_cfg = getattr(self.cfg.method, 'ds_loss_weight', None)
         self.ds_loss_weight = 0.5 if ds_loss_w_cfg is None else float(ds_loss_w_cfg)
@@ -157,22 +167,30 @@ class LeFeDMethod(BaseMethod):
             else:
                 outputs1, outputs2, masks, deep_outs = self.model(volume_batch, en)
 
-            # Compute feedback signal en for the next step: en = scale * (stage_feat2 - stage_feat1)
+            # Compute feedback signal en for the next step:
+            # Paper Eq. (1) & Fig. 6: A - B = strong DS decoder (feat1) - weak decoder (feat2)
+            # Legacy repo order: B - A = feat2 - feat1
             # masks is [stage_feat2, stage_feat1]
             en = []
             feat2_list, feat1_list = masks[0], masks[1]
             for idx in range(len(feat1_list)):
                 m1 = feat1_list[idx].detach()
                 m2 = feat2_list[idx].detach()
-                en.append(self.feedback_scale * (m2 - m1))
+                diff = (m1 - m2) if self.feedback_direction == 'A-B' else (m2 - m1)
+                en.append(self.feedback_scale * diff)
 
             # 1. Balanced supervised loss on labeled samples (Decoder 1 & Decoder 2)
             out1_lab = outputs1[:self.labeled_bs]
             out2_lab = outputs2[:self.labeled_bs]
             target_lab = label_batch[:self.labeled_bs]
 
-            loss_sup1 = self.sup_ce_weight * F.cross_entropy(out1_lab, target_lab) + self.sup_dice_weight * self.dice_loss(out1_lab, target_lab)
-            loss_sup2 = self.sup_ce_weight * F.cross_entropy(out2_lab, target_lab) + self.sup_dice_weight * self.dice_loss(out2_lab, target_lab)
+            if self.sup_branch_mode == 'differential':
+                # Paper Eq. (3): Decoder 1 (DS) optimized with region-wise Dice, Decoder 2 with voxel-wise CE
+                loss_sup1 = self.dice_loss(out1_lab, target_lab)
+                loss_sup2 = F.cross_entropy(out2_lab, target_lab)
+            else:
+                loss_sup1 = self.sup_ce_weight * F.cross_entropy(out1_lab, target_lab) + self.sup_dice_weight * self.dice_loss(out1_lab, target_lab)
+                loss_sup2 = self.sup_ce_weight * F.cross_entropy(out2_lab, target_lab) + self.sup_dice_weight * self.dice_loss(out2_lab, target_lab)
             loss_sup = 0.5 * (loss_sup1 + loss_sup2)
 
             # 2. Deep Supervision loss on multi-scale side outputs (finest -> coarsest)

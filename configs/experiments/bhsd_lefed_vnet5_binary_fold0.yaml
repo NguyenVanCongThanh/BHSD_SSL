@@ -26,7 +26,7 @@ model:
   has_dropout: true
   dropout_prob: 0.15
   has_residual: false
-  eval_ensemble: true
+  eval_ensemble: false
   gradient_checkpointing: true
 
 method:
@@ -37,7 +37,7 @@ method:
   lr_scheduler: "poly"
   batch_dice: true
   consistency: 0.5
-  consistency_rampup: 2500.0
+  consistency_rampup: 3500.0
   consistency_rampup_unit: "iter"
   consistency_rampdown_start: 11000
   consistency_min_factor: 0.25
@@ -46,9 +46,11 @@ method:
   consistency_mse_weight: 0.2
   bg_consistency_weight: 0.05
   confidence_thresh: 0.0
-  feedback_steps: 2
+  feedback_steps: 3
   feedback_scale: 0.001
   feedback_update_mode: "accumulate"
+  feedback_direction: "A-B"
+  sup_branch_mode: "differential"
   ds_weights: [0.5, 0.25, 0.125, 0.0625, 0.03125]
   ds_loss_weight: 0.5
   ds_downsample_target: true

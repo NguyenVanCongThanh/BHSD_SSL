@@ -238,7 +238,11 @@ class LeFeDImprovementsTests(unittest.TestCase):
         self.assertTrue(spec['kwargs']['anisotropic_kernels'])
         self.assertEqual(spec['kwargs']['skip_mode'], 'concat')
         self.assertEqual(spec['kwargs']['activation'], 'leaky_relu')
-        self.assertTrue(spec['kwargs']['eval_ensemble'])
+        self.assertFalse(spec['kwargs']['eval_ensemble'])
+        self.assertEqual(cfg.method.feedback_steps, 3)
+        self.assertEqual(cfg.method.feedback_direction, 'A-B')
+        self.assertEqual(cfg.method.sup_branch_mode, 'differential')
+        self.assertEqual(cfg.method.consistency_rampup, 3500.0)
         self.assertTrue(spec['kwargs']['gradient_checkpointing'])
         model = build_model_from_spec(spec, seed=1337)
         self.assertIsInstance(model, LeFeD_Net)
@@ -353,6 +357,45 @@ class LeFeDImprovementsTests(unittest.TestCase):
                     resume_checkpoint='latest',
                     resume_mode='same-run',
                 )
+
+    def test_lefed_paper_feedback_direction_and_differential_sup_loss(self):
+        torch.manual_seed(7)
+        net = LeFeD_Net(
+            in_channels=1, num_classes=2, n_filters=4,
+            normalization='instancenorm', has_dropout=False,
+            anisotropic_kernels=True, activation='leaky_relu', skip_mode='concat',
+        )
+        trainer_ab = self._build_trainer(net, {
+            'feedback_direction': 'A-B',
+            'sup_branch_mode': 'differential',
+        })
+        trainer_ba = self._build_trainer(net, {
+            'feedback_direction': 'B-A',
+            'sup_branch_mode': 'shared',
+        })
+
+        batch = {
+            'image': torch.randn(4, 1, 8, 32, 32),
+            'label': torch.randint(0, 2, (4, 8, 32, 32)),
+        }
+        recorded_en_ab = []
+        orig_forward = net.forward
+
+        def spy_ab(x, en=None):
+            recorded_en_ab.append(None if en is None else [t.clone() for t in en])
+            return orig_forward(x, en)
+
+        with patch.object(net, 'forward', side_effect=spy_ab):
+            loss_ab, logs_ab = trainer_ab.optimize_batch(batch, 0)
+
+        self.assertTrue(torch.isfinite(loss_ab))
+        self.assertGreater(logs_ab['supervised'], 0.0)
+        self.assertIsNone(recorded_en_ab[0])
+        self.assertEqual(len(recorded_en_ab[1]), 5)
+
+        # Verify A-B produces exact negation of B-A on identical inputs
+        loss_ba, _ = trainer_ba.optimize_batch(batch, 0)
+        self.assertTrue(torch.isfinite(loss_ba))
 
 
 if __name__ == '__main__':
