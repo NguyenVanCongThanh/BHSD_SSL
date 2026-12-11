@@ -6,34 +6,46 @@
 
 ---
 
-## 1. Bảng theo dõi 13 Official Runs cần chạy
+## 1. Bảng theo dõi các Official Runs cần chạy (Đồng bộ với Chương 5 & Phụ lục B.3)
 
 *Ký hiệu trạng thái:* `[ ] Pending` · `[~] Running` · `[x] Done`
 
 ### Đợt 1 — Binary 3D SSL mốc 5% (`8L + 146U`, `15k` bước)
 | Mã | Trạng thái | Phương pháp & Cấu hình | Patch | Kaggle Acc | W&B ID | Best DSC (%) | Prec / Rec (%) | Thay thế / Cập nhật Thesis |
 |---|:---:|---|---|:---:|:---:|---:|---:|---|
-| **W1-01** | `[x]` | Mean Teacher (`fsl_aligned`, V-Net 5t) | `32×256²` | `acc6` | `yzdw5mfg` | 43,51 | 45,57 / 62,96 | Thay `B1/B2` (Bảng 5.5B, Hình 5.6, Bảng B.2) |
-| **W1-02** | `[x]` | UA-MT (`fsl_aligned`, V-Net 5t, `T=8`) | `32×256²` | `acc6` | `skifv276` | 45,18 | 53,11 / 64,57 | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
-| **W1-03** | `[x]` | CPS (`fsl_aligned`, V-Net 5t × 2) | `32×192²` | `acc7` | `qge411lq` | 50,80 | 65,76 / 59,06 | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
-| **W1-04** | `[x]` | BCP (`fsl_aligned`, V-Net 5t, `3k+12k`) | `32×256²` | `acc7` | `6sc8wkq6` | 43,27 | 42,18 / 69,78 | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
-| **W1-05** | `[ ]` | LeFeD 5% (`vnet5`, đủ `15k`) | `32×256²` | — | — | — | — | Nâng cấp `B6` từ `5k*` (Bảng 5.5B, Hình 5.6) |
-| **W1-06** | `[x]` | SWDL 5% (`fsl_aligned`, đủ `15k`) | `32×192²` | `acc6` | `txon996g` | 43,89 | 56,26 / 62,65 | Thay `B3/B4` `5k*` (Bảng 5.5B, Hình 5.6) |
+| **W1-01** | `[x]` | Mean Teacher (`fsl_aligned`, V-Net 5t) | `32×256²` | `acc6` | `yzdw5mfg` | 43,51 | 45,57 / 62,96 | `B1` (Bảng 5.5B, Bảng B.3) |
+| **W1-02** | `[x]` | UA-MT (`fsl_aligned`, V-Net 5t, `T=8`) | `32×256²` | `acc6` | `skifv276` | 45,18 | 53,11 / 64,57 | `B2` (Bảng 5.5B, Bảng B.3) |
+| **W1-03** | `[x]` | CPS (`fsl_aligned`, V-Net 5t × 2) | `32×192²` | `acc7` | `qge411lq` | 50,80 | 65,76 / 59,06 | `B3` (Bảng 5.5B, Bảng B.3) |
+| **W1-04** | `[x]` | BCP (`fsl_aligned`, V-Net 5t, `3k+12k`) | `32×256²` | `acc7` | `6sc8wkq6` | 43,27 | 42,18 / 69,78 | `B4` (Bảng 5.5B, Bảng B.3) |
+| **W1-05** | `[ ]` | LeFeD 5% (`vnet5`, đủ `15k`) | `32×256²` | — | — | — | — | `B5` (Bảng 5.5B, Bảng B.3) |
+| **W1-06** | `[x]` | SWDL 5% (`fsl_aligned`, đủ `15k`) | `32×192²` | `acc6` | `txon996g` | 43,89 | 56,26 / 62,65 | `B6` (Bảng 5.5B, Bảng B.3) |
+| **W1-07** | `[ ]` | CPS 5% (`fsl_aligned`, V-Net 5t × 2, đối chứng patch) | `32×256²` | — | — | — | — | `B3b` (Bảng 5.5B, Bảng B.3) |
 
 ### Đợt 2 — Multi-class 5 phân loại cùng backbone `V-Net 5+ Overlap` (`154L + 1.978U`, `15k` bước)
 | Mã | Trạng thái | Phương pháp & Cấu hình | Patch | Kaggle Acc | W&B ID | Macro Pos. DSC (%) | EDH / SAH / SDH (%) | Thay thế / Cập nhật Thesis |
 |---|:---:|---|---|:---:|:---:|---:|---:|---|
-| **W2-01** | `[ ]` | Mean Teacher 5 lớp (`mc_vnet5_plus`) | `32×256²` | — | — | — | — | Thay `MC1` lệch backbone (Bảng 5.5C, Hình 5.7) |
-| **W2-02** | `[ ]` | BCP 5 lớp (`mc_vnet5_plus`, `3k+12k`) | `32×256²` | — | — | — | — | Thay `MC2` chưa đồng bộ (Bảng 5.5C, Hình 5.7) |
+| **W2-01** | `[ ]` | Mean Teacher 5 lớp (`mc_vnet5_plus`) | `32×256²` | — | — | — | — | `MC1` (Bảng 5.5D, Bảng B.3) |
+| **W2-02** | `[ ]` | BCP 5 lớp (`mc_vnet5_plus`, `3k+12k`) | `32×256²` | — | — | — | — | `MC2` (Bảng 5.5D, Bảng B.3) |
+| **W2-03** | `[ ]` | CPS 5 lớp (`mc_vnet5_plus`, `2×V-Net 5+`) | `32×256²` | — | — | — | — | `MC3` (Bảng 5.5D, Bảng B.3) |
 
 ### Đợt 3 — Supervised kiến trúc bổ sung (`154L`) & Binary SSL mốc 20% (`31L + 123U`, `15k` bước)
 | Mã | Trạng thái | Phương pháp & Cấu hình | Patch | Kaggle Acc | W&B ID | Best DSC (%) | Prec / Rec (%) | Cập nhật Thesis |
 |---|:---:|---|---|:---:|:---:|---:|---:|---|
-| **W3-01** | `[x]` | 3D U-Net (`unet3d_binary`, `154L`) | `32×256²` | `acc8` | `wlv6e7l8` | 58,26 | 69,21 / 70,81 | Mới (Bảng 5.2, Bảng B.2) |
-| **W3-02** | `[x]` | UNETR (`unetr`, `154L`, AdamW `1e-4`) | `32×160²` | `acc8` | `cufxrtfp` | 42,01 | 47,61 / 67,19 | Mới (Bảng 5.2, Bảng B.2) |
-| **W3-03** | `[ ]` | Mean Teacher 20% (`fsl_aligned`, `31L`) | `32×256²` | — | — | — | — | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
-| **W3-04** | `[ ]` | BCP 20% (`fsl_aligned`, `31L`) | `32×256²` | — | — | — | — | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
-| **W3-05** | `[ ]` | LeFeD 20% (`vnet5`, `31L`) | `32×256²` | — | — | — | — | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
+| **W3-01** | `[x]` | 3D U-Net (`unet3d_binary`, `154L`) | `32×256²` | `acc8` | `wlv6e7l8` | 58,26 | 69,21 / 70,81 | `S7` (Bảng 5.2, Bảng B.3) |
+| **W3-02** | `[x]` | UNETR (`unetr`, `154L`, AdamW `1e-4`) | `32×160²` | `acc8` | `cufxrtfp` | 42,01 | 47,61 / 67,19 | `S8` (Bảng 5.2, Bảng B.3) |
+| **W3-03** | `[ ]` | Mean Teacher 20% (`fsl_aligned`, `31L`) | `32×256²` | — | — | — | — | `B7` (Bảng 5.5C, Bảng B.3) |
+| **W3-04** | `[ ]` | BCP 20% (`fsl_aligned`, `31L`) | `32×256²` | — | — | — | — | `B8` (Bảng 5.5C, Bảng B.3) |
+| **W3-05** | `[ ]` | LeFeD 20% (`vnet5`, `31L`) | `32×256²` | — | — | — | — | `B9` (Bảng 5.5C, Bảng B.3) |
+| **W3-06** | `[ ]` | CPS 20% (`fsl_aligned`, V-Net 5t × 2, `31L`) | `32×256²` | — | — | — | — | `B11` (Bảng 5.5C, Bảng B.3) |
+| **W3-07** | `[ ]` | UA-MT 20% (`fsl_aligned`, `T=8`, `31L`) | `32×256²` | — | — | — | — | `B12` (Bảng 5.5C, Bảng B.3) |
+
+### Đợt 4 & Đo đạc — Đa hạt giống, Thống kê & Hồ sơ phần cứng
+| Mã | Trạng thái | Nội dung thực nghiệm / đo đạc | Patch | Kaggle Acc | W&B ID | Kết quả tóm tắt | Cập nhật Thesis |
+|---|:---:|---|---|:---:|:---:|---|---|
+| **W4-01** | `[ ]` | CPS 5% đa hạt giống (seeds `1338`, `1339`) | `32×256²` | — | — | — | `MS1` (Bảng 5.5E, Bảng B.3) |
+| **W4-02** | `[ ]` | SupOnly 5% đa hạt giống (seeds `1338`, `1339`) | `32×256²` | — | — | — | `MS1` (Bảng 5.5E, Bảng B.3) |
+| **P-01** | `[ ]` | Đo Peak VRAM (2×T4) cho 8 mô hình + trọn bộ UNETR (`S8`) | — | — | — | — | `P1` / Bảng 5.6, Bảng B.3 |
+| **P-02** | `[ ]` | Kiểm định thống kê ca-theo-ca (Wilcoxon + KS–Holm, HD95, PR-AUC/AUROC trên 38 ca val) | — | — | — | — | `ST1` / `P2` (Bảng 5.5E, Bảng B.3) |
 
 ---
 
