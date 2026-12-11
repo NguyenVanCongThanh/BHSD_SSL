@@ -16,7 +16,7 @@
 | **W1-01** | `[x]` | Mean Teacher (`fsl_aligned`, V-Net 5t) | `32×256²` | `acc6` | `yzdw5mfg` | 43,51 | 45,57 / 62,96 | Thay `B1/B2` (Bảng 5.5B, Hình 5.6, Bảng B.2) |
 | **W1-02** | `[x]` | UA-MT (`fsl_aligned`, V-Net 5t, `T=8`) | `32×256²` | `acc6` | `skifv276` | 45,18 | 53,11 / 64,57 | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
 | **W1-03** | `[x]` | CPS (`fsl_aligned`, V-Net 5t × 2) | `32×192²` | `acc7` | `qge411lq` | 50,80 | 65,76 / 59,06 | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
-| **W1-04** | `[ ]` | BCP (`fsl_aligned`, V-Net 5t, `3k+12k`) | `32×256²` | — | — | — | — | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
+| **W1-04** | `[x]` | BCP (`fsl_aligned`, V-Net 5t, `3k+12k`) | `32×256²` | `acc7` | `6sc8wkq6` | 43,27 | 42,18 / 69,78 | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
 | **W1-05** | `[ ]` | LeFeD 5% (`vnet5`, đủ `15k`) | `32×256²` | — | — | — | — | Nâng cấp `B6` từ `5k*` (Bảng 5.5B, Hình 5.6) |
 | **W1-06** | `[x]` | SWDL 5% (`fsl_aligned`, đủ `15k`) | `32×192²` | `acc6` | `txon996g` | 43,89 | 56,26 / 62,65 | Thay `B3/B4` `5k*` (Bảng 5.5B, Hình 5.6) |
 
@@ -29,8 +29,8 @@
 ### Đợt 3 — Supervised kiến trúc bổ sung (`154L`) & Binary SSL mốc 20% (`31L + 123U`, `15k` bước)
 | Mã | Trạng thái | Phương pháp & Cấu hình | Patch | Kaggle Acc | W&B ID | Best DSC (%) | Prec / Rec (%) | Cập nhật Thesis |
 |---|:---:|---|---|:---:|:---:|---:|---:|---|
-| **W3-01** | `[ ]` | 3D U-Net (`unet3d_binary`, `154L`) | `32×256²` | — | — | — | — | Mới (Bảng 5.2, Bảng B.2) |
-| **W3-02** | `[ ]` | UNETR (`unetr`, `154L`, AdamW `1e-4`) | `32×160²` | — | — | — | — | Mới (Bảng 5.2, Bảng B.2) |
+| **W3-01** | `[x]` | 3D U-Net (`unet3d_binary`, `154L`) | `32×256²` | `acc8` | `wlv6e7l8` | 58,26 | 69,21 / 70,81 | Mới (Bảng 5.2, Bảng B.2) |
+| **W3-02** | `[x]` | UNETR (`unetr`, `154L`, AdamW `1e-4`) | `32×160²` | `acc8` | `cufxrtfp` | 42,01 | 47,61 / 67,19 | Mới (Bảng 5.2, Bảng B.2) |
 | **W3-03** | `[ ]` | Mean Teacher 20% (`fsl_aligned`, `31L`) | `32×256²` | — | — | — | — | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
 | **W3-04** | `[ ]` | BCP 20% (`fsl_aligned`, `31L`) | `32×256²` | — | — | — | — | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
 | **W3-05** | `[ ]` | LeFeD 20% (`vnet5`, `31L`) | `32×256²` | — | — | — | — | Mới (Bảng 5.5B, Hình 5.6, Bảng B.2) |
