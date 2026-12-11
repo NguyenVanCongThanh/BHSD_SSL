@@ -27,7 +27,7 @@ model:
   dropout_prob: 0.15
   has_residual: false
   eval_ensemble: false
-  gradient_checkpointing: true
+  gradient_checkpointing: false
 
 method:
   name: "lefed"
