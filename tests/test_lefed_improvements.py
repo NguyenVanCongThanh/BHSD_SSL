@@ -243,10 +243,11 @@ class LeFeDImprovementsTests(unittest.TestCase):
         self.assertEqual(cfg.method.feedback_direction, 'A-B')
         self.assertEqual(cfg.method.sup_branch_mode, 'differential')
         self.assertEqual(cfg.method.consistency_rampup, 3500.0)
-        self.assertFalse(spec['kwargs']['gradient_checkpointing'])
+        self.assertEqual(spec['kwargs']['gradient_checkpointing'], 'selective')
         model = build_model_from_spec(spec, seed=1337)
         self.assertIsInstance(model, LeFeD_Net)
-        self.assertFalse(model.gradient_checkpointing)
+        self.assertEqual(model.checkpoint_mode, 'selective')
+        self.assertTrue(model.gradient_checkpointing)
 
     def test_gradient_checkpointing_matches_exact_gradients_and_detaches_masks(self):
         torch.manual_seed(42)
