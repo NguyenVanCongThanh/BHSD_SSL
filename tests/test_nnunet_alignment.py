@@ -177,17 +177,36 @@ class TestNNUNetAlignment(unittest.TestCase):
         self.assertLessEqual(float(s_out[0, 0, 0]), -1.9)
 
     def test_nnunet_padded_precrop_preserves_foreground_and_handles_all_shapes(self):
-        from data.transforms3d import compute_precrop_size
+        from data.transforms3d import (
+            CenterCrop,
+            RandomAxialRotate3D,
+            RandomPaddedPreCrop,
+            RandomRotFlip,
+            RandomScaling3D,
+            ToTensor,
+            compute_precrop_size,
+        )
 
         self.assertEqual(compute_precrop_size((16, 64, 64), (0.7, 1.4), True), (23, 130, 130))
 
+        def _make_precrop_pipeline(fg_prob: float):
+            precrop_size = compute_precrop_size((16, 64, 64), (0.85, 1.15), True)
+            ops = [
+                RandomPaddedPreCrop((16, 64, 64), precrop_size, foreground_prob=fg_prob, pad_to_min=True),
+                RandomRotFlip(mirror_z=False),
+                RandomAxialRotate3D(deg_range=(-180.0, 180.0), prob=0.2, pad_to_min=True),
+                RandomScaling3D(scale_range=(0.85, 1.15), prob=0.2, pad_to_min=True),
+                CenterCrop((16, 64, 64), pad_to_min=True),
+                ToTensor(),
+            ]
+            def _run(sample):
+                for op in ops:
+                    sample = op(sample)
+                return sample
+            return _run
+
         # 1. Foreground near border must still appear inside final patch when foreground_prob=1.0
-        pipeline_fg = build_bhsd_transforms(
-            patch_size=(16, 64, 64),
-            extended_aug=True,
-            foreground_prob=1.0,
-            aug_preset="nnunet",
-        )
+        pipeline_fg = _make_precrop_pipeline(1.0)
         np.random.seed(42)
         vol = np.random.randn(36, 200, 200).astype(np.float32)
         lbl = np.zeros((36, 200, 200), dtype=np.int64)
@@ -209,12 +228,7 @@ class TestNNUNetAlignment(unittest.TestCase):
         self.assertNotIn("_precrop_centered", out_small)
 
         # 3. Large patch_size where precrop >= volume still produces valid random crops
-        pipeline_large = build_bhsd_transforms(
-            patch_size=(16, 64, 64),
-            extended_aug=True,
-            foreground_prob=0.0,
-            aug_preset="nnunet",
-        )
+        pipeline_large = _make_precrop_pipeline(0.0)
         out_large = pipeline_large({"image": np.random.randn(20, 80, 80).astype(np.float32),
                                     "label": np.zeros((20, 80, 80), dtype=np.int64)})
         self.assertEqual(tuple(out_large["image"].shape), (1, 16, 64, 64))
