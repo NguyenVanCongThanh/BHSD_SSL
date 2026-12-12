@@ -15,7 +15,15 @@
 > [!IMPORTANT]
 > Pipeline hiện đánh giá trên lưới HDF5 (`bhsd-fold0-optimal`), trong đó `test.list` trùng với `val.list` (38 ca). Mọi kết quả Fold 0 phải báo cáo trung thực là **Validation Benchmark**. Đánh giá trên không gian NIfTI gốc (`--eval_space native` + `HD95/NSD`) yêu cầu bộ HDF5 v2 có đủ `orig_spacing`/`bbox_used` (kế hoạch Giai đoạn 2).
 
-## 2. Ma trận Official Runs đồng chuẩn (Giai đoạn 1)
+## 2. Binary v2 từ 13/12/2026
+
+[Manifest](../agent/official_runs_manifest.json) và [tracker](../agent/official_runs_tracker.md) quy định các run hiện hành. Đợt 1 huấn luyện SupOnly 8L và 31L từ đầu. Đợt 2 so sánh MT, CPS, UA-MT và BCP cùng số nhãn. Đợt 3 báo cáo LeFeD và SWDL riêng vì khác kiến trúc. Hai run multiclass giữ giao thức cũ.
+
+Dùng cấu hình kiến trúc của `fkhmrszp` (10.707.154 tham số mỗi mạng) cho hai đợt đầu. Không nạp trọng số 154L. Cố định patch 32×256², step 0,5, Dice từng mẫu, CE/Dice 0,5/0,5 và cùng danh sách ca phân tầng. UA-MT bật dropout 0,5. CPS dùng hai mạng. BCP chia 3k + 12k. Đối chiếu fingerprint và labeled_indices với SupOnly trước khi tổng hợp. Kiểm tra VRAM CPS và SWDL trên GPU trước khi chạy đủ ngân sách.
+
+Bảng toàn phương pháp dùng nguồn trọng số định trước trong tracker, không chọn nguồn theo điểm cao nhất. Khi phân tích riêng tác động của SSL cùng nguồn trọng số, đánh giá thêm student/net1. Báo cáo best và final, chi phí GPU và chênh DSC với SupOnly tương ứng. Không dùng các đối chứng Plain cũ để suy ra mức cải thiện v2.
+
+### Ma trận cũ trước v2 (chỉ phần multiclass còn áp dụng)
 
 Để tránh lỗi so sánh lệch chuẩn (khác lưới 5mm vs. 2,715mm, khác backbone 5 tầng vs. 7 tầng, hoặc cắt ngang ở 5k bước), toàn bộ thực nghiệm chính thức được tổ chức thành 3 đợt sử dụng chung bộ preset `fsl_aligned` / `mc_vnet5_plus`:
 

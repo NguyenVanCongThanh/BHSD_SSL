@@ -1,15 +1,11 @@
-# Experiment Preset: BHSD Binary LeFeD with 5-Stage InstanceNorm Anisotropic V-Net (Fold 0)
-# Fair 1:1 SSL benchmark aligned with vnet5_plain supervised runs:
-# - Anisotropic 5-stage encoder/decoder (bottleneck Z=8, LeakyReLU, concat skips, Kaiming init)
-# - Foreground-only MaskDiceLoss, balanced dual-decoder supervised loss, finest->coarsest DS
-# - Gradient-accumulated feedback passes (1 optimizer step & 1 DDP sync per iter) with meaningful consistency weight
+# BHSD binary v2, lefed, LeFeD dual decoder.
 experiment:
   name: "bhsd_lefed_vnet5_binary_fold0"
   task: "binary"
   num_classes: 2
   fold: 0
   seed: 1337
-  deterministic: false
+  deterministic: true
   phase: "all"
   amp: true
 

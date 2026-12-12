@@ -1,10 +1,33 @@
 # Official Runs Tracker (Human & AI Agent Runbook)
 
 - **Nguồn dữ liệu máy đọc đồng bộ:** [`official_runs_manifest.json`](official_runs_manifest.json)
-- **Cập nhật lần cuối:** 2026-12-11
+- **Cập nhật lần cuối:** 2026-12-13
 - **Chuẩn khóa chung:** `bhsd-fold0-optimal` (`[2.715, 0.488, 0.488]` mm), Fold 0, `InstanceNorm3d`, `aug_preset=nnunet` (`aug_mirror_z=false`, `p_fg=0.5`), `AMP FP16`, **15.000 bước**, `seed=1337`.
 
 ---
+
+## Binary v2 · V-Net 5+ Overlap nf16 · 13/12/2026
+
+Chỉ lấy lệnh mới từ `official_runs` trong manifest. Các mục binary ở bảng cũ được lưu theo commit `5f7306a`, kể cả mục còn chờ. Multiclass W2-01 và W2-02 giữ nguyên.
+
+| Đợt | ID | L | U | Trọng số validation | Trạng thái | Tài khoản / thời gian | W&B / DSC / P / R |
+|---|---|---:|---:|---|---|---|---|
+| 1 | V2-SUPERVISED-8L | 8 | 0 | net | pending | — | — |
+| 1 | V2-SUPERVISED-31L | 31 | 0 | net | pending | — | — |
+| 2 | V2-MEAN_TEACHER-8L | 8 | 146 | ema_net | pending | — | — |
+| 2 | V2-CPS-8L | 8 | 146 | net | pending | — | — |
+| 2 | V2-UAMT-8L | 8 | 146 | ema_net | pending | — | — |
+| 2 | V2-BCP-8L | 8 | 146 | ema_net (self_train) | pending | — | — |
+| 2 | V2-MEAN_TEACHER-31L | 31 | 123 | ema_net | pending | — | — |
+| 2 | V2-CPS-31L | 31 | 123 | net | pending | — | — |
+| 2 | V2-UAMT-31L | 31 | 123 | ema_net | pending | — | — |
+| 2 | V2-BCP-31L | 31 | 123 | ema_net (self_train) | pending | — | — |
+| 3 | V2-LEFED-8L | 8 | 146 | net | pending | — | — |
+| 3 | V2-SWDL-8L | 8 | 146 | net | pending | — | — |
+| 3 | V2-LEFED-31L | 31 | 123 | net | pending | — | — |
+| 3 | V2-SWDL-31L | 31 | 123 | net | pending | — | — |
+
+## Lịch sử binary v1 và kế hoạch multiclass
 
 ## 1. Bảng theo dõi các Official Runs cần chạy (Đồng bộ với Chương 5 & Phụ lục B.3)
 
