@@ -22,6 +22,8 @@ model:
   has_dropout: false
   has_residual: false
   deep_supervision: false
+  overlap_downsample: true
+  outer_convs: 2
 
 method:
   name: "bcp"
@@ -35,7 +37,7 @@ method:
   poly_power: 0.9
   pre_max_iteration: 3000
   self_max_iteration: 12000
-  batch_dice: true
+  batch_dice: false
   mask_ratio: 0.666667
   u_weight: 0.5
   consistency_rampup: 2000

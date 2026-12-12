@@ -22,6 +22,8 @@ model:
   has_dropout: false
   has_residual: false
   deep_supervision: false
+  overlap_downsample: true
+  outer_convs: 2
 
 method:
   name: "mean_teacher"
@@ -35,7 +37,7 @@ method:
   poly_power: 0.9
   max_iteration: 15000
   lr_max_iteration: 15000
-  batch_dice: true
+  batch_dice: false
   ema_decay: 0.999
   ema_schedule: "cosine"
   consistency: 0.1

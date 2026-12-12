@@ -44,7 +44,7 @@ method:
   poly_power: 0.9
   max_iteration: 15000
   lr_max_iteration: 15000
-  batch_dice: true
+  batch_dice: false
   consistency: 1.0
   consistency_rampup: 1500.0
   consistency_rampup_unit: "iter"

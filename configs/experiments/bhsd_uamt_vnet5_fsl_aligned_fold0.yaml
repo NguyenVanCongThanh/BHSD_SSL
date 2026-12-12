@@ -21,6 +21,8 @@ model:
   has_dropout: true
   has_residual: false
   deep_supervision: false
+  overlap_downsample: true
+  outer_convs: 2
 
 method:
   name: "uamt"
@@ -34,7 +36,7 @@ method:
   poly_power: 0.9
   max_iteration: 15000
   lr_max_iteration: 15000
-  batch_dice: true
+  batch_dice: false
   ema_decay: 0.99
   consistency: 0.1
   consistency_rampup: 2500.0
