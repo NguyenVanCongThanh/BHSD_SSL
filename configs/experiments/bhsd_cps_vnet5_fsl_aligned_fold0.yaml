@@ -7,7 +7,7 @@ experiment:
   num_classes: 2
   fold: 0
   seed: 1337
-  deterministic: false
+  deterministic: true
   phase: "all"
   amp: true
 
