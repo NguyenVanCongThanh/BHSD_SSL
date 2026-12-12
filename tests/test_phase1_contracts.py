@@ -170,9 +170,11 @@ class TestBCPContracts(unittest.TestCase):
                 trainer.wandb_manager.enabled = True
                 # WandbManager does NOT have restore_checkpoint; ensure restore_artifact is called
                 self.assertFalse(hasattr(trainer.wandb_manager, "restore_checkpoint"))
-                with patch.object(trainer, "load_pretrain_weights_for_selftrain"), \
-                     patch.object(trainer, "run_training_loop", return_value=(1, 0.5)):
-                    trainer.run_self_train()
+                with patch.object(trainer, "load_pretrain_weights_for_selftrain",
+                                  side_effect=RuntimeError("new phase")) as transfer:
+                    with self.assertRaisesRegex(RuntimeError, "new phase"):
+                        trainer.run_self_train()
+                transfer.assert_called_once()
                 trainer.wandb_manager.restore_artifact.assert_called_once()
 
 

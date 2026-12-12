@@ -4,7 +4,7 @@ Provides unified training loops, validation engine, checkpointing, and logging (
 Integrated with WandbManager for cloud artifacts and auto-resume.
 """
 
-from typing import Dict, Any, Optional, Tuple, List
+from typing import Callable, Dict, Any, Optional, Tuple, List
 import abc
 import inspect
 import os
@@ -250,6 +250,8 @@ class BaseMethod(abc.ABC):
 
     def setup_optimizer(self):
         self.optimizer = build_optimizer(self.model, self.cfg)
+        # The handler retains optimizer references across phase transitions.
+        self._gradient_handler = None
 
     def update_learning_rate(self, iter_num: int, max_iterations: int) -> float:
         """Update learning rate per iteration with support for modular schedulers."""
@@ -577,6 +579,36 @@ class BaseMethod(abc.ABC):
         self.validation_details = outcome.validation_details
         return outcome.best_dice
 
+    def _restore_shared_checkpoint(self, directory, artifact_name, filenames):
+        """Resolve a checkpoint once on rank zero before any rank chooses a phase."""
+        paths = [os.path.join(directory, name) for name in filenames]
+        selected = None
+        error = None
+        if is_main_process():
+            try:
+                selected = next((p for p in paths if os.path.isfile(p)), None)
+                if selected is None and self.wandb_manager.enabled:
+                    restored = self.wandb_manager.restore_artifact(
+                        artifact_name=artifact_name, dest_dir=directory, tag="latest")
+                    selected = next((p for p in paths if os.path.isfile(p)), None)
+                    if restored and selected is None:
+                        raise FileNotFoundError(f"Expected one of {paths} after download")
+            except Exception as exc:
+                error = f"Failed to restore {artifact_name}: {exc}"
+
+        if self.is_ddp:
+            result = [selected, error]
+            torch.distributed.broadcast_object_list(result, src=0)
+            selected, error = result
+        if error:
+            raise RuntimeError(error)
+        if selected and self.is_ddp:
+            visible = torch.tensor(int(os.path.isfile(selected)), device=self.device)
+            torch.distributed.all_reduce(visible, op=torch.distributed.ReduceOp.MIN)
+            if not visible.item():
+                raise FileNotFoundError(f"Checkpoint not visible on every rank: {selected}")
+        return selected
+
     def run_training_loop(
         self,
         phase: str = 'train',
@@ -590,7 +622,7 @@ class BaseMethod(abc.ABC):
         best_model_name: str = "best_model.pth",
         legacy_best_model_name: Optional[str] = None,
         close_wandb_on_finish: bool = True,
-        allow_new_phase: bool = False
+        initialize_new_phase: Optional[Callable[[], None]] = None
     ) -> Tuple[int, float]:
         """
         Universal, extensible training engine supporting single-phase and multi-phase algorithms.
@@ -627,16 +659,11 @@ class BaseMethod(abc.ABC):
         target_resume_pth = epoch_pth if resume_policy == "epoch_boundary" else latest_pth
         target_art_name = f"{art_prefix}_epoch_latest" if resume_policy == "epoch_boundary" else f"{art_prefix}_latest"
 
-        # Cloud auto-restore if local checkpoint is missing
-        if resume and not os.path.exists(target_resume_pth) and self.wandb_manager.enabled and is_main_process():
-            logging.info(f"[RESUME] Local checkpoint not found at {target_resume_pth}. Attempting auto-restore '{target_art_name}' from W&B...")
-            self.wandb_manager.restore_artifact(
-                artifact_name=target_art_name,
-                dest_dir=snap_dir,
-                tag="latest"
-            )
-
-        if self.is_ddp:
+        resume_path = None
+        if resume:
+            resume_path = self._restore_shared_checkpoint(
+                snap_dir, target_art_name, [os.path.basename(target_resume_pth)])
+        elif self.is_ddp:
             torch.distributed.barrier()
 
         checkpoint_candidates = ['checkpoint_latest.pth', 'checkpoint_epoch_latest.pth', best_model_name]
@@ -648,17 +675,19 @@ class BaseMethod(abc.ABC):
         if not resume and any(os.path.exists(os.path.join(snap_dir, name)) for name in checkpoint_candidates):
             raise FileExistsError(f'Existing checkpoints in {snap_dir}; use resume or a new experiment directory')
 
-        if resume and not os.path.exists(target_resume_pth):
+        if resume and resume_path is None:
             if resume_policy == "epoch_boundary":
                 raise FileNotFoundError(f"Cannot resume with resume_policy='epoch_boundary': epoch boundary checkpoint missing in {snap_dir} ({epoch_pth})")
             has_best = any(os.path.isfile(os.path.join(snap_dir, name)) for name in
                            (best_model_name, legacy_best_model_name or best_model_name))
-            if has_best or not allow_new_phase:
+            if has_best or initialize_new_phase is None:
                 raise FileNotFoundError(f'Cannot resume {phase}: latest checkpoint missing in {snap_dir}')
 
         completed_epochs = 0
-        if resume and os.path.exists(target_resume_pth):
-            iter_num, best_dice = self.load_checkpoint(target_resume_pth)
+        if resume_path is None and initialize_new_phase is not None:
+            initialize_new_phase()
+        if resume_path is not None:
+            iter_num, best_dice = self.load_checkpoint(resume_path)
             completed_epochs = getattr(self, 'loaded_completed_epochs', None)
             if completed_epochs is None:
                 completed_epochs = iter_num // epoch_len

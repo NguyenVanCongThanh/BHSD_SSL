@@ -37,6 +37,89 @@ class TinyPick(torch.nn.Module):
         return [features], self.main(features), features
 
 
+def _check_self_resume(trainer, rank, batch):
+    trainer.trainloader = [batch]
+    trainer.cfg.experiment.resume = True
+    trainer.wandb_manager.enabled = rank == 0
+    trainer.self_max_iteration = 3
+
+    def download(artifact_name, dest_dir, tag):
+        assert rank == 0
+        assert artifact_name == f"{trainer.exp_name}_self_fold0_latest"
+        trainer.save_checkpoint(str(Path(dest_dir) / 'checkpoint_latest.pth'),
+                                2, 0.75, phase='self_train')
+        return True
+
+    with patch.object(trainer, 'load_pretrain_weights_for_selftrain') as transfer, \
+         patch.object(trainer.wandb_manager, 'restore_artifact', create=True) as restore:
+        restore.side_effect = download
+        updates = trainer.successful_updates
+        with patch.object(trainer, '_handle_periodic_validation', return_value=0.75):
+            assert trainer.run_self_train() == (3, 0.75)
+            assert trainer.successful_updates == updates + 1
+            for param in trainer.model.parameters():
+                expected = param.detach().clone()
+                dist.broadcast(expected, src=0)
+                assert torch.equal(param, expected), 'Parameters diverged after resume'
+            # A second resume must reuse the local file.
+            assert trainer.run_self_train() == (3, 0.75)
+        assert restore.call_count == (1 if rank == 0 else 0)
+        transfer.assert_not_called()
+
+        trainer.cfg.experiment.resume_policy = 'epoch_boundary'
+        restore.side_effect = OSError('simulated network failure')
+        try:
+            trainer.run_self_train()
+        except RuntimeError as exc:
+            assert 'simulated network failure' in str(exc)
+        else:
+            raise AssertionError('Restore exception did not reach both ranks')
+
+        restore.side_effect = None
+        restore.return_value = False
+        try:
+            trainer.run_self_train()
+        except FileNotFoundError as exc:
+            assert 'epoch_boundary' in str(exc)
+        else:
+            raise AssertionError('Missing epoch checkpoint silently accepted')
+        transfer.assert_not_called()
+        assert restore.call_count == (3 if rank == 0 else 0)
+
+        restore.return_value = True
+        try:
+            trainer.run_self_train()
+        except RuntimeError as exc:
+            assert 'after download' in str(exc)
+        else:
+            raise AssertionError('Restore reported success without the requested file')
+
+        trainer.cfg.experiment.resume_policy = 'latest'
+        with patch('methods.base_method.os.path.isfile', return_value=(rank == 0)):
+            try:
+                trainer.run_self_train()
+            except FileNotFoundError as exc:
+                assert 'not visible on every rank' in str(exc)
+            else:
+                raise AssertionError('Inconsistent checkpoint visibility was not rejected')
+        transfer.assert_not_called()
+
+
+    # Start a new phase from pretrained weights after the handler has cached an optimizer.
+    trainer.cfg.experiment.resume = False
+    trainer.wandb_manager.enabled = False
+    trainer.self_snapshot_path = str(Path(trainer.self_snapshot_path) / 'fresh')
+    trainer.self_max_iteration = 1
+    trainer.save_checkpoint(str(Path(trainer.pre_snapshot_path) / 'best_model.pth'),
+                            2, 0.75, phase='pre_train')
+    old_optimizer = trainer.optimizer
+    with patch.object(trainer, '_handle_periodic_validation', return_value=0.75):
+        assert trainer.run_self_train() == (1, 0.75)
+    assert trainer.optimizer is not old_optimizer
+    assert trainer._gradient_handler.optimizers[0] is trainer.optimizer
+    assert trainer.optimizer.state
+
+
 def _worker(rank, root):
     torch.set_num_threads(1)
     dist.init_process_group('gloo', init_method='file://' + str(Path(root) / 'rendezvous'),
@@ -99,6 +182,9 @@ def _worker(rank, root):
                 if rank == 0:
                     assert output[2][0]['case'] == 'case_a', 'Cohort must include selected case owned by rank 1'
                     assert output[2][0]['image'].shape == (16,16)
+
+            if method in ('bcp', 'pick'):
+                _check_self_resume(trainer, rank, batch)
 
             # Nonfinite loss on one rank must fail on both before backward.
             from utils.model_utils import extract_logits

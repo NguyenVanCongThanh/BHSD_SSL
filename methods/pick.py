@@ -13,7 +13,6 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from core.registry import METHODS
-from core.distributed import is_main_process
 from core.constants import DEFAULT_SUPERVISED_CE_WEIGHT, DEFAULT_SUPERVISED_DICE_WEIGHT
 from methods.base_method import BaseMethod
 
@@ -220,27 +219,12 @@ class PICKMethod(BaseMethod):
         if self.pretrain_checkpoint and os.path.exists(self.pretrain_checkpoint):
             pretrain_candidate = self.pretrain_checkpoint
         else:
-            best_pre = os.path.join(self.pre_snapshot_path, "best_model.pth")
-            legacy_pre = os.path.join(self.pre_snapshot_path, "VNet_best_model.pth")
-            target_pre = best_pre if os.path.exists(best_pre) else legacy_pre
-
-            # Auto-restore pre-train weights from W&B if missing locally!
-            if not os.path.exists(target_pre) and self.wandb_manager.enabled and is_main_process():
-                logging.info("[RESUME] Pre-train weights not found locally. Attempting restore from W&B Cloud...")
-                self.wandb_manager.restore_artifact(
-                    artifact_name=f"{self.exp_name}_pretrain_fold{self.fold}_best",
-                    dest_dir=self.pre_snapshot_path,
-                    tag="latest"
-                )
-
-            if self.is_ddp:
-                torch.distributed.barrier()
-
-            if os.path.exists(best_pre):
-                pretrain_candidate = best_pre
-            elif os.path.exists(legacy_pre):
-                pretrain_candidate = legacy_pre
-            elif os.path.exists(os.path.join(self.pre_snapshot_path, "checkpoint_latest.pth")):
+            pretrain_candidate = self._restore_shared_checkpoint(
+                self.pre_snapshot_path,
+                f"{self.exp_name}_pretrain_fold{self.fold}_best",
+                ["best_model.pth", "VNet_best_model.pth"],
+            )
+            if pretrain_candidate is None:
                 pretrain_candidate = os.path.join(self.pre_snapshot_path, "checkpoint_latest.pth")
 
         if pretrain_candidate and os.path.exists(pretrain_candidate):
@@ -270,26 +254,6 @@ class PICKMethod(BaseMethod):
     def run_self_train(self) -> Tuple[int, float]:
         """Execute Phase 2: Self-training via unified training loop."""
         logging.info("=== [PICK] STARTING SELF-TRAINING PHASE ===")
-        resume = bool(getattr(self.cfg.experiment, 'resume', False))
-        policy = getattr(self.cfg.experiment, 'resume_policy', 'latest')
-        target_name = "checkpoint_epoch_latest.pth" if policy == 'epoch_boundary' else "checkpoint_latest.pth"
-        latest_pth = os.path.join(self.self_snapshot_path, target_name)
-        alt_pth = os.path.join(self.self_snapshot_path, "checkpoint_latest.pth")
-
-        has_self_train_ckpt = os.path.exists(latest_pth) or os.path.exists(alt_pth)
-        if resume and not has_self_train_ckpt and self.wandb_manager is not None and self.wandb_manager.enabled:
-            suffix = 'epoch_latest' if policy == 'epoch_boundary' else 'latest'
-            self.wandb_manager.restore_artifact(
-                artifact_name=f"{self.exp_name}_self_fold{self.fold}_{suffix}",
-                dest_dir=self.self_snapshot_path,
-                tag="latest",
-            )
-            has_self_train_ckpt = os.path.exists(latest_pth) or os.path.exists(alt_pth)
-
-        # If not resuming existing self-training checkpoint, load pre-trained weights
-        if not (resume and has_self_train_ckpt):
-            self.load_pretrain_weights_for_selftrain()
-
         return self.run_training_loop(
             phase='self_train',
             max_iterations=self.self_max_iteration,
@@ -302,7 +266,7 @@ class PICKMethod(BaseMethod):
             best_model_name="best_model.pth",
             legacy_best_model_name=None,
             close_wandb_on_finish=False,
-            allow_new_phase=True
+            initialize_new_phase=self.load_pretrain_weights_for_selftrain,
         )
 
     def train(self):
