@@ -1,0 +1,1285 @@
+﻿Manifest,W&B ID,Trường,W&B,Preset sau khi gộp YAML và số nhãn,So sánh
+V2-SUPERVISED-8L,xlgxzpzw,data.aug_mirror_z,—,False,Thiếu trường
+V2-SUPERVISED-8L,xlgxzpzw,data.aug_preset,nnunet,nnunet,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,data.batch_size,4,4,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,data.cache_in_ram,—,True,Thiếu trường
+V2-SUPERVISED-8L,xlgxzpzw,data.cache_max_gb,—,4.0,Thiếu trường
+V2-SUPERVISED-8L,xlgxzpzw,data.class_names,"['Background', 'Hemorrhage']","['Background', 'Hemorrhage']",Trùng
+V2-SUPERVISED-8L,xlgxzpzw,data.extended_aug,True,True,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,data.foreground_prob,0.5,0.5,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,data.labeled_bs,4,4,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,data.labeled_sampling,stratified,stratified,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,data.labelnum,8,8,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,data.max_samples,154,154,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,data.name,bhsd,bhsd,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,data.num_classes,2,2,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,data.patch_size,"[32, 256, 256]","[32, 256, 256]",Trùng
+V2-SUPERVISED-8L,xlgxzpzw,data.task,binary,binary,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,experiment.amp,True,True,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,experiment.deterministic,True,True,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,experiment.fold,0,0,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,experiment.num_classes,2,2,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,experiment.phase,all,all,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,experiment.resume,False,False,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,experiment.resume_policy,latest,latest,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,experiment.seed,1337,1337,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,experiment.task,binary,binary,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,logging.save_interval,100,1000,Khác
+V2-SUPERVISED-8L,xlgxzpzw,logging.selection_metric,—,val_mDice,Thiếu trường
+V2-SUPERVISED-8L,xlgxzpzw,logging.val_amp,True,True,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,logging.val_eval_space,—,preprocessed,Thiếu trường
+V2-SUPERVISED-8L,xlgxzpzw,logging.val_gaussian,True,True,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,logging.val_interval,500,500,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,logging.val_step_size,0.5,0.5,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,logging.val_stride_xy,,,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,logging.val_stride_z,,,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,logging.val_surface_metrics,False,True,Khác
+V2-SUPERVISED-8L,xlgxzpzw,logging.val_tta,False,False,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,logging.val_visualize,True,True,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,logging.wandb_project,BHSD_Supervised,BHSD_Supervised,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,method.base_lr,0.01,0.01,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,method.batch_dice,True,False,Khác
+V2-SUPERVISED-8L,xlgxzpzw,method.clip_norm,12,12.0,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,method.ds_downsample_target,True,True,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,method.ds_zero_lowest_scale,True,True,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,method.lr_max_iteration,15000,15000,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,method.lr_scheduler,—,poly,Thiếu trường
+V2-SUPERVISED-8L,xlgxzpzw,method.max_iteration,15000,15000,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,method.momentum,0.99,0.99,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,method.name,supervised,supervised,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,method.nesterov,True,True,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,method.optimizer,—,sgd,Thiếu trường
+V2-SUPERVISED-8L,xlgxzpzw,method.poly_power,—,0.9,Thiếu trường
+V2-SUPERVISED-8L,xlgxzpzw,method.sup_ce_weight,—,0.5,Thiếu trường
+V2-SUPERVISED-8L,xlgxzpzw,method.sup_dice_weight,—,0.5,Thiếu trường
+V2-SUPERVISED-8L,xlgxzpzw,method.weight_decay,3e-05,3e-05,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,model.activation,—,leaky_relu,Thiếu trường
+V2-SUPERVISED-8L,xlgxzpzw,model.anisotropic_kernels,—,True,Thiếu trường
+V2-SUPERVISED-8L,xlgxzpzw,model.deep_supervision,—,False,Thiếu trường
+V2-SUPERVISED-8L,xlgxzpzw,model.has_dropout,False,False,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,model.has_residual,False,False,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,model.in_channels,1,1,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,model.n_filters,16,16,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,model.name,vnet,vnet,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,model.normalization,instancenorm,instancenorm,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,model.num_stages,5,5,Trùng
+V2-SUPERVISED-8L,xlgxzpzw,model.outer_convs,—,2,Thiếu trường
+V2-SUPERVISED-8L,xlgxzpzw,model.overlap_downsample,—,True,Thiếu trường
+V2-SUPERVISED-8L,xlgxzpzw,model.skip_mode,—,concat,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,data.aug_mirror_z,—,False,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,data.aug_preset,nnunet,nnunet,Trùng
+V2-SUPERVISED-31L,0tce9gg3,data.batch_size,4,4,Trùng
+V2-SUPERVISED-31L,0tce9gg3,data.cache_in_ram,—,True,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,data.cache_max_gb,—,4.0,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,data.class_names,"['Background', 'Hemorrhage']","['Background', 'Hemorrhage']",Trùng
+V2-SUPERVISED-31L,0tce9gg3,data.extended_aug,True,True,Trùng
+V2-SUPERVISED-31L,0tce9gg3,data.foreground_prob,0.5,0.5,Trùng
+V2-SUPERVISED-31L,0tce9gg3,data.labeled_bs,4,4,Trùng
+V2-SUPERVISED-31L,0tce9gg3,data.labeled_sampling,stratified,stratified,Trùng
+V2-SUPERVISED-31L,0tce9gg3,data.labelnum,31,31,Trùng
+V2-SUPERVISED-31L,0tce9gg3,data.max_samples,154,154,Trùng
+V2-SUPERVISED-31L,0tce9gg3,data.name,bhsd,bhsd,Trùng
+V2-SUPERVISED-31L,0tce9gg3,data.num_classes,2,2,Trùng
+V2-SUPERVISED-31L,0tce9gg3,data.patch_size,"[32, 256, 256]","[32, 256, 256]",Trùng
+V2-SUPERVISED-31L,0tce9gg3,data.task,binary,binary,Trùng
+V2-SUPERVISED-31L,0tce9gg3,experiment.amp,True,True,Trùng
+V2-SUPERVISED-31L,0tce9gg3,experiment.deterministic,True,True,Trùng
+V2-SUPERVISED-31L,0tce9gg3,experiment.fold,0,0,Trùng
+V2-SUPERVISED-31L,0tce9gg3,experiment.num_classes,2,2,Trùng
+V2-SUPERVISED-31L,0tce9gg3,experiment.phase,all,all,Trùng
+V2-SUPERVISED-31L,0tce9gg3,experiment.resume,False,False,Trùng
+V2-SUPERVISED-31L,0tce9gg3,experiment.resume_policy,latest,latest,Trùng
+V2-SUPERVISED-31L,0tce9gg3,experiment.seed,1337,1337,Trùng
+V2-SUPERVISED-31L,0tce9gg3,experiment.task,binary,binary,Trùng
+V2-SUPERVISED-31L,0tce9gg3,logging.save_interval,100,1000,Khác
+V2-SUPERVISED-31L,0tce9gg3,logging.selection_metric,—,val_mDice,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,logging.val_amp,True,True,Trùng
+V2-SUPERVISED-31L,0tce9gg3,logging.val_eval_space,—,preprocessed,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,logging.val_gaussian,True,True,Trùng
+V2-SUPERVISED-31L,0tce9gg3,logging.val_interval,500,500,Trùng
+V2-SUPERVISED-31L,0tce9gg3,logging.val_step_size,0.5,0.5,Trùng
+V2-SUPERVISED-31L,0tce9gg3,logging.val_stride_xy,,,Trùng
+V2-SUPERVISED-31L,0tce9gg3,logging.val_stride_z,,,Trùng
+V2-SUPERVISED-31L,0tce9gg3,logging.val_surface_metrics,False,True,Khác
+V2-SUPERVISED-31L,0tce9gg3,logging.val_tta,False,False,Trùng
+V2-SUPERVISED-31L,0tce9gg3,logging.val_visualize,True,True,Trùng
+V2-SUPERVISED-31L,0tce9gg3,logging.wandb_project,BHSD_Supervised,BHSD_Supervised,Trùng
+V2-SUPERVISED-31L,0tce9gg3,method.base_lr,0.01,0.01,Trùng
+V2-SUPERVISED-31L,0tce9gg3,method.batch_dice,True,False,Khác
+V2-SUPERVISED-31L,0tce9gg3,method.clip_norm,12,12.0,Trùng
+V2-SUPERVISED-31L,0tce9gg3,method.ds_downsample_target,True,True,Trùng
+V2-SUPERVISED-31L,0tce9gg3,method.ds_zero_lowest_scale,True,True,Trùng
+V2-SUPERVISED-31L,0tce9gg3,method.lr_max_iteration,15000,15000,Trùng
+V2-SUPERVISED-31L,0tce9gg3,method.lr_scheduler,—,poly,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,method.max_iteration,15000,15000,Trùng
+V2-SUPERVISED-31L,0tce9gg3,method.momentum,0.99,0.99,Trùng
+V2-SUPERVISED-31L,0tce9gg3,method.name,supervised,supervised,Trùng
+V2-SUPERVISED-31L,0tce9gg3,method.nesterov,True,True,Trùng
+V2-SUPERVISED-31L,0tce9gg3,method.optimizer,—,sgd,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,method.poly_power,—,0.9,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,method.sup_ce_weight,—,0.5,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,method.sup_dice_weight,—,0.5,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,method.weight_decay,3e-05,3e-05,Trùng
+V2-SUPERVISED-31L,0tce9gg3,model.activation,—,leaky_relu,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,model.anisotropic_kernels,—,True,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,model.deep_supervision,—,False,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,model.has_dropout,False,False,Trùng
+V2-SUPERVISED-31L,0tce9gg3,model.has_residual,False,False,Trùng
+V2-SUPERVISED-31L,0tce9gg3,model.in_channels,1,1,Trùng
+V2-SUPERVISED-31L,0tce9gg3,model.n_filters,16,16,Trùng
+V2-SUPERVISED-31L,0tce9gg3,model.name,vnet,vnet,Trùng
+V2-SUPERVISED-31L,0tce9gg3,model.normalization,instancenorm,instancenorm,Trùng
+V2-SUPERVISED-31L,0tce9gg3,model.num_stages,5,5,Trùng
+V2-SUPERVISED-31L,0tce9gg3,model.outer_convs,—,2,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,model.overlap_downsample,—,True,Thiếu trường
+V2-SUPERVISED-31L,0tce9gg3,model.skip_mode,—,concat,Thiếu trường
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.aug_mirror_z,False,False,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.aug_preset,nnunet,nnunet,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.batch_size,8,8,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.batches_per_epoch,64,64,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.cache_in_ram,True,True,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.cache_max_gb,4,4.0,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.class_names,"['Background', 'Hemorrhage']","['Background', 'Hemorrhage']",Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.extended_aug,True,True,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.foreground_prob,0.5,0.5,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.labeled_bs,4,4,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.labeled_sampling,stratified,stratified,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.labelnum,8,8,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.max_samples,154,154,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.name,bhsd,bhsd,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.num_classes,2,2,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.patch_size,"[32, 256, 256]","[32, 256, 256]",Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,data.task,binary,binary,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,experiment.amp,True,True,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,experiment.deterministic,False,True,Khác
+V2-MEAN_TEACHER-8L,yzdw5mfg,experiment.fold,0,0,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,experiment.num_classes,2,2,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,experiment.phase,all,all,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,experiment.resume,False,False,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,experiment.resume_policy,latest,latest,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,experiment.seed,1337,1337,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,experiment.task,binary,binary,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,logging.save_interval,1000,1000,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,logging.selection_metric,val_mDice,val_mDice,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,logging.val_amp,True,True,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,logging.val_eval_space,preprocessed,preprocessed,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,logging.val_gaussian,True,True,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,logging.val_interval,500,500,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,logging.val_step_size,0.5,0.5,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,logging.val_stride_xy,,,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,logging.val_stride_z,,,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,logging.val_surface_metrics,False,True,Khác
+V2-MEAN_TEACHER-8L,yzdw5mfg,logging.val_tta,False,False,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,logging.val_visualize,True,True,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,logging.wandb_project,BHSD_MeanTeacher,BHSD_MeanTeacher,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.base_lr,0.01,0.01,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.batch_dice,True,False,Khác
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.bg_consistency_weight,0.05,0.05,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.clip_norm,12,12.0,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.confidence_thresh,0,0.0,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.consistency,0.1,0.1,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.consistency_min_factor,0.25,0.25,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.consistency_rampdown_start,11000,11000,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.consistency_rampup,2500,2500.0,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.consistency_rampup_unit,iter,iter,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.consistency_type,hybrid,hybrid,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.deep_supervision.consistency_multiscale,False,False,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.deep_supervision.weights,"[1, 0.5, 0.25, 0.125, 0.0625, 0.03125]","[1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125]",Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.ds_downsample_target,True,True,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.ds_zero_lowest_scale,True,True,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.ema_decay,0.999,0.999,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.ema_schedule,cosine,cosine,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.lr_max_iteration,15000,15000,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.lr_scheduler,poly,poly,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.max_iteration,15000,15000,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.momentum,0.99,0.99,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.name,mean_teacher,mean_teacher,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.nesterov,True,True,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.optimizer,sgd,sgd,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.perturb_student,True,True,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.poly_power,0.9,0.9,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.student_intensity_scale,0.05,0.05,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.student_noise_std,0.02,0.02,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.sup_ce_weight,—,0.5,Thiếu trường
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.sup_dice_weight,—,0.5,Thiếu trường
+V2-MEAN_TEACHER-8L,yzdw5mfg,method.weight_decay,3e-05,3e-05,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,model.activation,—,leaky_relu,Thiếu trường
+V2-MEAN_TEACHER-8L,yzdw5mfg,model.anisotropic_kernels,—,True,Thiếu trường
+V2-MEAN_TEACHER-8L,yzdw5mfg,model.deep_supervision,False,False,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,model.has_dropout,False,False,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,model.has_residual,False,False,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,model.in_channels,1,1,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,model.n_filters,16,16,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,model.name,vnet,vnet,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,model.normalization,instancenorm,instancenorm,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,model.num_stages,5,5,Trùng
+V2-MEAN_TEACHER-8L,yzdw5mfg,model.outer_convs,—,2,Thiếu trường
+V2-MEAN_TEACHER-8L,yzdw5mfg,model.overlap_downsample,—,True,Thiếu trường
+V2-MEAN_TEACHER-8L,yzdw5mfg,model.skip_mode,—,concat,Thiếu trường
+V2-CPS-8L,qge411lq,data.aug_mirror_z,False,False,Trùng
+V2-CPS-8L,qge411lq,data.aug_preset,nnunet,nnunet,Trùng
+V2-CPS-8L,qge411lq,data.batch_size,8,8,Trùng
+V2-CPS-8L,qge411lq,data.batches_per_epoch,64,64,Trùng
+V2-CPS-8L,qge411lq,data.cache_in_ram,True,True,Trùng
+V2-CPS-8L,qge411lq,data.cache_max_gb,4,4.0,Trùng
+V2-CPS-8L,qge411lq,data.class_names,"['Background', 'Hemorrhage']","['Background', 'Hemorrhage']",Trùng
+V2-CPS-8L,qge411lq,data.extended_aug,True,True,Trùng
+V2-CPS-8L,qge411lq,data.foreground_prob,0.5,0.5,Trùng
+V2-CPS-8L,qge411lq,data.labeled_bs,4,4,Trùng
+V2-CPS-8L,qge411lq,data.labeled_sampling,stratified,stratified,Trùng
+V2-CPS-8L,qge411lq,data.labelnum,8,8,Trùng
+V2-CPS-8L,qge411lq,data.max_samples,154,154,Trùng
+V2-CPS-8L,qge411lq,data.name,bhsd,bhsd,Trùng
+V2-CPS-8L,qge411lq,data.num_classes,2,2,Trùng
+V2-CPS-8L,qge411lq,data.patch_size,"[32, 192, 192]","[32, 256, 256]",Khác
+V2-CPS-8L,qge411lq,data.task,binary,binary,Trùng
+V2-CPS-8L,qge411lq,experiment.amp,True,True,Trùng
+V2-CPS-8L,qge411lq,experiment.deterministic,False,True,Khác
+V2-CPS-8L,qge411lq,experiment.fold,0,0,Trùng
+V2-CPS-8L,qge411lq,experiment.num_classes,2,2,Trùng
+V2-CPS-8L,qge411lq,experiment.phase,all,all,Trùng
+V2-CPS-8L,qge411lq,experiment.resume,False,False,Trùng
+V2-CPS-8L,qge411lq,experiment.resume_policy,latest,latest,Trùng
+V2-CPS-8L,qge411lq,experiment.seed,1337,1337,Trùng
+V2-CPS-8L,qge411lq,experiment.task,binary,binary,Trùng
+V2-CPS-8L,qge411lq,logging.save_interval,1000,1000,Trùng
+V2-CPS-8L,qge411lq,logging.selection_metric,val_mDice,val_mDice,Trùng
+V2-CPS-8L,qge411lq,logging.val_amp,True,True,Trùng
+V2-CPS-8L,qge411lq,logging.val_eval_space,preprocessed,preprocessed,Trùng
+V2-CPS-8L,qge411lq,logging.val_gaussian,True,True,Trùng
+V2-CPS-8L,qge411lq,logging.val_interval,500,500,Trùng
+V2-CPS-8L,qge411lq,logging.val_step_size,0.5,0.5,Trùng
+V2-CPS-8L,qge411lq,logging.val_stride_xy,,,Trùng
+V2-CPS-8L,qge411lq,logging.val_stride_z,,,Trùng
+V2-CPS-8L,qge411lq,logging.val_surface_metrics,False,True,Khác
+V2-CPS-8L,qge411lq,logging.val_tta,False,False,Trùng
+V2-CPS-8L,qge411lq,logging.val_visualize,True,True,Trùng
+V2-CPS-8L,qge411lq,logging.wandb_project,BHSD_CPS,BHSD_CPS,Trùng
+V2-CPS-8L,qge411lq,method.base_lr,0.01,0.01,Trùng
+V2-CPS-8L,qge411lq,method.batch_dice,True,False,Khác
+V2-CPS-8L,qge411lq,method.clip_norm,12,12.0,Trùng
+V2-CPS-8L,qge411lq,method.consistency_rampup,2500,2500.0,Trùng
+V2-CPS-8L,qge411lq,method.consistency_rampup_unit,iter,iter,Trùng
+V2-CPS-8L,qge411lq,method.cps_weight,1.5,1.5,Trùng
+V2-CPS-8L,qge411lq,method.ds_downsample_target,True,True,Trùng
+V2-CPS-8L,qge411lq,method.ds_zero_lowest_scale,True,True,Trùng
+V2-CPS-8L,qge411lq,method.lr_max_iteration,15000,15000,Trùng
+V2-CPS-8L,qge411lq,method.lr_scheduler,poly,poly,Trùng
+V2-CPS-8L,qge411lq,method.max_iteration,15000,15000,Trùng
+V2-CPS-8L,qge411lq,method.momentum,0.99,0.99,Trùng
+V2-CPS-8L,qge411lq,method.name,cps,cps,Trùng
+V2-CPS-8L,qge411lq,method.nesterov,True,True,Trùng
+V2-CPS-8L,qge411lq,method.optimizer,sgd,sgd,Trùng
+V2-CPS-8L,qge411lq,method.poly_power,0.9,0.9,Trùng
+V2-CPS-8L,qge411lq,method.sup_ce_weight,—,0.5,Thiếu trường
+V2-CPS-8L,qge411lq,method.sup_dice_weight,—,0.5,Thiếu trường
+V2-CPS-8L,qge411lq,method.weight_decay,3e-05,3e-05,Trùng
+V2-CPS-8L,qge411lq,model.activation,—,leaky_relu,Thiếu trường
+V2-CPS-8L,qge411lq,model.anisotropic_kernels,—,True,Thiếu trường
+V2-CPS-8L,qge411lq,model.deep_supervision,False,False,Trùng
+V2-CPS-8L,qge411lq,model.has_dropout,False,False,Trùng
+V2-CPS-8L,qge411lq,model.has_residual,False,False,Trùng
+V2-CPS-8L,qge411lq,model.in_channels,1,1,Trùng
+V2-CPS-8L,qge411lq,model.n_filters,16,16,Trùng
+V2-CPS-8L,qge411lq,model.name,vnet,vnet,Trùng
+V2-CPS-8L,qge411lq,model.normalization,instancenorm,instancenorm,Trùng
+V2-CPS-8L,qge411lq,model.num_stages,5,5,Trùng
+V2-CPS-8L,qge411lq,model.outer_convs,—,2,Thiếu trường
+V2-CPS-8L,qge411lq,model.overlap_downsample,—,True,Thiếu trường
+V2-CPS-8L,qge411lq,model.skip_mode,—,concat,Thiếu trường
+V2-CPS-8L,d2aetgi5,data.aug_mirror_z,False,False,Trùng
+V2-CPS-8L,d2aetgi5,data.aug_preset,nnunet,nnunet,Trùng
+V2-CPS-8L,d2aetgi5,data.batch_size,8,8,Trùng
+V2-CPS-8L,d2aetgi5,data.batches_per_epoch,64,64,Trùng
+V2-CPS-8L,d2aetgi5,data.cache_in_ram,True,True,Trùng
+V2-CPS-8L,d2aetgi5,data.cache_max_gb,4,4.0,Trùng
+V2-CPS-8L,d2aetgi5,data.class_names,"['Background', 'Hemorrhage']","['Background', 'Hemorrhage']",Trùng
+V2-CPS-8L,d2aetgi5,data.extended_aug,True,True,Trùng
+V2-CPS-8L,d2aetgi5,data.foreground_prob,0.5,0.5,Trùng
+V2-CPS-8L,d2aetgi5,data.labeled_bs,4,4,Trùng
+V2-CPS-8L,d2aetgi5,data.labeled_sampling,stratified,stratified,Trùng
+V2-CPS-8L,d2aetgi5,data.labelnum,8,8,Trùng
+V2-CPS-8L,d2aetgi5,data.max_samples,154,154,Trùng
+V2-CPS-8L,d2aetgi5,data.name,bhsd,bhsd,Trùng
+V2-CPS-8L,d2aetgi5,data.num_classes,2,2,Trùng
+V2-CPS-8L,d2aetgi5,data.patch_size,"[32, 256, 256]","[32, 256, 256]",Trùng
+V2-CPS-8L,d2aetgi5,data.task,binary,binary,Trùng
+V2-CPS-8L,d2aetgi5,experiment.amp,True,True,Trùng
+V2-CPS-8L,d2aetgi5,experiment.deterministic,False,True,Khác
+V2-CPS-8L,d2aetgi5,experiment.fold,0,0,Trùng
+V2-CPS-8L,d2aetgi5,experiment.num_classes,2,2,Trùng
+V2-CPS-8L,d2aetgi5,experiment.phase,all,all,Trùng
+V2-CPS-8L,d2aetgi5,experiment.resume,False,False,Trùng
+V2-CPS-8L,d2aetgi5,experiment.resume_policy,latest,latest,Trùng
+V2-CPS-8L,d2aetgi5,experiment.seed,1337,1337,Trùng
+V2-CPS-8L,d2aetgi5,experiment.task,binary,binary,Trùng
+V2-CPS-8L,d2aetgi5,logging.save_interval,1000,1000,Trùng
+V2-CPS-8L,d2aetgi5,logging.selection_metric,val_mDice,val_mDice,Trùng
+V2-CPS-8L,d2aetgi5,logging.val_amp,True,True,Trùng
+V2-CPS-8L,d2aetgi5,logging.val_eval_space,preprocessed,preprocessed,Trùng
+V2-CPS-8L,d2aetgi5,logging.val_gaussian,True,True,Trùng
+V2-CPS-8L,d2aetgi5,logging.val_interval,500,500,Trùng
+V2-CPS-8L,d2aetgi5,logging.val_step_size,0.5,0.5,Trùng
+V2-CPS-8L,d2aetgi5,logging.val_stride_xy,,,Trùng
+V2-CPS-8L,d2aetgi5,logging.val_stride_z,,,Trùng
+V2-CPS-8L,d2aetgi5,logging.val_surface_metrics,True,True,Trùng
+V2-CPS-8L,d2aetgi5,logging.val_tta,False,False,Trùng
+V2-CPS-8L,d2aetgi5,logging.val_visualize,True,True,Trùng
+V2-CPS-8L,d2aetgi5,logging.wandb_project,BHSD_CPS,BHSD_CPS,Trùng
+V2-CPS-8L,d2aetgi5,method.base_lr,0.01,0.01,Trùng
+V2-CPS-8L,d2aetgi5,method.batch_dice,True,False,Khác
+V2-CPS-8L,d2aetgi5,method.clip_norm,12,12.0,Trùng
+V2-CPS-8L,d2aetgi5,method.consistency_rampup,2500,2500.0,Trùng
+V2-CPS-8L,d2aetgi5,method.consistency_rampup_unit,iter,iter,Trùng
+V2-CPS-8L,d2aetgi5,method.cps_weight,1.5,1.5,Trùng
+V2-CPS-8L,d2aetgi5,method.ds_downsample_target,True,True,Trùng
+V2-CPS-8L,d2aetgi5,method.ds_zero_lowest_scale,True,True,Trùng
+V2-CPS-8L,d2aetgi5,method.lr_max_iteration,15000,15000,Trùng
+V2-CPS-8L,d2aetgi5,method.lr_scheduler,poly,poly,Trùng
+V2-CPS-8L,d2aetgi5,method.max_iteration,15000,15000,Trùng
+V2-CPS-8L,d2aetgi5,method.momentum,0.99,0.99,Trùng
+V2-CPS-8L,d2aetgi5,method.name,cps,cps,Trùng
+V2-CPS-8L,d2aetgi5,method.nesterov,True,True,Trùng
+V2-CPS-8L,d2aetgi5,method.optimizer,sgd,sgd,Trùng
+V2-CPS-8L,d2aetgi5,method.poly_power,0.9,0.9,Trùng
+V2-CPS-8L,d2aetgi5,method.sup_ce_weight,—,0.5,Thiếu trường
+V2-CPS-8L,d2aetgi5,method.sup_dice_weight,—,0.5,Thiếu trường
+V2-CPS-8L,d2aetgi5,method.weight_decay,3e-05,3e-05,Trùng
+V2-CPS-8L,d2aetgi5,model.activation,—,leaky_relu,Thiếu trường
+V2-CPS-8L,d2aetgi5,model.anisotropic_kernels,—,True,Thiếu trường
+V2-CPS-8L,d2aetgi5,model.deep_supervision,False,False,Trùng
+V2-CPS-8L,d2aetgi5,model.has_dropout,False,False,Trùng
+V2-CPS-8L,d2aetgi5,model.has_residual,False,False,Trùng
+V2-CPS-8L,d2aetgi5,model.in_channels,1,1,Trùng
+V2-CPS-8L,d2aetgi5,model.n_filters,16,16,Trùng
+V2-CPS-8L,d2aetgi5,model.name,vnet,vnet,Trùng
+V2-CPS-8L,d2aetgi5,model.normalization,instancenorm,instancenorm,Trùng
+V2-CPS-8L,d2aetgi5,model.num_stages,5,5,Trùng
+V2-CPS-8L,d2aetgi5,model.outer_convs,—,2,Thiếu trường
+V2-CPS-8L,d2aetgi5,model.overlap_downsample,—,True,Thiếu trường
+V2-CPS-8L,d2aetgi5,model.skip_mode,—,concat,Thiếu trường
+V2-UAMT-8L,skifv276,data.aug_mirror_z,False,False,Trùng
+V2-UAMT-8L,skifv276,data.aug_preset,nnunet,nnunet,Trùng
+V2-UAMT-8L,skifv276,data.batch_size,8,8,Trùng
+V2-UAMT-8L,skifv276,data.batches_per_epoch,64,64,Trùng
+V2-UAMT-8L,skifv276,data.cache_in_ram,True,True,Trùng
+V2-UAMT-8L,skifv276,data.cache_max_gb,4,4.0,Trùng
+V2-UAMT-8L,skifv276,data.class_names,"['Background', 'Hemorrhage']","['Background', 'Hemorrhage']",Trùng
+V2-UAMT-8L,skifv276,data.extended_aug,True,True,Trùng
+V2-UAMT-8L,skifv276,data.foreground_prob,0.5,0.5,Trùng
+V2-UAMT-8L,skifv276,data.labeled_bs,4,4,Trùng
+V2-UAMT-8L,skifv276,data.labeled_sampling,stratified,stratified,Trùng
+V2-UAMT-8L,skifv276,data.labelnum,8,8,Trùng
+V2-UAMT-8L,skifv276,data.max_samples,154,154,Trùng
+V2-UAMT-8L,skifv276,data.name,bhsd,bhsd,Trùng
+V2-UAMT-8L,skifv276,data.num_classes,2,2,Trùng
+V2-UAMT-8L,skifv276,data.patch_size,"[32, 256, 256]","[32, 256, 256]",Trùng
+V2-UAMT-8L,skifv276,data.task,binary,binary,Trùng
+V2-UAMT-8L,skifv276,experiment.amp,True,True,Trùng
+V2-UAMT-8L,skifv276,experiment.deterministic,False,True,Khác
+V2-UAMT-8L,skifv276,experiment.fold,0,0,Trùng
+V2-UAMT-8L,skifv276,experiment.num_classes,2,2,Trùng
+V2-UAMT-8L,skifv276,experiment.phase,all,all,Trùng
+V2-UAMT-8L,skifv276,experiment.resume,False,False,Trùng
+V2-UAMT-8L,skifv276,experiment.resume_policy,latest,latest,Trùng
+V2-UAMT-8L,skifv276,experiment.seed,1337,1337,Trùng
+V2-UAMT-8L,skifv276,experiment.task,binary,binary,Trùng
+V2-UAMT-8L,skifv276,logging.save_interval,1000,1000,Trùng
+V2-UAMT-8L,skifv276,logging.selection_metric,val_mDice,val_mDice,Trùng
+V2-UAMT-8L,skifv276,logging.val_amp,True,True,Trùng
+V2-UAMT-8L,skifv276,logging.val_eval_space,preprocessed,preprocessed,Trùng
+V2-UAMT-8L,skifv276,logging.val_gaussian,True,True,Trùng
+V2-UAMT-8L,skifv276,logging.val_interval,500,500,Trùng
+V2-UAMT-8L,skifv276,logging.val_step_size,0.5,0.5,Trùng
+V2-UAMT-8L,skifv276,logging.val_stride_xy,,,Trùng
+V2-UAMT-8L,skifv276,logging.val_stride_z,,,Trùng
+V2-UAMT-8L,skifv276,logging.val_surface_metrics,False,True,Khác
+V2-UAMT-8L,skifv276,logging.val_tta,False,False,Trùng
+V2-UAMT-8L,skifv276,logging.val_visualize,True,True,Trùng
+V2-UAMT-8L,skifv276,logging.wandb_project,BHSD_UAMT,BHSD_UAMT,Trùng
+V2-UAMT-8L,skifv276,method.base_lr,0.01,0.01,Trùng
+V2-UAMT-8L,skifv276,method.batch_dice,True,False,Khác
+V2-UAMT-8L,skifv276,method.clip_norm,12,12.0,Trùng
+V2-UAMT-8L,skifv276,method.consistency,0.1,0.1,Trùng
+V2-UAMT-8L,skifv276,method.consistency_rampup,2500,2500.0,Trùng
+V2-UAMT-8L,skifv276,method.consistency_rampup_unit,iter,iter,Trùng
+V2-UAMT-8L,skifv276,method.ds_downsample_target,True,True,Trùng
+V2-UAMT-8L,skifv276,method.ds_zero_lowest_scale,True,True,Trùng
+V2-UAMT-8L,skifv276,method.ema_decay,0.99,0.99,Trùng
+V2-UAMT-8L,skifv276,method.lr_max_iteration,15000,15000,Trùng
+V2-UAMT-8L,skifv276,method.lr_scheduler,poly,poly,Trùng
+V2-UAMT-8L,skifv276,method.max_iteration,15000,15000,Trùng
+V2-UAMT-8L,skifv276,method.mc_noise_clamp,0.2,0.2,Trùng
+V2-UAMT-8L,skifv276,method.mc_noise_std,0.1,0.1,Trùng
+V2-UAMT-8L,skifv276,method.mc_t,8,8,Trùng
+V2-UAMT-8L,skifv276,method.momentum,0.99,0.99,Trùng
+V2-UAMT-8L,skifv276,method.name,uamt,uamt,Trùng
+V2-UAMT-8L,skifv276,method.nesterov,True,True,Trùng
+V2-UAMT-8L,skifv276,method.optimizer,sgd,sgd,Trùng
+V2-UAMT-8L,skifv276,method.perturb_student,True,True,Trùng
+V2-UAMT-8L,skifv276,method.poly_power,0.9,0.9,Trùng
+V2-UAMT-8L,skifv276,method.student_intensity_scale,0.05,0.05,Trùng
+V2-UAMT-8L,skifv276,method.student_noise_std,0.02,0.02,Trùng
+V2-UAMT-8L,skifv276,method.sup_ce_weight,—,0.5,Thiếu trường
+V2-UAMT-8L,skifv276,method.sup_dice_weight,—,0.5,Thiếu trường
+V2-UAMT-8L,skifv276,method.uncertainty_max_ratio,1,1.0,Trùng
+V2-UAMT-8L,skifv276,method.uncertainty_min_ratio,0.75,0.75,Trùng
+V2-UAMT-8L,skifv276,method.weight_decay,3e-05,3e-05,Trùng
+V2-UAMT-8L,skifv276,model.activation,—,leaky_relu,Thiếu trường
+V2-UAMT-8L,skifv276,model.anisotropic_kernels,—,True,Thiếu trường
+V2-UAMT-8L,skifv276,model.deep_supervision,False,False,Trùng
+V2-UAMT-8L,skifv276,model.dropout_prob,—,0.5,Thiếu trường
+V2-UAMT-8L,skifv276,model.has_dropout,True,True,Trùng
+V2-UAMT-8L,skifv276,model.has_residual,False,False,Trùng
+V2-UAMT-8L,skifv276,model.in_channels,1,1,Trùng
+V2-UAMT-8L,skifv276,model.n_filters,16,16,Trùng
+V2-UAMT-8L,skifv276,model.name,vnet,vnet,Trùng
+V2-UAMT-8L,skifv276,model.normalization,instancenorm,instancenorm,Trùng
+V2-UAMT-8L,skifv276,model.num_stages,5,5,Trùng
+V2-UAMT-8L,skifv276,model.outer_convs,—,2,Thiếu trường
+V2-UAMT-8L,skifv276,model.overlap_downsample,—,True,Thiếu trường
+V2-UAMT-8L,skifv276,model.skip_mode,—,concat,Thiếu trường
+V2-UAMT-8L,sqnhj1ov,data.aug_mirror_z,False,False,Trùng
+V2-UAMT-8L,sqnhj1ov,data.aug_preset,nnunet,nnunet,Trùng
+V2-UAMT-8L,sqnhj1ov,data.batch_size,8,8,Trùng
+V2-UAMT-8L,sqnhj1ov,data.batches_per_epoch,64,64,Trùng
+V2-UAMT-8L,sqnhj1ov,data.cache_in_ram,True,True,Trùng
+V2-UAMT-8L,sqnhj1ov,data.cache_max_gb,4,4.0,Trùng
+V2-UAMT-8L,sqnhj1ov,data.class_names,"['Background', 'Hemorrhage']","['Background', 'Hemorrhage']",Trùng
+V2-UAMT-8L,sqnhj1ov,data.extended_aug,True,True,Trùng
+V2-UAMT-8L,sqnhj1ov,data.foreground_prob,0.5,0.5,Trùng
+V2-UAMT-8L,sqnhj1ov,data.labeled_bs,4,4,Trùng
+V2-UAMT-8L,sqnhj1ov,data.labeled_sampling,stratified,stratified,Trùng
+V2-UAMT-8L,sqnhj1ov,data.labelnum,8,8,Trùng
+V2-UAMT-8L,sqnhj1ov,data.max_samples,154,154,Trùng
+V2-UAMT-8L,sqnhj1ov,data.name,bhsd,bhsd,Trùng
+V2-UAMT-8L,sqnhj1ov,data.num_classes,2,2,Trùng
+V2-UAMT-8L,sqnhj1ov,data.patch_size,"[32, 256, 256]","[32, 256, 256]",Trùng
+V2-UAMT-8L,sqnhj1ov,data.task,binary,binary,Trùng
+V2-UAMT-8L,sqnhj1ov,experiment.amp,True,True,Trùng
+V2-UAMT-8L,sqnhj1ov,experiment.deterministic,False,True,Khác
+V2-UAMT-8L,sqnhj1ov,experiment.fold,0,0,Trùng
+V2-UAMT-8L,sqnhj1ov,experiment.num_classes,2,2,Trùng
+V2-UAMT-8L,sqnhj1ov,experiment.phase,all,all,Trùng
+V2-UAMT-8L,sqnhj1ov,experiment.resume,False,False,Trùng
+V2-UAMT-8L,sqnhj1ov,experiment.resume_policy,latest,latest,Trùng
+V2-UAMT-8L,sqnhj1ov,experiment.seed,1337,1337,Trùng
+V2-UAMT-8L,sqnhj1ov,experiment.task,binary,binary,Trùng
+V2-UAMT-8L,sqnhj1ov,logging.save_interval,1000,1000,Trùng
+V2-UAMT-8L,sqnhj1ov,logging.selection_metric,val_mDice,val_mDice,Trùng
+V2-UAMT-8L,sqnhj1ov,logging.val_amp,True,True,Trùng
+V2-UAMT-8L,sqnhj1ov,logging.val_eval_space,preprocessed,preprocessed,Trùng
+V2-UAMT-8L,sqnhj1ov,logging.val_gaussian,True,True,Trùng
+V2-UAMT-8L,sqnhj1ov,logging.val_interval,500,500,Trùng
+V2-UAMT-8L,sqnhj1ov,logging.val_step_size,0.5,0.5,Trùng
+V2-UAMT-8L,sqnhj1ov,logging.val_stride_xy,,,Trùng
+V2-UAMT-8L,sqnhj1ov,logging.val_stride_z,,,Trùng
+V2-UAMT-8L,sqnhj1ov,logging.val_surface_metrics,True,True,Trùng
+V2-UAMT-8L,sqnhj1ov,logging.val_tta,False,False,Trùng
+V2-UAMT-8L,sqnhj1ov,logging.val_visualize,True,True,Trùng
+V2-UAMT-8L,sqnhj1ov,logging.wandb_project,BHSD_UAMT,BHSD_UAMT,Trùng
+V2-UAMT-8L,sqnhj1ov,method.base_lr,0.01,0.01,Trùng
+V2-UAMT-8L,sqnhj1ov,method.batch_dice,True,False,Khác
+V2-UAMT-8L,sqnhj1ov,method.clip_norm,12,12.0,Trùng
+V2-UAMT-8L,sqnhj1ov,method.consistency,0.1,0.1,Trùng
+V2-UAMT-8L,sqnhj1ov,method.consistency_rampup,2500,2500.0,Trùng
+V2-UAMT-8L,sqnhj1ov,method.consistency_rampup_unit,iter,iter,Trùng
+V2-UAMT-8L,sqnhj1ov,method.ds_downsample_target,True,True,Trùng
+V2-UAMT-8L,sqnhj1ov,method.ds_zero_lowest_scale,True,True,Trùng
+V2-UAMT-8L,sqnhj1ov,method.ema_decay,0.99,0.99,Trùng
+V2-UAMT-8L,sqnhj1ov,method.lr_max_iteration,15000,15000,Trùng
+V2-UAMT-8L,sqnhj1ov,method.lr_scheduler,poly,poly,Trùng
+V2-UAMT-8L,sqnhj1ov,method.max_iteration,15000,15000,Trùng
+V2-UAMT-8L,sqnhj1ov,method.mc_noise_clamp,0.2,0.2,Trùng
+V2-UAMT-8L,sqnhj1ov,method.mc_noise_std,0.1,0.1,Trùng
+V2-UAMT-8L,sqnhj1ov,method.mc_t,8,8,Trùng
+V2-UAMT-8L,sqnhj1ov,method.momentum,0.99,0.99,Trùng
+V2-UAMT-8L,sqnhj1ov,method.name,uamt,uamt,Trùng
+V2-UAMT-8L,sqnhj1ov,method.nesterov,True,True,Trùng
+V2-UAMT-8L,sqnhj1ov,method.optimizer,sgd,sgd,Trùng
+V2-UAMT-8L,sqnhj1ov,method.perturb_student,True,True,Trùng
+V2-UAMT-8L,sqnhj1ov,method.poly_power,0.9,0.9,Trùng
+V2-UAMT-8L,sqnhj1ov,method.student_intensity_scale,0.05,0.05,Trùng
+V2-UAMT-8L,sqnhj1ov,method.student_noise_std,0.02,0.02,Trùng
+V2-UAMT-8L,sqnhj1ov,method.sup_ce_weight,—,0.5,Thiếu trường
+V2-UAMT-8L,sqnhj1ov,method.sup_dice_weight,—,0.5,Thiếu trường
+V2-UAMT-8L,sqnhj1ov,method.uncertainty_max_ratio,1,1.0,Trùng
+V2-UAMT-8L,sqnhj1ov,method.uncertainty_min_ratio,0.75,0.75,Trùng
+V2-UAMT-8L,sqnhj1ov,method.weight_decay,3e-05,3e-05,Trùng
+V2-UAMT-8L,sqnhj1ov,model.activation,—,leaky_relu,Thiếu trường
+V2-UAMT-8L,sqnhj1ov,model.anisotropic_kernels,—,True,Thiếu trường
+V2-UAMT-8L,sqnhj1ov,model.deep_supervision,False,False,Trùng
+V2-UAMT-8L,sqnhj1ov,model.dropout_prob,—,0.5,Thiếu trường
+V2-UAMT-8L,sqnhj1ov,model.has_dropout,True,True,Trùng
+V2-UAMT-8L,sqnhj1ov,model.has_residual,False,False,Trùng
+V2-UAMT-8L,sqnhj1ov,model.in_channels,1,1,Trùng
+V2-UAMT-8L,sqnhj1ov,model.n_filters,16,16,Trùng
+V2-UAMT-8L,sqnhj1ov,model.name,vnet,vnet,Trùng
+V2-UAMT-8L,sqnhj1ov,model.normalization,instancenorm,instancenorm,Trùng
+V2-UAMT-8L,sqnhj1ov,model.num_stages,5,5,Trùng
+V2-UAMT-8L,sqnhj1ov,model.outer_convs,—,2,Thiếu trường
+V2-UAMT-8L,sqnhj1ov,model.overlap_downsample,—,True,Thiếu trường
+V2-UAMT-8L,sqnhj1ov,model.skip_mode,—,concat,Thiếu trường
+V2-BCP-8L,6sc8wkq6,data.aug_mirror_z,False,False,Trùng
+V2-BCP-8L,6sc8wkq6,data.aug_preset,nnunet,nnunet,Trùng
+V2-BCP-8L,6sc8wkq6,data.batch_size,8,8,Trùng
+V2-BCP-8L,6sc8wkq6,data.batches_per_epoch,64,64,Trùng
+V2-BCP-8L,6sc8wkq6,data.cache_in_ram,True,True,Trùng
+V2-BCP-8L,6sc8wkq6,data.cache_max_gb,4,4.0,Trùng
+V2-BCP-8L,6sc8wkq6,data.class_names,"['Background', 'Hemorrhage']","['Background', 'Hemorrhage']",Trùng
+V2-BCP-8L,6sc8wkq6,data.extended_aug,True,True,Trùng
+V2-BCP-8L,6sc8wkq6,data.foreground_prob,0.5,0.5,Trùng
+V2-BCP-8L,6sc8wkq6,data.labeled_bs,4,4,Trùng
+V2-BCP-8L,6sc8wkq6,data.labeled_sampling,stratified,stratified,Trùng
+V2-BCP-8L,6sc8wkq6,data.labelnum,8,8,Trùng
+V2-BCP-8L,6sc8wkq6,data.max_samples,154,154,Trùng
+V2-BCP-8L,6sc8wkq6,data.name,bhsd,bhsd,Trùng
+V2-BCP-8L,6sc8wkq6,data.num_classes,2,2,Trùng
+V2-BCP-8L,6sc8wkq6,data.patch_size,"[32, 256, 256]","[32, 256, 256]",Trùng
+V2-BCP-8L,6sc8wkq6,data.task,binary,binary,Trùng
+V2-BCP-8L,6sc8wkq6,experiment.amp,True,True,Trùng
+V2-BCP-8L,6sc8wkq6,experiment.deterministic,False,True,Khác
+V2-BCP-8L,6sc8wkq6,experiment.fold,0,0,Trùng
+V2-BCP-8L,6sc8wkq6,experiment.num_classes,2,2,Trùng
+V2-BCP-8L,6sc8wkq6,experiment.phase,all,all,Trùng
+V2-BCP-8L,6sc8wkq6,experiment.resume,False,False,Trùng
+V2-BCP-8L,6sc8wkq6,experiment.resume_policy,latest,latest,Trùng
+V2-BCP-8L,6sc8wkq6,experiment.seed,1337,1337,Trùng
+V2-BCP-8L,6sc8wkq6,experiment.task,binary,binary,Trùng
+V2-BCP-8L,6sc8wkq6,logging.save_interval,1000,1000,Trùng
+V2-BCP-8L,6sc8wkq6,logging.selection_metric,val_mDice,val_mDice,Trùng
+V2-BCP-8L,6sc8wkq6,logging.val_amp,True,True,Trùng
+V2-BCP-8L,6sc8wkq6,logging.val_eval_space,preprocessed,preprocessed,Trùng
+V2-BCP-8L,6sc8wkq6,logging.val_gaussian,True,True,Trùng
+V2-BCP-8L,6sc8wkq6,logging.val_interval,500,500,Trùng
+V2-BCP-8L,6sc8wkq6,logging.val_step_size,0.5,0.5,Trùng
+V2-BCP-8L,6sc8wkq6,logging.val_stride_xy,,,Trùng
+V2-BCP-8L,6sc8wkq6,logging.val_stride_z,,,Trùng
+V2-BCP-8L,6sc8wkq6,logging.val_surface_metrics,True,True,Trùng
+V2-BCP-8L,6sc8wkq6,logging.val_tta,False,False,Trùng
+V2-BCP-8L,6sc8wkq6,logging.val_visualize,True,True,Trùng
+V2-BCP-8L,6sc8wkq6,logging.wandb_project,BHSD_BCP,BHSD_BCP,Trùng
+V2-BCP-8L,6sc8wkq6,method.base_lr,0.01,0.01,Trùng
+V2-BCP-8L,6sc8wkq6,method.batch_dice,True,False,Khác
+V2-BCP-8L,6sc8wkq6,method.clip_norm,12,12.0,Trùng
+V2-BCP-8L,6sc8wkq6,method.consistency_rampup,2000,2000,Trùng
+V2-BCP-8L,6sc8wkq6,method.consistency_rampup_unit,iter,iter,Trùng
+V2-BCP-8L,6sc8wkq6,method.ds_downsample_target,True,True,Trùng
+V2-BCP-8L,6sc8wkq6,method.ds_zero_lowest_scale,True,True,Trùng
+V2-BCP-8L,6sc8wkq6,method.ema_decay,0.99,0.99,Trùng
+V2-BCP-8L,6sc8wkq6,method.lr_scheduler,poly,poly,Trùng
+V2-BCP-8L,6sc8wkq6,method.mask_ratio,0.666667,0.666667,Trùng
+V2-BCP-8L,6sc8wkq6,method.max_iteration,15000,15000,Trùng
+V2-BCP-8L,6sc8wkq6,method.momentum,0.99,0.99,Trùng
+V2-BCP-8L,6sc8wkq6,method.name,bcp,bcp,Trùng
+V2-BCP-8L,6sc8wkq6,method.nesterov,True,True,Trùng
+V2-BCP-8L,6sc8wkq6,method.optimizer,sgd,sgd,Trùng
+V2-BCP-8L,6sc8wkq6,method.poly_power,0.9,0.9,Trùng
+V2-BCP-8L,6sc8wkq6,method.pre_max_iteration,3000,3000,Trùng
+V2-BCP-8L,6sc8wkq6,method.self_max_iteration,12000,12000,Trùng
+V2-BCP-8L,6sc8wkq6,method.sup_ce_weight,—,0.5,Thiếu trường
+V2-BCP-8L,6sc8wkq6,method.sup_dice_weight,—,0.5,Thiếu trường
+V2-BCP-8L,6sc8wkq6,method.u_weight,0.5,0.5,Trùng
+V2-BCP-8L,6sc8wkq6,method.weight_decay,3e-05,3e-05,Trùng
+V2-BCP-8L,6sc8wkq6,model.activation,—,leaky_relu,Thiếu trường
+V2-BCP-8L,6sc8wkq6,model.anisotropic_kernels,—,True,Thiếu trường
+V2-BCP-8L,6sc8wkq6,model.deep_supervision,False,False,Trùng
+V2-BCP-8L,6sc8wkq6,model.has_dropout,False,False,Trùng
+V2-BCP-8L,6sc8wkq6,model.has_residual,False,False,Trùng
+V2-BCP-8L,6sc8wkq6,model.in_channels,1,1,Trùng
+V2-BCP-8L,6sc8wkq6,model.n_filters,16,16,Trùng
+V2-BCP-8L,6sc8wkq6,model.name,vnet,vnet,Trùng
+V2-BCP-8L,6sc8wkq6,model.normalization,instancenorm,instancenorm,Trùng
+V2-BCP-8L,6sc8wkq6,model.num_stages,5,5,Trùng
+V2-BCP-8L,6sc8wkq6,model.outer_convs,—,2,Thiếu trường
+V2-BCP-8L,6sc8wkq6,model.overlap_downsample,—,True,Thiếu trường
+V2-BCP-8L,6sc8wkq6,model.skip_mode,—,concat,Thiếu trường
+V2-BCP-8L,fbahlb6i,data.aug_mirror_z,False,False,Trùng
+V2-BCP-8L,fbahlb6i,data.aug_preset,nnunet,nnunet,Trùng
+V2-BCP-8L,fbahlb6i,data.batch_size,8,8,Trùng
+V2-BCP-8L,fbahlb6i,data.batches_per_epoch,64,64,Trùng
+V2-BCP-8L,fbahlb6i,data.cache_in_ram,True,True,Trùng
+V2-BCP-8L,fbahlb6i,data.cache_max_gb,4,4.0,Trùng
+V2-BCP-8L,fbahlb6i,data.class_names,"['Background', 'Hemorrhage']","['Background', 'Hemorrhage']",Trùng
+V2-BCP-8L,fbahlb6i,data.extended_aug,True,True,Trùng
+V2-BCP-8L,fbahlb6i,data.foreground_prob,0.5,0.5,Trùng
+V2-BCP-8L,fbahlb6i,data.labeled_bs,4,4,Trùng
+V2-BCP-8L,fbahlb6i,data.labeled_sampling,stratified,stratified,Trùng
+V2-BCP-8L,fbahlb6i,data.labelnum,8,8,Trùng
+V2-BCP-8L,fbahlb6i,data.max_samples,154,154,Trùng
+V2-BCP-8L,fbahlb6i,data.name,bhsd,bhsd,Trùng
+V2-BCP-8L,fbahlb6i,data.num_classes,2,2,Trùng
+V2-BCP-8L,fbahlb6i,data.patch_size,"[32, 256, 256]","[32, 256, 256]",Trùng
+V2-BCP-8L,fbahlb6i,data.task,binary,binary,Trùng
+V2-BCP-8L,fbahlb6i,experiment.amp,True,True,Trùng
+V2-BCP-8L,fbahlb6i,experiment.deterministic,False,True,Khác
+V2-BCP-8L,fbahlb6i,experiment.fold,0,0,Trùng
+V2-BCP-8L,fbahlb6i,experiment.num_classes,2,2,Trùng
+V2-BCP-8L,fbahlb6i,experiment.phase,all,all,Trùng
+V2-BCP-8L,fbahlb6i,experiment.resume,False,False,Trùng
+V2-BCP-8L,fbahlb6i,experiment.resume_policy,latest,latest,Trùng
+V2-BCP-8L,fbahlb6i,experiment.seed,1337,1337,Trùng
+V2-BCP-8L,fbahlb6i,experiment.task,binary,binary,Trùng
+V2-BCP-8L,fbahlb6i,logging.save_interval,1000,1000,Trùng
+V2-BCP-8L,fbahlb6i,logging.selection_metric,val_mDice,val_mDice,Trùng
+V2-BCP-8L,fbahlb6i,logging.val_amp,True,True,Trùng
+V2-BCP-8L,fbahlb6i,logging.val_eval_space,preprocessed,preprocessed,Trùng
+V2-BCP-8L,fbahlb6i,logging.val_gaussian,True,True,Trùng
+V2-BCP-8L,fbahlb6i,logging.val_interval,500,500,Trùng
+V2-BCP-8L,fbahlb6i,logging.val_step_size,0.5,0.5,Trùng
+V2-BCP-8L,fbahlb6i,logging.val_stride_xy,,,Trùng
+V2-BCP-8L,fbahlb6i,logging.val_stride_z,,,Trùng
+V2-BCP-8L,fbahlb6i,logging.val_surface_metrics,False,True,Khác
+V2-BCP-8L,fbahlb6i,logging.val_tta,False,False,Trùng
+V2-BCP-8L,fbahlb6i,logging.val_visualize,True,True,Trùng
+V2-BCP-8L,fbahlb6i,logging.wandb_project,BHSD_BCP,BHSD_BCP,Trùng
+V2-BCP-8L,fbahlb6i,method.base_lr,0.01,0.01,Trùng
+V2-BCP-8L,fbahlb6i,method.batch_dice,True,False,Khác
+V2-BCP-8L,fbahlb6i,method.clip_norm,12,12.0,Trùng
+V2-BCP-8L,fbahlb6i,method.consistency_rampup,—,2000,Thiếu trường
+V2-BCP-8L,fbahlb6i,method.consistency_rampup_unit,—,iter,Thiếu trường
+V2-BCP-8L,fbahlb6i,method.ds_downsample_target,True,True,Trùng
+V2-BCP-8L,fbahlb6i,method.ds_zero_lowest_scale,True,True,Trùng
+V2-BCP-8L,fbahlb6i,method.ema_decay,0.99,0.99,Trùng
+V2-BCP-8L,fbahlb6i,method.lr_scheduler,poly,poly,Trùng
+V2-BCP-8L,fbahlb6i,method.mask_ratio,0.666667,0.666667,Trùng
+V2-BCP-8L,fbahlb6i,method.max_iteration,15000,15000,Trùng
+V2-BCP-8L,fbahlb6i,method.momentum,0.99,0.99,Trùng
+V2-BCP-8L,fbahlb6i,method.name,bcp,bcp,Trùng
+V2-BCP-8L,fbahlb6i,method.nesterov,True,True,Trùng
+V2-BCP-8L,fbahlb6i,method.optimizer,sgd,sgd,Trùng
+V2-BCP-8L,fbahlb6i,method.poly_power,0.9,0.9,Trùng
+V2-BCP-8L,fbahlb6i,method.pre_max_iteration,3000,3000,Trùng
+V2-BCP-8L,fbahlb6i,method.self_max_iteration,12000,12000,Trùng
+V2-BCP-8L,fbahlb6i,method.sup_ce_weight,—,0.5,Thiếu trường
+V2-BCP-8L,fbahlb6i,method.sup_dice_weight,—,0.5,Thiếu trường
+V2-BCP-8L,fbahlb6i,method.u_weight,0.5,0.5,Trùng
+V2-BCP-8L,fbahlb6i,method.weight_decay,3e-05,3e-05,Trùng
+V2-BCP-8L,fbahlb6i,model.activation,—,leaky_relu,Thiếu trường
+V2-BCP-8L,fbahlb6i,model.anisotropic_kernels,—,True,Thiếu trường
+V2-BCP-8L,fbahlb6i,model.deep_supervision,False,False,Trùng
+V2-BCP-8L,fbahlb6i,model.has_dropout,False,False,Trùng
+V2-BCP-8L,fbahlb6i,model.has_residual,False,False,Trùng
+V2-BCP-8L,fbahlb6i,model.in_channels,1,1,Trùng
+V2-BCP-8L,fbahlb6i,model.n_filters,16,16,Trùng
+V2-BCP-8L,fbahlb6i,model.name,vnet,vnet,Trùng
+V2-BCP-8L,fbahlb6i,model.normalization,instancenorm,instancenorm,Trùng
+V2-BCP-8L,fbahlb6i,model.num_stages,5,5,Trùng
+V2-BCP-8L,fbahlb6i,model.outer_convs,—,2,Thiếu trường
+V2-BCP-8L,fbahlb6i,model.overlap_downsample,—,True,Thiếu trường
+V2-BCP-8L,fbahlb6i,model.skip_mode,—,concat,Thiếu trường
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.aug_mirror_z,False,False,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.aug_preset,nnunet,nnunet,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.batch_size,8,8,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.batches_per_epoch,64,64,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.cache_in_ram,True,True,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.cache_max_gb,4,4.0,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.class_names,"['Background', 'Hemorrhage']","['Background', 'Hemorrhage']",Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.extended_aug,True,True,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.foreground_prob,0.5,0.5,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.labeled_bs,4,4,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.labeled_sampling,stratified,stratified,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.labelnum,31,31,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.max_samples,154,154,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.name,bhsd,bhsd,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.num_classes,2,2,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.patch_size,"[32, 256, 256]","[32, 256, 256]",Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,data.task,binary,binary,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,experiment.amp,True,True,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,experiment.deterministic,False,True,Khác
+V2-MEAN_TEACHER-31L,q9k5ig5e,experiment.fold,0,0,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,experiment.num_classes,2,2,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,experiment.phase,all,all,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,experiment.resume,False,False,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,experiment.resume_policy,latest,latest,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,experiment.seed,1337,1337,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,experiment.task,binary,binary,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,logging.save_interval,1000,1000,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,logging.selection_metric,val_mDice,val_mDice,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,logging.val_amp,True,True,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,logging.val_eval_space,preprocessed,preprocessed,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,logging.val_gaussian,True,True,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,logging.val_interval,500,500,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,logging.val_step_size,0.5,0.5,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,logging.val_stride_xy,,,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,logging.val_stride_z,,,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,logging.val_surface_metrics,True,True,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,logging.val_tta,False,False,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,logging.val_visualize,True,True,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,logging.wandb_project,BHSD_MeanTeacher,BHSD_MeanTeacher,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.base_lr,0.01,0.01,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.batch_dice,True,False,Khác
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.bg_consistency_weight,0.05,0.05,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.clip_norm,12,12.0,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.confidence_thresh,0,0.0,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.consistency,0.1,0.1,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.consistency_min_factor,0.25,0.25,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.consistency_rampdown_start,11000,11000,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.consistency_rampup,2500,2500.0,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.consistency_rampup_unit,iter,iter,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.consistency_type,hybrid,hybrid,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.deep_supervision.consistency_multiscale,False,False,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.deep_supervision.weights,"[1, 0.5, 0.25, 0.125, 0.0625, 0.03125]","[1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125]",Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.ds_downsample_target,True,True,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.ds_zero_lowest_scale,True,True,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.ema_decay,0.999,0.999,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.ema_schedule,cosine,cosine,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.lr_max_iteration,15000,15000,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.lr_scheduler,poly,poly,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.max_iteration,15000,15000,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.momentum,0.99,0.99,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.name,mean_teacher,mean_teacher,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.nesterov,True,True,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.optimizer,sgd,sgd,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.perturb_student,True,True,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.poly_power,0.9,0.9,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.student_intensity_scale,0.05,0.05,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.student_noise_std,0.02,0.02,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.sup_ce_weight,—,0.5,Thiếu trường
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.sup_dice_weight,—,0.5,Thiếu trường
+V2-MEAN_TEACHER-31L,q9k5ig5e,method.weight_decay,3e-05,3e-05,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,model.activation,—,leaky_relu,Thiếu trường
+V2-MEAN_TEACHER-31L,q9k5ig5e,model.anisotropic_kernels,—,True,Thiếu trường
+V2-MEAN_TEACHER-31L,q9k5ig5e,model.deep_supervision,False,False,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,model.has_dropout,False,False,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,model.has_residual,False,False,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,model.in_channels,1,1,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,model.n_filters,16,16,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,model.name,vnet,vnet,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,model.normalization,instancenorm,instancenorm,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,model.num_stages,5,5,Trùng
+V2-MEAN_TEACHER-31L,q9k5ig5e,model.outer_convs,—,2,Thiếu trường
+V2-MEAN_TEACHER-31L,q9k5ig5e,model.overlap_downsample,—,True,Thiếu trường
+V2-MEAN_TEACHER-31L,q9k5ig5e,model.skip_mode,—,concat,Thiếu trường
+V2-LEFED-8L,s0dpayyy,data.aug_mirror_z,False,False,Trùng
+V2-LEFED-8L,s0dpayyy,data.aug_preset,nnunet,nnunet,Trùng
+V2-LEFED-8L,s0dpayyy,data.batch_size,8,8,Trùng
+V2-LEFED-8L,s0dpayyy,data.batches_per_epoch,64,64,Trùng
+V2-LEFED-8L,s0dpayyy,data.cache_in_ram,True,True,Trùng
+V2-LEFED-8L,s0dpayyy,data.cache_max_gb,4,4.0,Trùng
+V2-LEFED-8L,s0dpayyy,data.class_names,"['Background', 'Hemorrhage']","['Background', 'Hemorrhage']",Trùng
+V2-LEFED-8L,s0dpayyy,data.extended_aug,True,True,Trùng
+V2-LEFED-8L,s0dpayyy,data.foreground_prob,0.5,0.5,Trùng
+V2-LEFED-8L,s0dpayyy,data.labeled_bs,4,4,Trùng
+V2-LEFED-8L,s0dpayyy,data.labeled_sampling,stratified,stratified,Trùng
+V2-LEFED-8L,s0dpayyy,data.labelnum,8,8,Trùng
+V2-LEFED-8L,s0dpayyy,data.max_samples,154,154,Trùng
+V2-LEFED-8L,s0dpayyy,data.name,bhsd,bhsd,Trùng
+V2-LEFED-8L,s0dpayyy,data.num_classes,2,2,Trùng
+V2-LEFED-8L,s0dpayyy,data.patch_size,"[32, 256, 256]","[32, 256, 256]",Trùng
+V2-LEFED-8L,s0dpayyy,data.task,binary,binary,Trùng
+V2-LEFED-8L,s0dpayyy,experiment.amp,True,True,Trùng
+V2-LEFED-8L,s0dpayyy,experiment.deterministic,False,True,Khác
+V2-LEFED-8L,s0dpayyy,experiment.fold,0,0,Trùng
+V2-LEFED-8L,s0dpayyy,experiment.num_classes,2,2,Trùng
+V2-LEFED-8L,s0dpayyy,experiment.phase,all,all,Trùng
+V2-LEFED-8L,s0dpayyy,experiment.resume,False,False,Trùng
+V2-LEFED-8L,s0dpayyy,experiment.resume_policy,latest,latest,Trùng
+V2-LEFED-8L,s0dpayyy,experiment.seed,1337,1337,Trùng
+V2-LEFED-8L,s0dpayyy,experiment.task,binary,binary,Trùng
+V2-LEFED-8L,s0dpayyy,logging.save_interval,1000,1000,Trùng
+V2-LEFED-8L,s0dpayyy,logging.selection_metric,val_mDice,val_mDice,Trùng
+V2-LEFED-8L,s0dpayyy,logging.val_amp,True,True,Trùng
+V2-LEFED-8L,s0dpayyy,logging.val_eval_space,preprocessed,preprocessed,Trùng
+V2-LEFED-8L,s0dpayyy,logging.val_gaussian,True,True,Trùng
+V2-LEFED-8L,s0dpayyy,logging.val_interval,500,500,Trùng
+V2-LEFED-8L,s0dpayyy,logging.val_step_size,0.5,0.5,Trùng
+V2-LEFED-8L,s0dpayyy,logging.val_stride_xy,,,Trùng
+V2-LEFED-8L,s0dpayyy,logging.val_stride_z,,,Trùng
+V2-LEFED-8L,s0dpayyy,logging.val_surface_metrics,True,True,Trùng
+V2-LEFED-8L,s0dpayyy,logging.val_tta,False,False,Trùng
+V2-LEFED-8L,s0dpayyy,logging.val_visualize,True,True,Trùng
+V2-LEFED-8L,s0dpayyy,logging.wandb_project,BHSD_LeFeD,BHSD_LeFeD,Trùng
+V2-LEFED-8L,s0dpayyy,method.base_lr,0.01,0.01,Trùng
+V2-LEFED-8L,s0dpayyy,method.batch_dice,True,True,Trùng
+V2-LEFED-8L,s0dpayyy,method.bg_consistency_weight,0.05,0.05,Trùng
+V2-LEFED-8L,s0dpayyy,method.clip_norm,12,12.0,Trùng
+V2-LEFED-8L,s0dpayyy,method.confidence_thresh,0,0.0,Trùng
+V2-LEFED-8L,s0dpayyy,method.consistency,0.5,0.5,Trùng
+V2-LEFED-8L,s0dpayyy,method.consistency_dice_weight,0.8,0.8,Trùng
+V2-LEFED-8L,s0dpayyy,method.consistency_min_factor,0.25,0.25,Trùng
+V2-LEFED-8L,s0dpayyy,method.consistency_mse_weight,0.2,0.2,Trùng
+V2-LEFED-8L,s0dpayyy,method.consistency_rampdown_start,11000,11000,Trùng
+V2-LEFED-8L,s0dpayyy,method.consistency_rampup,3500,3500.0,Trùng
+V2-LEFED-8L,s0dpayyy,method.consistency_rampup_unit,iter,iter,Trùng
+V2-LEFED-8L,s0dpayyy,method.consistency_type,hybrid,hybrid,Trùng
+V2-LEFED-8L,s0dpayyy,method.ds_downsample_target,True,True,Trùng
+V2-LEFED-8L,s0dpayyy,method.ds_loss_weight,0.5,0.5,Trùng
+V2-LEFED-8L,s0dpayyy,method.ds_weights,"[0.5, 0.25, 0.125, 0.0625, 0.03125]","[0.5, 0.25, 0.125, 0.0625, 0.03125]",Trùng
+V2-LEFED-8L,s0dpayyy,method.ds_zero_lowest_scale,True,True,Trùng
+V2-LEFED-8L,s0dpayyy,method.feedback_direction,A-B,A-B,Trùng
+V2-LEFED-8L,s0dpayyy,method.feedback_scale,0.001,0.001,Trùng
+V2-LEFED-8L,s0dpayyy,method.feedback_steps,3,3,Trùng
+V2-LEFED-8L,s0dpayyy,method.feedback_update_mode,accumulate,accumulate,Trùng
+V2-LEFED-8L,s0dpayyy,method.lr_max_iteration,15000,15000,Trùng
+V2-LEFED-8L,s0dpayyy,method.lr_scheduler,poly,poly,Trùng
+V2-LEFED-8L,s0dpayyy,method.max_iteration,5000,15000,Khác
+V2-LEFED-8L,s0dpayyy,method.momentum,0.99,0.99,Trùng
+V2-LEFED-8L,s0dpayyy,method.name,lefed,lefed,Trùng
+V2-LEFED-8L,s0dpayyy,method.nesterov,True,True,Trùng
+V2-LEFED-8L,s0dpayyy,method.sup_branch_mode,differential,differential,Trùng
+V2-LEFED-8L,s0dpayyy,method.weight_decay,3e-05,3e-05,Trùng
+V2-LEFED-8L,s0dpayyy,model.activation,leaky_relu,leaky_relu,Trùng
+V2-LEFED-8L,s0dpayyy,model.anisotropic_kernels,True,True,Trùng
+V2-LEFED-8L,s0dpayyy,model.dropout_prob,0.15,0.15,Trùng
+V2-LEFED-8L,s0dpayyy,model.eval_ensemble,False,False,Trùng
+V2-LEFED-8L,s0dpayyy,model.gradient_checkpointing,selective,selective,Trùng
+V2-LEFED-8L,s0dpayyy,model.has_dropout,True,True,Trùng
+V2-LEFED-8L,s0dpayyy,model.has_residual,False,False,Trùng
+V2-LEFED-8L,s0dpayyy,model.in_channels,1,1,Trùng
+V2-LEFED-8L,s0dpayyy,model.n_filters,16,16,Trùng
+V2-LEFED-8L,s0dpayyy,model.name,lefed_net,lefed_net,Trùng
+V2-LEFED-8L,s0dpayyy,model.normalization,instancenorm,instancenorm,Trùng
+V2-LEFED-8L,s0dpayyy,model.skip_mode,concat,concat,Trùng
+V2-LEFED-8L,ifvx447r,data.aug_mirror_z,False,False,Trùng
+V2-LEFED-8L,ifvx447r,data.aug_preset,nnunet,nnunet,Trùng
+V2-LEFED-8L,ifvx447r,data.batch_size,8,8,Trùng
+V2-LEFED-8L,ifvx447r,data.batches_per_epoch,64,64,Trùng
+V2-LEFED-8L,ifvx447r,data.cache_in_ram,True,True,Trùng
+V2-LEFED-8L,ifvx447r,data.cache_max_gb,4,4.0,Trùng
+V2-LEFED-8L,ifvx447r,data.class_names,"['Background', 'Hemorrhage']","['Background', 'Hemorrhage']",Trùng
+V2-LEFED-8L,ifvx447r,data.extended_aug,True,True,Trùng
+V2-LEFED-8L,ifvx447r,data.foreground_prob,0.5,0.5,Trùng
+V2-LEFED-8L,ifvx447r,data.labeled_bs,4,4,Trùng
+V2-LEFED-8L,ifvx447r,data.labeled_sampling,stratified,stratified,Trùng
+V2-LEFED-8L,ifvx447r,data.labelnum,8,8,Trùng
+V2-LEFED-8L,ifvx447r,data.max_samples,154,154,Trùng
+V2-LEFED-8L,ifvx447r,data.name,bhsd,bhsd,Trùng
+V2-LEFED-8L,ifvx447r,data.num_classes,2,2,Trùng
+V2-LEFED-8L,ifvx447r,data.patch_size,"[32, 256, 256]","[32, 256, 256]",Trùng
+V2-LEFED-8L,ifvx447r,data.task,binary,binary,Trùng
+V2-LEFED-8L,ifvx447r,experiment.amp,True,True,Trùng
+V2-LEFED-8L,ifvx447r,experiment.deterministic,False,True,Khác
+V2-LEFED-8L,ifvx447r,experiment.fold,0,0,Trùng
+V2-LEFED-8L,ifvx447r,experiment.num_classes,2,2,Trùng
+V2-LEFED-8L,ifvx447r,experiment.phase,all,all,Trùng
+V2-LEFED-8L,ifvx447r,experiment.resume,False,False,Trùng
+V2-LEFED-8L,ifvx447r,experiment.resume_policy,latest,latest,Trùng
+V2-LEFED-8L,ifvx447r,experiment.seed,1337,1337,Trùng
+V2-LEFED-8L,ifvx447r,experiment.task,binary,binary,Trùng
+V2-LEFED-8L,ifvx447r,logging.save_interval,1000,1000,Trùng
+V2-LEFED-8L,ifvx447r,logging.selection_metric,val_mDice,val_mDice,Trùng
+V2-LEFED-8L,ifvx447r,logging.val_amp,True,True,Trùng
+V2-LEFED-8L,ifvx447r,logging.val_eval_space,preprocessed,preprocessed,Trùng
+V2-LEFED-8L,ifvx447r,logging.val_gaussian,True,True,Trùng
+V2-LEFED-8L,ifvx447r,logging.val_interval,500,500,Trùng
+V2-LEFED-8L,ifvx447r,logging.val_step_size,0.5,0.5,Trùng
+V2-LEFED-8L,ifvx447r,logging.val_stride_xy,,,Trùng
+V2-LEFED-8L,ifvx447r,logging.val_stride_z,,,Trùng
+V2-LEFED-8L,ifvx447r,logging.val_surface_metrics,True,True,Trùng
+V2-LEFED-8L,ifvx447r,logging.val_tta,False,False,Trùng
+V2-LEFED-8L,ifvx447r,logging.val_visualize,True,True,Trùng
+V2-LEFED-8L,ifvx447r,logging.wandb_project,BHSD_LeFeD,BHSD_LeFeD,Trùng
+V2-LEFED-8L,ifvx447r,method.base_lr,0.01,0.01,Trùng
+V2-LEFED-8L,ifvx447r,method.batch_dice,True,True,Trùng
+V2-LEFED-8L,ifvx447r,method.bg_consistency_weight,0.05,0.05,Trùng
+V2-LEFED-8L,ifvx447r,method.clip_norm,12,12.0,Trùng
+V2-LEFED-8L,ifvx447r,method.confidence_thresh,0,0.0,Trùng
+V2-LEFED-8L,ifvx447r,method.consistency,0.5,0.5,Trùng
+V2-LEFED-8L,ifvx447r,method.consistency_dice_weight,0.8,0.8,Trùng
+V2-LEFED-8L,ifvx447r,method.consistency_min_factor,0.25,0.25,Trùng
+V2-LEFED-8L,ifvx447r,method.consistency_mse_weight,0.2,0.2,Trùng
+V2-LEFED-8L,ifvx447r,method.consistency_rampdown_start,11000,11000,Trùng
+V2-LEFED-8L,ifvx447r,method.consistency_rampup,2500,3500.0,Khác
+V2-LEFED-8L,ifvx447r,method.consistency_rampup_unit,iter,iter,Trùng
+V2-LEFED-8L,ifvx447r,method.consistency_type,hybrid,hybrid,Trùng
+V2-LEFED-8L,ifvx447r,method.ds_downsample_target,True,True,Trùng
+V2-LEFED-8L,ifvx447r,method.ds_loss_weight,0.5,0.5,Trùng
+V2-LEFED-8L,ifvx447r,method.ds_weights,"[0.5, 0.25, 0.125, 0.0625, 0.03125]","[0.5, 0.25, 0.125, 0.0625, 0.03125]",Trùng
+V2-LEFED-8L,ifvx447r,method.ds_zero_lowest_scale,True,True,Trùng
+V2-LEFED-8L,ifvx447r,method.feedback_direction,—,A-B,Thiếu trường
+V2-LEFED-8L,ifvx447r,method.feedback_scale,0.001,0.001,Trùng
+V2-LEFED-8L,ifvx447r,method.feedback_steps,2,3,Khác
+V2-LEFED-8L,ifvx447r,method.feedback_update_mode,accumulate,accumulate,Trùng
+V2-LEFED-8L,ifvx447r,method.lr_max_iteration,5000,15000,Khác
+V2-LEFED-8L,ifvx447r,method.lr_scheduler,poly,poly,Trùng
+V2-LEFED-8L,ifvx447r,method.max_iteration,5000,15000,Khác
+V2-LEFED-8L,ifvx447r,method.momentum,0.99,0.99,Trùng
+V2-LEFED-8L,ifvx447r,method.name,lefed,lefed,Trùng
+V2-LEFED-8L,ifvx447r,method.nesterov,True,True,Trùng
+V2-LEFED-8L,ifvx447r,method.sup_branch_mode,—,differential,Thiếu trường
+V2-LEFED-8L,ifvx447r,method.weight_decay,3e-05,3e-05,Trùng
+V2-LEFED-8L,ifvx447r,model.activation,leaky_relu,leaky_relu,Trùng
+V2-LEFED-8L,ifvx447r,model.anisotropic_kernels,True,True,Trùng
+V2-LEFED-8L,ifvx447r,model.dropout_prob,0.15,0.15,Trùng
+V2-LEFED-8L,ifvx447r,model.eval_ensemble,True,False,Khác
+V2-LEFED-8L,ifvx447r,model.gradient_checkpointing,True,selective,Khác
+V2-LEFED-8L,ifvx447r,model.has_dropout,True,True,Trùng
+V2-LEFED-8L,ifvx447r,model.has_residual,False,False,Trùng
+V2-LEFED-8L,ifvx447r,model.in_channels,1,1,Trùng
+V2-LEFED-8L,ifvx447r,model.n_filters,16,16,Trùng
+V2-LEFED-8L,ifvx447r,model.name,lefed_net,lefed_net,Trùng
+V2-LEFED-8L,ifvx447r,model.normalization,instancenorm,instancenorm,Trùng
+V2-LEFED-8L,ifvx447r,model.skip_mode,concat,concat,Trùng
+V2-LEFED-8L,x36t5i6a,data.aug_mirror_z,—,False,Thiếu trường
+V2-LEFED-8L,x36t5i6a,data.aug_preset,nnunet,nnunet,Trùng
+V2-LEFED-8L,x36t5i6a,data.batch_size,8,8,Trùng
+V2-LEFED-8L,x36t5i6a,data.batches_per_epoch,—,64,Thiếu trường
+V2-LEFED-8L,x36t5i6a,data.cache_in_ram,—,True,Thiếu trường
+V2-LEFED-8L,x36t5i6a,data.cache_max_gb,—,4.0,Thiếu trường
+V2-LEFED-8L,x36t5i6a,data.class_names,"['Background', 'Hemorrhage']","['Background', 'Hemorrhage']",Trùng
+V2-LEFED-8L,x36t5i6a,data.extended_aug,True,True,Trùng
+V2-LEFED-8L,x36t5i6a,data.foreground_prob,0.5,0.5,Trùng
+V2-LEFED-8L,x36t5i6a,data.labeled_bs,4,4,Trùng
+V2-LEFED-8L,x36t5i6a,data.labeled_sampling,stratified,stratified,Trùng
+V2-LEFED-8L,x36t5i6a,data.labelnum,8,8,Trùng
+V2-LEFED-8L,x36t5i6a,data.max_samples,154,154,Trùng
+V2-LEFED-8L,x36t5i6a,data.name,bhsd,bhsd,Trùng
+V2-LEFED-8L,x36t5i6a,data.num_classes,2,2,Trùng
+V2-LEFED-8L,x36t5i6a,data.patch_size,"[32, 256, 256]","[32, 256, 256]",Trùng
+V2-LEFED-8L,x36t5i6a,data.task,binary,binary,Trùng
+V2-LEFED-8L,x36t5i6a,experiment.amp,True,True,Trùng
+V2-LEFED-8L,x36t5i6a,experiment.deterministic,True,True,Trùng
+V2-LEFED-8L,x36t5i6a,experiment.fold,0,0,Trùng
+V2-LEFED-8L,x36t5i6a,experiment.num_classes,2,2,Trùng
+V2-LEFED-8L,x36t5i6a,experiment.phase,all,all,Trùng
+V2-LEFED-8L,x36t5i6a,experiment.resume,False,False,Trùng
+V2-LEFED-8L,x36t5i6a,experiment.resume_policy,latest,latest,Trùng
+V2-LEFED-8L,x36t5i6a,experiment.seed,1337,1337,Trùng
+V2-LEFED-8L,x36t5i6a,experiment.task,binary,binary,Trùng
+V2-LEFED-8L,x36t5i6a,logging.save_interval,1000,1000,Trùng
+V2-LEFED-8L,x36t5i6a,logging.selection_metric,—,val_mDice,Thiếu trường
+V2-LEFED-8L,x36t5i6a,logging.val_amp,True,True,Trùng
+V2-LEFED-8L,x36t5i6a,logging.val_eval_space,preprocessed,preprocessed,Trùng
+V2-LEFED-8L,x36t5i6a,logging.val_gaussian,True,True,Trùng
+V2-LEFED-8L,x36t5i6a,logging.val_interval,500,500,Trùng
+V2-LEFED-8L,x36t5i6a,logging.val_step_size,0.5,0.5,Trùng
+V2-LEFED-8L,x36t5i6a,logging.val_stride_xy,,,Trùng
+V2-LEFED-8L,x36t5i6a,logging.val_stride_z,,,Trùng
+V2-LEFED-8L,x36t5i6a,logging.val_surface_metrics,False,True,Khác
+V2-LEFED-8L,x36t5i6a,logging.val_tta,False,False,Trùng
+V2-LEFED-8L,x36t5i6a,logging.val_visualize,True,True,Trùng
+V2-LEFED-8L,x36t5i6a,logging.wandb_project,BHSD_LeFeD,BHSD_LeFeD,Trùng
+V2-LEFED-8L,x36t5i6a,method.base_lr,0.01,0.01,Trùng
+V2-LEFED-8L,x36t5i6a,method.batch_dice,True,True,Trùng
+V2-LEFED-8L,x36t5i6a,method.bg_consistency_weight,0.05,0.05,Trùng
+V2-LEFED-8L,x36t5i6a,method.clip_norm,12,12.0,Trùng
+V2-LEFED-8L,x36t5i6a,method.confidence_thresh,0,0.0,Trùng
+V2-LEFED-8L,x36t5i6a,method.consistency,0.5,0.5,Trùng
+V2-LEFED-8L,x36t5i6a,method.consistency_dice_weight,0.8,0.8,Trùng
+V2-LEFED-8L,x36t5i6a,method.consistency_min_factor,0.25,0.25,Trùng
+V2-LEFED-8L,x36t5i6a,method.consistency_mse_weight,0.2,0.2,Trùng
+V2-LEFED-8L,x36t5i6a,method.consistency_rampdown_start,11000,11000,Trùng
+V2-LEFED-8L,x36t5i6a,method.consistency_rampup,2500,3500.0,Khác
+V2-LEFED-8L,x36t5i6a,method.consistency_rampup_unit,—,iter,Thiếu trường
+V2-LEFED-8L,x36t5i6a,method.consistency_type,hybrid,hybrid,Trùng
+V2-LEFED-8L,x36t5i6a,method.ds_downsample_target,True,True,Trùng
+V2-LEFED-8L,x36t5i6a,method.ds_loss_weight,0.5,0.5,Trùng
+V2-LEFED-8L,x36t5i6a,method.ds_weights,"[0.5, 0.25, 0.125, 0.0625, 0.03125]","[0.5, 0.25, 0.125, 0.0625, 0.03125]",Trùng
+V2-LEFED-8L,x36t5i6a,method.ds_zero_lowest_scale,True,True,Trùng
+V2-LEFED-8L,x36t5i6a,method.feedback_direction,—,A-B,Thiếu trường
+V2-LEFED-8L,x36t5i6a,method.feedback_scale,0.001,0.001,Trùng
+V2-LEFED-8L,x36t5i6a,method.feedback_steps,2,3,Khác
+V2-LEFED-8L,x36t5i6a,method.feedback_update_mode,accumulate,accumulate,Trùng
+V2-LEFED-8L,x36t5i6a,method.lr_max_iteration,15000,15000,Trùng
+V2-LEFED-8L,x36t5i6a,method.lr_scheduler,poly,poly,Trùng
+V2-LEFED-8L,x36t5i6a,method.max_iteration,5000,15000,Khác
+V2-LEFED-8L,x36t5i6a,method.momentum,0.99,0.99,Trùng
+V2-LEFED-8L,x36t5i6a,method.name,lefed,lefed,Trùng
+V2-LEFED-8L,x36t5i6a,method.nesterov,True,True,Trùng
+V2-LEFED-8L,x36t5i6a,method.sup_branch_mode,—,differential,Thiếu trường
+V2-LEFED-8L,x36t5i6a,method.weight_decay,3e-05,3e-05,Trùng
+V2-LEFED-8L,x36t5i6a,model.activation,leaky_relu,leaky_relu,Trùng
+V2-LEFED-8L,x36t5i6a,model.anisotropic_kernels,True,True,Trùng
+V2-LEFED-8L,x36t5i6a,model.dropout_prob,0.15,0.15,Trùng
+V2-LEFED-8L,x36t5i6a,model.eval_ensemble,True,False,Khác
+V2-LEFED-8L,x36t5i6a,model.gradient_checkpointing,True,selective,Khác
+V2-LEFED-8L,x36t5i6a,model.has_dropout,True,True,Trùng
+V2-LEFED-8L,x36t5i6a,model.has_residual,False,False,Trùng
+V2-LEFED-8L,x36t5i6a,model.in_channels,1,1,Trùng
+V2-LEFED-8L,x36t5i6a,model.n_filters,16,16,Trùng
+V2-LEFED-8L,x36t5i6a,model.name,lefed_net,lefed_net,Trùng
+V2-LEFED-8L,x36t5i6a,model.normalization,instancenorm,instancenorm,Trùng
+V2-LEFED-8L,x36t5i6a,model.skip_mode,concat,concat,Trùng
+V2-SWDL-8L,txon996g,data.aug_mirror_z,False,False,Trùng
+V2-SWDL-8L,txon996g,data.aug_preset,nnunet,nnunet,Trùng
+V2-SWDL-8L,txon996g,data.batch_size,8,8,Trùng
+V2-SWDL-8L,txon996g,data.batches_per_epoch,64,64,Trùng
+V2-SWDL-8L,txon996g,data.cache_in_ram,True,True,Trùng
+V2-SWDL-8L,txon996g,data.cache_max_gb,4,4.0,Trùng
+V2-SWDL-8L,txon996g,data.class_names,"['Background', 'Hemorrhage']","['Background', 'Hemorrhage']",Trùng
+V2-SWDL-8L,txon996g,data.extended_aug,True,True,Trùng
+V2-SWDL-8L,txon996g,data.foreground_prob,0.5,0.5,Trùng
+V2-SWDL-8L,txon996g,data.labeled_bs,4,4,Trùng
+V2-SWDL-8L,txon996g,data.labeled_sampling,stratified,stratified,Trùng
+V2-SWDL-8L,txon996g,data.labelnum,8,8,Trùng
+V2-SWDL-8L,txon996g,data.max_samples,154,154,Trùng
+V2-SWDL-8L,txon996g,data.name,bhsd,bhsd,Trùng
+V2-SWDL-8L,txon996g,data.num_classes,2,2,Trùng
+V2-SWDL-8L,txon996g,data.patch_size,"[32, 192, 192]","[32, 256, 256]",Khác
+V2-SWDL-8L,txon996g,data.task,binary,binary,Trùng
+V2-SWDL-8L,txon996g,experiment.amp,True,True,Trùng
+V2-SWDL-8L,txon996g,experiment.deterministic,False,True,Khác
+V2-SWDL-8L,txon996g,experiment.fold,0,0,Trùng
+V2-SWDL-8L,txon996g,experiment.num_classes,2,2,Trùng
+V2-SWDL-8L,txon996g,experiment.phase,all,all,Trùng
+V2-SWDL-8L,txon996g,experiment.resume,True,False,Khác
+V2-SWDL-8L,txon996g,experiment.resume_policy,latest,latest,Trùng
+V2-SWDL-8L,txon996g,experiment.seed,1337,1337,Trùng
+V2-SWDL-8L,txon996g,experiment.task,binary,binary,Trùng
+V2-SWDL-8L,txon996g,logging.save_interval,1000,1000,Trùng
+V2-SWDL-8L,txon996g,logging.selection_metric,val_mDice,val_mDice,Trùng
+V2-SWDL-8L,txon996g,logging.val_amp,True,True,Trùng
+V2-SWDL-8L,txon996g,logging.val_eval_space,preprocessed,preprocessed,Trùng
+V2-SWDL-8L,txon996g,logging.val_gaussian,True,True,Trùng
+V2-SWDL-8L,txon996g,logging.val_interval,500,500,Trùng
+V2-SWDL-8L,txon996g,logging.val_step_size,0.5,0.5,Trùng
+V2-SWDL-8L,txon996g,logging.val_stride_xy,,,Trùng
+V2-SWDL-8L,txon996g,logging.val_stride_z,,,Trùng
+V2-SWDL-8L,txon996g,logging.val_surface_metrics,False,True,Khác
+V2-SWDL-8L,txon996g,logging.val_tta,False,False,Trùng
+V2-SWDL-8L,txon996g,logging.val_visualize,True,True,Trùng
+V2-SWDL-8L,txon996g,logging.wandb_project,BHSD_SWDL,BHSD_SWDL,Trùng
+V2-SWDL-8L,txon996g,method.base_lr,0.01,0.01,Trùng
+V2-SWDL-8L,txon996g,method.batch_dice,True,False,Khác
+V2-SWDL-8L,txon996g,method.clip_norm,12,12.0,Trùng
+V2-SWDL-8L,txon996g,method.consistency,1,1.0,Trùng
+V2-SWDL-8L,txon996g,method.consistency_rampup,1500,1500.0,Trùng
+V2-SWDL-8L,txon996g,method.consistency_rampup_unit,iter,iter,Trùng
+V2-SWDL-8L,txon996g,method.ds_downsample_target,True,True,Trùng
+V2-SWDL-8L,txon996g,method.ds_weights,"[0.8, 0.6, 0.4, 0.2, 0.1]","[0.8, 0.6, 0.4, 0.2, 0.1]",Trùng
+V2-SWDL-8L,txon996g,method.ds_zero_lowest_scale,True,True,Trùng
+V2-SWDL-8L,txon996g,method.feedback_scale,0.001,0.001,Trùng
+V2-SWDL-8L,txon996g,method.feedback_steps,3,3,Trùng
+V2-SWDL-8L,txon996g,method.lr_max_iteration,15000,15000,Trùng
+V2-SWDL-8L,txon996g,method.lr_scheduler,poly,poly,Trùng
+V2-SWDL-8L,txon996g,method.max_iteration,15000,15000,Trùng
+V2-SWDL-8L,txon996g,method.momentum,0.9,0.99,Khác
+V2-SWDL-8L,txon996g,method.name,swdl,swdl,Trùng
+V2-SWDL-8L,txon996g,method.nesterov,True,True,Trùng
+V2-SWDL-8L,txon996g,method.optimizer,sgd,sgd,Trùng
+V2-SWDL-8L,txon996g,method.original_loss_mode,False,False,Trùng
+V2-SWDL-8L,txon996g,method.poly_power,0.9,0.9,Trùng
+V2-SWDL-8L,txon996g,method.weight_decay,3e-05,3e-05,Trùng
+V2-SWDL-8L,txon996g,model.has_dropout,True,True,Trùng
+V2-SWDL-8L,txon996g,model.has_residual,False,False,Trùng
+V2-SWDL-8L,txon996g,model.in_channels,1,1,Trùng
+V2-SWDL-8L,txon996g,model.n_filters,16,16,Trùng
+V2-SWDL-8L,txon996g,model.name,swdl_net,swdl_net,Trùng
+V2-SWDL-8L,txon996g,model.normalization,instancenorm,instancenorm,Trùng
+V2-SWDL-31L,o3zjydi2,data.aug_mirror_z,False,False,Trùng
+V2-SWDL-31L,o3zjydi2,data.aug_preset,nnunet,nnunet,Trùng
+V2-SWDL-31L,o3zjydi2,data.batch_size,8,8,Trùng
+V2-SWDL-31L,o3zjydi2,data.batches_per_epoch,64,64,Trùng
+V2-SWDL-31L,o3zjydi2,data.cache_in_ram,True,True,Trùng
+V2-SWDL-31L,o3zjydi2,data.cache_max_gb,4,4.0,Trùng
+V2-SWDL-31L,o3zjydi2,data.class_names,"['Background', 'Hemorrhage']","['Background', 'Hemorrhage']",Trùng
+V2-SWDL-31L,o3zjydi2,data.extended_aug,True,True,Trùng
+V2-SWDL-31L,o3zjydi2,data.foreground_prob,0.5,0.5,Trùng
+V2-SWDL-31L,o3zjydi2,data.labeled_bs,4,4,Trùng
+V2-SWDL-31L,o3zjydi2,data.labeled_sampling,stratified,stratified,Trùng
+V2-SWDL-31L,o3zjydi2,data.labelnum,31,31,Trùng
+V2-SWDL-31L,o3zjydi2,data.max_samples,154,154,Trùng
+V2-SWDL-31L,o3zjydi2,data.name,bhsd,bhsd,Trùng
+V2-SWDL-31L,o3zjydi2,data.num_classes,2,2,Trùng
+V2-SWDL-31L,o3zjydi2,data.patch_size,"[32, 256, 256]","[32, 256, 256]",Trùng
+V2-SWDL-31L,o3zjydi2,data.task,binary,binary,Trùng
+V2-SWDL-31L,o3zjydi2,experiment.amp,True,True,Trùng
+V2-SWDL-31L,o3zjydi2,experiment.deterministic,False,True,Khác
+V2-SWDL-31L,o3zjydi2,experiment.fold,0,0,Trùng
+V2-SWDL-31L,o3zjydi2,experiment.num_classes,2,2,Trùng
+V2-SWDL-31L,o3zjydi2,experiment.phase,all,all,Trùng
+V2-SWDL-31L,o3zjydi2,experiment.resume,True,False,Khác
+V2-SWDL-31L,o3zjydi2,experiment.resume_policy,latest,latest,Trùng
+V2-SWDL-31L,o3zjydi2,experiment.seed,1337,1337,Trùng
+V2-SWDL-31L,o3zjydi2,experiment.task,binary,binary,Trùng
+V2-SWDL-31L,o3zjydi2,logging.save_interval,1000,1000,Trùng
+V2-SWDL-31L,o3zjydi2,logging.selection_metric,val_mDice,val_mDice,Trùng
+V2-SWDL-31L,o3zjydi2,logging.val_amp,True,True,Trùng
+V2-SWDL-31L,o3zjydi2,logging.val_eval_space,preprocessed,preprocessed,Trùng
+V2-SWDL-31L,o3zjydi2,logging.val_gaussian,True,True,Trùng
+V2-SWDL-31L,o3zjydi2,logging.val_interval,500,500,Trùng
+V2-SWDL-31L,o3zjydi2,logging.val_step_size,0.5,0.5,Trùng
+V2-SWDL-31L,o3zjydi2,logging.val_stride_xy,,,Trùng
+V2-SWDL-31L,o3zjydi2,logging.val_stride_z,,,Trùng
+V2-SWDL-31L,o3zjydi2,logging.val_surface_metrics,False,True,Khác
+V2-SWDL-31L,o3zjydi2,logging.val_tta,False,False,Trùng
+V2-SWDL-31L,o3zjydi2,logging.val_visualize,True,True,Trùng
+V2-SWDL-31L,o3zjydi2,logging.wandb_project,BHSD_SWDL,BHSD_SWDL,Trùng
+V2-SWDL-31L,o3zjydi2,method.base_lr,0.01,0.01,Trùng
+V2-SWDL-31L,o3zjydi2,method.batch_dice,True,False,Khác
+V2-SWDL-31L,o3zjydi2,method.clip_norm,12,12.0,Trùng
+V2-SWDL-31L,o3zjydi2,method.consistency,1,1.0,Trùng
+V2-SWDL-31L,o3zjydi2,method.consistency_rampup,1500,1500.0,Trùng
+V2-SWDL-31L,o3zjydi2,method.consistency_rampup_unit,iter,iter,Trùng
+V2-SWDL-31L,o3zjydi2,method.ds_downsample_target,True,True,Trùng
+V2-SWDL-31L,o3zjydi2,method.ds_weights,"[0.8, 0.6, 0.4, 0.2, 0.1]","[0.8, 0.6, 0.4, 0.2, 0.1]",Trùng
+V2-SWDL-31L,o3zjydi2,method.ds_zero_lowest_scale,True,True,Trùng
+V2-SWDL-31L,o3zjydi2,method.feedback_scale,0.001,0.001,Trùng
+V2-SWDL-31L,o3zjydi2,method.feedback_steps,3,3,Trùng
+V2-SWDL-31L,o3zjydi2,method.lr_max_iteration,15000,15000,Trùng
+V2-SWDL-31L,o3zjydi2,method.lr_scheduler,poly,poly,Trùng
+V2-SWDL-31L,o3zjydi2,method.max_iteration,15000,15000,Trùng
+V2-SWDL-31L,o3zjydi2,method.momentum,0.9,0.99,Khác
+V2-SWDL-31L,o3zjydi2,method.name,swdl,swdl,Trùng
+V2-SWDL-31L,o3zjydi2,method.nesterov,True,True,Trùng
+V2-SWDL-31L,o3zjydi2,method.optimizer,sgd,sgd,Trùng
+V2-SWDL-31L,o3zjydi2,method.original_loss_mode,False,False,Trùng
+V2-SWDL-31L,o3zjydi2,method.poly_power,0.9,0.9,Trùng
+V2-SWDL-31L,o3zjydi2,method.weight_decay,3e-05,3e-05,Trùng
+V2-SWDL-31L,o3zjydi2,model.has_dropout,True,True,Trùng
+V2-SWDL-31L,o3zjydi2,model.has_residual,False,False,Trùng
+V2-SWDL-31L,o3zjydi2,model.in_channels,1,1,Trùng
+V2-SWDL-31L,o3zjydi2,model.n_filters,16,16,Trùng
+V2-SWDL-31L,o3zjydi2,model.name,swdl_net,swdl_net,Trùng
+V2-SWDL-31L,o3zjydi2,model.normalization,instancenorm,instancenorm,Trùng
+W2-01,5i9jspgj,data.aug_mirror_z,—,False,Thiếu trường
+W2-01,5i9jspgj,data.aug_preset,—,nnunet,Thiếu trường
+W2-01,5i9jspgj,data.batch_size,6,8,Khác
+W2-01,5i9jspgj,data.batches_per_epoch,—,64,Thiếu trường
+W2-01,5i9jspgj,data.cache_in_ram,—,True,Thiếu trường
+W2-01,5i9jspgj,data.cache_max_gb,—,4.0,Thiếu trường
+W2-01,5i9jspgj,data.class_names,—,"['Background', 'Epidural', 'Intraparenchymal', 'Intraventricular', 'Subarachnoid', 'Subdural']",Thiếu trường
+W2-01,5i9jspgj,data.extended_aug,—,True,Thiếu trường
+W2-01,5i9jspgj,data.foreground_prob,—,0.5,Thiếu trường
+W2-01,5i9jspgj,data.labeled_bs,2,4,Khác
+W2-01,5i9jspgj,data.labeled_sampling,—,first,Thiếu trường
+W2-01,5i9jspgj,data.labelnum,154,154,Trùng
+W2-01,5i9jspgj,data.max_samples,2200,2200,Trùng
+W2-01,5i9jspgj,data.name,—,bhsd,Thiếu trường
+W2-01,5i9jspgj,data.num_classes,—,6,Thiếu trường
+W2-01,5i9jspgj,data.patch_size,"[32, 192, 192]","[32, 256, 256]",Khác
+W2-01,5i9jspgj,data.task,—,multiclass,Thiếu trường
+W2-01,5i9jspgj,experiment.amp,True,True,Trùng
+W2-01,5i9jspgj,experiment.deterministic,True,False,Khác
+W2-01,5i9jspgj,experiment.fold,0,0,Trùng
+W2-01,5i9jspgj,experiment.num_classes,6,6,Trùng
+W2-01,5i9jspgj,experiment.phase,all,all,Trùng
+W2-01,5i9jspgj,experiment.resume,False,False,Trùng
+W2-01,5i9jspgj,experiment.resume_policy,—,latest,Thiếu trường
+W2-01,5i9jspgj,experiment.seed,1337,1337,Trùng
+W2-01,5i9jspgj,experiment.task,multiclass,multiclass,Trùng
+W2-01,5i9jspgj,logging.save_interval,50,1000,Khác
+W2-01,5i9jspgj,logging.selection_metric,—,macro_positive_dice,Thiếu trường
+W2-01,5i9jspgj,logging.val_amp,—,True,Thiếu trường
+W2-01,5i9jspgj,logging.val_eval_space,—,preprocessed,Thiếu trường
+W2-01,5i9jspgj,logging.val_gaussian,—,True,Thiếu trường
+W2-01,5i9jspgj,logging.val_interval,200,500,Khác
+W2-01,5i9jspgj,logging.val_step_size,—,0.5,Thiếu trường
+W2-01,5i9jspgj,logging.val_stride_xy,32,,Khác
+W2-01,5i9jspgj,logging.val_stride_z,8,,Khác
+W2-01,5i9jspgj,logging.val_surface_metrics,—,True,Thiếu trường
+W2-01,5i9jspgj,logging.val_tta,—,False,Thiếu trường
+W2-01,5i9jspgj,logging.val_visualize,True,True,Trùng
+W2-01,5i9jspgj,logging.wandb_project,BHSD_MeanTeacher,BHSD_Multiclass_SSL,Khác
+W2-01,5i9jspgj,method.base_lr,0.01,0.01,Trùng
+W2-01,5i9jspgj,method.batch_dice,—,True,Thiếu trường
+W2-01,5i9jspgj,method.bg_consistency_weight,0.05,0.05,Trùng
+W2-01,5i9jspgj,method.clip_norm,—,12.0,Thiếu trường
+W2-01,5i9jspgj,method.confidence_thresh,0,0.0,Trùng
+W2-01,5i9jspgj,method.consistency,0.2,0.1,Khác
+W2-01,5i9jspgj,method.consistency_min_factor,—,0.25,Thiếu trường
+W2-01,5i9jspgj,method.consistency_rampdown_start,—,11000,Thiếu trường
+W2-01,5i9jspgj,method.consistency_rampup,2000,2500.0,Khác
+W2-01,5i9jspgj,method.consistency_rampup_unit,—,iter,Thiếu trường
+W2-01,5i9jspgj,method.consistency_type,dice,hybrid,Khác
+W2-01,5i9jspgj,method.deep_supervision.consistency_multiscale,True,False,Khác
+W2-01,5i9jspgj,method.deep_supervision.weights,"[0.516, 0.258, 0.129, 0.065, 0.032]","[1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125]",Khác
+W2-01,5i9jspgj,method.ds_downsample_target,—,True,Thiếu trường
+W2-01,5i9jspgj,method.ds_zero_lowest_scale,—,True,Thiếu trường
+W2-01,5i9jspgj,method.ema_decay,0.999,0.999,Trùng
+W2-01,5i9jspgj,method.ema_schedule,—,cosine,Thiếu trường
+W2-01,5i9jspgj,method.lr_max_iteration,—,15000,Thiếu trường
+W2-01,5i9jspgj,method.lr_scheduler,poly,poly,Trùng
+W2-01,5i9jspgj,method.max_iteration,12000,15000,Khác
+W2-01,5i9jspgj,method.momentum,0.9,0.99,Khác
+W2-01,5i9jspgj,method.name,mean_teacher,mean_teacher,Trùng
+W2-01,5i9jspgj,method.nesterov,—,True,Thiếu trường
+W2-01,5i9jspgj,method.optimizer,—,sgd,Thiếu trường
+W2-01,5i9jspgj,method.perturb_student,—,True,Thiếu trường
+W2-01,5i9jspgj,method.poly_power,0.9,0.9,Trùng
+W2-01,5i9jspgj,method.student_intensity_scale,—,0.05,Thiếu trường
+W2-01,5i9jspgj,method.student_noise_std,—,0.02,Thiếu trường
+W2-01,5i9jspgj,method.weight_decay,0.0001,3e-05,Khác
+W2-01,5i9jspgj,model.base_filters,32,—,Thiếu trường
+W2-01,5i9jspgj,model.deep_supervision,True,False,Khác
+W2-01,5i9jspgj,model.has_dropout,False,False,Trùng
+W2-01,5i9jspgj,model.has_residual,—,False,Thiếu trường
+W2-01,5i9jspgj,model.in_channels,1,1,Trùng
+W2-01,5i9jspgj,model.n_filters,—,24,Thiếu trường
+W2-01,5i9jspgj,model.name,nnunet3d,vnet,Khác
+W2-01,5i9jspgj,model.normalization,batchnorm,instancenorm,Khác
+W2-01,5i9jspgj,model.num_stages,6,5,Khác
+W2-01,5i9jspgj,model.outer_convs,—,2,Thiếu trường
+W2-01,5i9jspgj,model.overlap_downsample,—,True,Thiếu trường
+W2-01,9tvq8qld,data.aug_mirror_z,—,False,Thiếu trường
+W2-01,9tvq8qld,data.aug_preset,—,nnunet,Thiếu trường
+W2-01,9tvq8qld,data.batch_size,4,8,Khác
+W2-01,9tvq8qld,data.batches_per_epoch,—,64,Thiếu trường
+W2-01,9tvq8qld,data.cache_in_ram,—,True,Thiếu trường
+W2-01,9tvq8qld,data.cache_max_gb,—,4.0,Thiếu trường
+W2-01,9tvq8qld,data.class_names,"['Background', 'Epidural', 'Intraparenchymal', 'Intraventricular', 'Subarachnoid', 'Subdural']","['Background', 'Epidural', 'Intraparenchymal', 'Intraventricular', 'Subarachnoid', 'Subdural']",Trùng
+W2-01,9tvq8qld,data.extended_aug,—,True,Thiếu trường
+W2-01,9tvq8qld,data.foreground_prob,—,0.5,Thiếu trường
+W2-01,9tvq8qld,data.labeled_bs,2,4,Khác
+W2-01,9tvq8qld,data.labeled_sampling,—,first,Thiếu trường
+W2-01,9tvq8qld,data.labelnum,154,154,Trùng
+W2-01,9tvq8qld,data.max_samples,2200,2200,Trùng
+W2-01,9tvq8qld,data.name,—,bhsd,Thiếu trường
+W2-01,9tvq8qld,data.num_classes,6,6,Trùng
+W2-01,9tvq8qld,data.patch_size,"[32, 192, 192]","[32, 256, 256]",Khác
+W2-01,9tvq8qld,data.task,multiclass,multiclass,Trùng
+W2-01,9tvq8qld,experiment.amp,True,True,Trùng
+W2-01,9tvq8qld,experiment.deterministic,True,False,Khác
+W2-01,9tvq8qld,experiment.fold,0,0,Trùng
+W2-01,9tvq8qld,experiment.num_classes,6,6,Trùng
+W2-01,9tvq8qld,experiment.phase,all,all,Trùng
+W2-01,9tvq8qld,experiment.resume,False,False,Trùng
+W2-01,9tvq8qld,experiment.resume_policy,—,latest,Thiếu trường
+W2-01,9tvq8qld,experiment.seed,1337,1337,Trùng
+W2-01,9tvq8qld,experiment.task,multiclass,multiclass,Trùng
+W2-01,9tvq8qld,logging.save_interval,50,1000,Khác
+W2-01,9tvq8qld,logging.selection_metric,—,macro_positive_dice,Thiếu trường
+W2-01,9tvq8qld,logging.val_amp,True,True,Trùng
+W2-01,9tvq8qld,logging.val_eval_space,—,preprocessed,Thiếu trường
+W2-01,9tvq8qld,logging.val_gaussian,True,True,Trùng
+W2-01,9tvq8qld,logging.val_interval,250,500,Khác
+W2-01,9tvq8qld,logging.val_step_size,—,0.5,Thiếu trường
+W2-01,9tvq8qld,logging.val_stride_xy,32,,Khác
+W2-01,9tvq8qld,logging.val_stride_z,8,,Khác
+W2-01,9tvq8qld,logging.val_surface_metrics,False,True,Khác
+W2-01,9tvq8qld,logging.val_tta,False,False,Trùng
+W2-01,9tvq8qld,logging.val_visualize,True,True,Trùng
+W2-01,9tvq8qld,logging.wandb_project,BHSD_MeanTeacher,BHSD_Multiclass_SSL,Khác
+W2-01,9tvq8qld,method.base_lr,0.01,0.01,Trùng
+W2-01,9tvq8qld,method.batch_dice,—,True,Thiếu trường
+W2-01,9tvq8qld,method.bg_consistency_weight,0.05,0.05,Trùng
+W2-01,9tvq8qld,method.clip_norm,—,12.0,Thiếu trường
+W2-01,9tvq8qld,method.confidence_thresh,0,0.0,Trùng
+W2-01,9tvq8qld,method.consistency,0.05,0.1,Khác
+W2-01,9tvq8qld,method.consistency_min_factor,0.25,0.25,Trùng
+W2-01,9tvq8qld,method.consistency_rampdown_start,19500,11000,Khác
+W2-01,9tvq8qld,method.consistency_rampup,8000,2500.0,Khác
+W2-01,9tvq8qld,method.consistency_rampup_unit,—,iter,Thiếu trường
+W2-01,9tvq8qld,method.consistency_type,hybrid,hybrid,Trùng
+W2-01,9tvq8qld,method.deep_supervision.consistency_multiscale,False,False,Trùng
+W2-01,9tvq8qld,method.deep_supervision.weights,"[1, 0.5, 0.25, 0.125, 0.0625, 0.03125]","[1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125]",Trùng
+W2-01,9tvq8qld,method.ds_downsample_target,—,True,Thiếu trường
+W2-01,9tvq8qld,method.ds_zero_lowest_scale,—,True,Thiếu trường
+W2-01,9tvq8qld,method.ema_decay,0.999,0.999,Trùng
+W2-01,9tvq8qld,method.ema_schedule,cosine,cosine,Trùng
+W2-01,9tvq8qld,method.lr_max_iteration,—,15000,Thiếu trường
+W2-01,9tvq8qld,method.lr_scheduler,poly,poly,Trùng
+W2-01,9tvq8qld,method.max_iteration,30000,15000,Khác
+W2-01,9tvq8qld,method.momentum,0.9,0.99,Khác
+W2-01,9tvq8qld,method.name,mean_teacher,mean_teacher,Trùng
+W2-01,9tvq8qld,method.nesterov,—,True,Thiếu trường
+W2-01,9tvq8qld,method.optimizer,—,sgd,Thiếu trường
+W2-01,9tvq8qld,method.perturb_student,True,True,Trùng
+W2-01,9tvq8qld,method.poly_power,0.7,0.9,Khác
+W2-01,9tvq8qld,method.student_intensity_scale,0.05,0.05,Trùng
+W2-01,9tvq8qld,method.student_noise_std,0.02,0.02,Trùng
+W2-01,9tvq8qld,method.weight_decay,0.0001,3e-05,Khác
+W2-01,9tvq8qld,model.anisotropic_kernels,True,—,Thiếu trường
+W2-01,9tvq8qld,model.base_filters,32,—,Thiếu trường
+W2-01,9tvq8qld,model.deep_supervision,True,False,Khác
+W2-01,9tvq8qld,model.has_dropout,False,False,Trùng
+W2-01,9tvq8qld,model.has_residual,—,False,Thiếu trường
+W2-01,9tvq8qld,model.in_channels,1,1,Trùng
+W2-01,9tvq8qld,model.n_filters,—,24,Thiếu trường
+W2-01,9tvq8qld,model.name,nnunet3d,vnet,Khác
+W2-01,9tvq8qld,model.normalization,batchnorm,instancenorm,Khác
+W2-01,9tvq8qld,model.num_stages,7,5,Khác
+W2-01,9tvq8qld,model.outer_convs,—,2,Thiếu trường
+W2-01,9tvq8qld,model.overlap_downsample,—,True,Thiếu trường
+W2-01,9tvq8qld,model.use_strided_conv,True,—,Thiếu trường
