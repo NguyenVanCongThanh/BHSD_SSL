@@ -33,9 +33,9 @@ method:
   lr_scheduler: "poly"
   batch_dice: true
   consistency: 0.5
-  consistency_rampup: 3500.0
+  consistency_rampup: 2500.0
   consistency_rampup_unit: "iter"
-  consistency_rampdown_start: 11000
+  consistency_rampdown_start: 0
   consistency_min_factor: 0.25
   consistency_type: "hybrid"
   consistency_dice_weight: 0.8

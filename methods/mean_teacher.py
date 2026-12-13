@@ -60,11 +60,10 @@ class MeanTeacherMethod(BaseMethod):
         self.student_noise_std = float(getattr(self.cfg.method, 'student_noise_std', 0.02))
         self.student_intensity_scale = float(getattr(self.cfg.method, 'student_intensity_scale', 0.05))
 
-        # Late-stage consistency rampdown
-        max_iter = int(getattr(self.cfg.method, 'max_iteration', 12000))
+        # Late-stage consistency rampdown (disabled by default unless explicitly configured)
         rampdown_val = getattr(self.cfg.method, 'consistency_rampdown_start', None)
         if rampdown_val is None or rampdown_val == 'null':
-            self.consistency_rampdown_start = int(max_iter * 0.65)
+            self.consistency_rampdown_start = 0
         else:
             self.consistency_rampdown_start = int(rampdown_val)
         self.consistency_min_factor = float(getattr(self.cfg.method, 'consistency_min_factor', 0.25))

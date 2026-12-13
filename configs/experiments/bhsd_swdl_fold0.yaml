@@ -21,8 +21,8 @@ method:
   base_lr: 0.01
   max_iteration: 15000
   consistency: 1.0
-  consistency_rampup: 40.0
-  consistency_rampup_unit: "epoch"
+  consistency_rampup: 1500.0
+  consistency_rampup_unit: "iter"
   feedback_steps: 3
   feedback_scale: 0.001
 

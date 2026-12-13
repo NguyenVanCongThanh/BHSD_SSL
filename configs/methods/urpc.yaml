@@ -18,8 +18,8 @@ method:
   momentum: 0.99
   weight_decay: 0.00003
   consistency: 1.0
-  consistency_rampup: 40.0
-  consistency_rampup_unit: "epoch"
+  consistency_rampup: 2500.0
+  consistency_rampup_unit: "iter"
 
 logging:
   val_interval: 500

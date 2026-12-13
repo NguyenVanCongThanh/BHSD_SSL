@@ -19,8 +19,8 @@ method:
   momentum: 0.9
   weight_decay: 0.0001
   consistency: 1.0
-  consistency_rampup: 40.0
-  consistency_rampup_unit: "epoch"
+  consistency_rampup: 1500.0
+  consistency_rampup_unit: "iter"
   feedback_steps: 3
   feedback_scale: 0.001
   ds_weights: [0.8, 0.6, 0.4, 0.2, 0.1]

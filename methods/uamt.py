@@ -38,10 +38,15 @@ class UAMTMethod(MeanTeacherMethod):
         self.mc_noise_std = float(getattr(self.cfg.method, 'mc_noise_std', 0.1))
         self.mc_noise_clamp = float(getattr(self.cfg.method, 'mc_noise_clamp', 0.2))
 
-        # Dynamic uncertainty threshold parameters
+        # Dynamic uncertainty threshold parameters (ramps across max_iteration like original UA-MT)
         self.max_iteration = int(getattr(self.cfg.method, 'max_iteration', 12000))
+        self.uncertainty_rampup = float(getattr(self.cfg.method, 'uncertainty_rampup', self.max_iteration))
         self.uncertainty_min_ratio = float(getattr(self.cfg.method, 'uncertainty_min_ratio', 0.75))
         self.uncertainty_max_ratio = float(getattr(self.cfg.method, 'uncertainty_max_ratio', 1.0))
+
+        # Do not silently inherit MeanTeacher's late-stage rampdown unless explicitly configured
+        if getattr(self.cfg.method, 'consistency_rampdown_start', None) is None:
+            self.consistency_rampdown_start = 0
 
     _DROPOUT_TYPES = (nn.Dropout, nn.Dropout1d, nn.Dropout2d, nn.Dropout3d, nn.AlphaDropout)
 
@@ -110,9 +115,9 @@ class UAMTMethod(MeanTeacherMethod):
             # Teacher Monte Carlo passes
             mean_t_prob, uncertainty = self._estimate_teacher_uncertainty(unlabeled_volume)
 
-            # Progressive uncertainty threshold: tau = (0.75 + 0.25 * rampup) * ln(C)
+            # Progressive uncertainty threshold: tau = (0.75 + 0.25 * rampup) * ln(C) over max_iteration
             ramp_factor = compute_rampup_factor(
-                iter_num, cur_epoch, self.consistency_rampup, self.consistency_rampup_unit
+                iter_num, cur_epoch, self.uncertainty_rampup, "iter"
             )
             threshold_ratio = self.uncertainty_min_ratio + (self.uncertainty_max_ratio - self.uncertainty_min_ratio) * ramp_factor
             threshold = threshold_ratio * math.log(max(self.num_classes, 2))
@@ -129,10 +134,12 @@ class UAMTMethod(MeanTeacherMethod):
             student_un_logits = extract_logits(self.model(student_un_in))
             student_un_prob = F.softmax(student_un_logits, dim=1)
 
-            # Softmax MSE consistency filtered by reliable uncertainty mask
+            # Softmax MSE consistency filtered by reliable uncertainty mask (per valid element)
             diff_sq = (student_un_prob - mean_t_prob) ** 2
             mask_expanded = reliable_mask.expand_as(diff_sq)
-            loss_consistency = torch.sum(diff_sq * mask_expanded) / (2.0 * torch.sum(mask_expanded) + 1e-12)
+            numerator = (diff_sq * mask_expanded).sum(dtype=torch.float32)
+            denominator = mask_expanded.sum(dtype=torch.float32).clamp_min(1.0)
+            loss_consistency = numerator / denominator
             reliable_fraction = float(reliable_mask.mean().item())
         else:
             loss_consistency = torch.tensor(0.0, device=self.device)
