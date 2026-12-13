@@ -463,9 +463,8 @@
         "MC1 (5i9jspgj/9tvq8qld)"
       ],
       "thesis_targets": [
-        "Table 5.5C",
-        "Figure 5.7",
-        "Table B.2"
+        "tab:ssl_and_scaling_results (D)",
+        "tab:wandb_traceability"
       ],
       "build_cmd": "python3 tools/kaggle/kaggle_ctl.py build --notebook mean_teacher --setting mc_vnet5_plus --task multiclass --labelnum 154 --max-samples 2200 --max-iteration 15000",
       "push_cmd_template": "python3 tools/kaggle/kaggle_ctl.py push --account <ACCOUNT> --notebook mean_teacher --setting mc_vnet5_plus --task multiclass --labelnum 154 --max-samples 2200 --max-iteration 15000",
@@ -499,9 +498,8 @@
         "MC2 (PICK unverified)"
       ],
       "thesis_targets": [
-        "Table 5.5C",
-        "Figure 5.7",
-        "Table B.2"
+        "tab:ssl_and_scaling_results (D)",
+        "tab:wandb_traceability"
       ],
       "build_cmd": "python3 tools/kaggle/kaggle_ctl.py build --notebook bcp --setting mc_vnet5_plus --task multiclass --labelnum 154 --max-samples 2200 --max-iteration 15000",
       "push_cmd_template": "python3 tools/kaggle/kaggle_ctl.py push --account <ACCOUNT> --notebook bcp --setting mc_vnet5_plus --task multiclass --labelnum 154 --max-samples 2200 --max-iteration 15000",
@@ -516,28 +514,32 @@
   ],
   "retained_reference_runs": [
     {
-      "thesis_id": "S2",
+      "thesis_id": "S1",
       "name": "nnU-Net 3D 5-stage No-DS (154L, 15k)",
       "wandb_run_id": "x3kjf1lh",
-      "best_dsc": 61.46
+      "best_dsc": 61.46,
+      "legacy_thesis_id": "S2"
     },
     {
-      "thesis_id": "S4",
+      "thesis_id": "S2",
       "name": "V-Net 5+ Overlap Binary (154L, 15k)",
       "wandb_run_id": "fkhmrszp",
-      "best_dsc": 61.28
+      "best_dsc": 61.28,
+      "legacy_thesis_id": "S4"
+    },
+    {
+      "thesis_id": "S3",
+      "name": "V-Net 5-stage Plain (154L, 25k)",
+      "wandb_run_id": "va78ky70",
+      "best_dsc": 60.25,
+      "legacy_thesis_id": "S5"
     },
     {
       "thesis_id": "S5",
-      "name": "V-Net 5-stage Plain (154L, 25k)",
-      "wandb_run_id": "va78ky70",
-      "best_dsc": 60.25
-    },
-    {
-      "thesis_id": "S7",
       "name": "V-Net 5-stage Plain (154L, 15k)",
       "wandb_run_id": "b6ddcq54",
-      "best_dsc": 58.51
+      "best_dsc": 58.51,
+      "legacy_thesis_id": "S7"
     },
     {
       "thesis_id": "L1",
@@ -576,10 +578,11 @@
       "best_dsc": 40.1
     },
     {
-      "thesis_id": "B5",
+      "thesis_id": "B10",
       "name": "SWDL 20% (31L+123U, 15k)",
       "wandb_run_id": "o3zjydi2",
-      "best_dsc": 51.06
+      "best_dsc": 51.06,
+      "legacy_thesis_id": "B5"
     }
   ],
   "historical_binary_runs_5f7306a": [
@@ -616,9 +619,16 @@
       "kaggle_account": "acc6",
       "wandb_run_id": "yzdw5mfg",
       "best_dsc": 43.51,
-      "precision": 45.57,
-      "recall": 62.96,
-      "thesis_synced": false
+      "precision": 47.55,
+      "recall": 65.01,
+      "thesis_synced": false,
+      "best_iter": 5000,
+      "final_metrics": {
+        "step": 15000,
+        "dsc": 41.79,
+        "precision": 45.57,
+        "recall": 62.96
+      }
     },
     {
       "run_id": "W1-02",

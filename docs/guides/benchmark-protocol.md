@@ -9,7 +9,7 @@
 | **Dữ liệu** | Cùng phân hoạch bệnh nhân (Fold 0), cùng tập có nhãn/không nhãn, cùng lưới tiền xử lý **BHSD-Opt** (`[2.715, 0.488, 0.488]` mm) |
 | **Không gian metric** | Hiện tại đánh giá trên lưới HDF5 tiền xử lý; ghi rõ quy ước tập rỗng, Positive-Case DSC, Case-Mean DSC, Micro Prec/Rec và FPV (mL) |
 | **Inference** | Cùng cửa sổ trượt 3D (`step=0.5`, Gaussian mặc định bật, TTA tắt trừ khi ablation), AMP FP16, cùng nguồn trọng số (EMA/Student) |
-| **Chọn checkpoint** | Nhị phân: `val_dice`; Đa lớp 5 phân loại: `macro_positive_dice` (tránh thiên lệch `Dice=1.0` trên lớp rỗng) |
+| **Chọn checkpoint** | Nhị phân: `val_mDice`; Đa lớp 5 phân loại: `macro_positive_dice` (tránh thiên lệch `Dice=1.0` trên lớp rỗng) |
 | **Ngân sách** | Cùng số bước cập nhật (**15.000 bước**), cùng `batch_size` (`4` cho Supervised; `8 = 4L+4U` cho SSL), cùng `aug_preset=nnunet` (`aug_mirror_z=false`, `p_fg=0.5`), cùng `seed=1337` |
 
 > [!IMPORTANT]
@@ -21,7 +21,9 @@
 
 Dùng cấu hình kiến trúc của `fkhmrszp` (10.707.154 tham số mỗi mạng) cho hai đợt đầu. Không nạp trọng số 154L. Cố định patch 32×256², step 0,5, Dice từng mẫu, CE/Dice 0,5/0,5 và cùng danh sách ca phân tầng. UA-MT bật dropout 0,5. CPS dùng hai mạng. BCP chia 3k + 12k. Đối chiếu fingerprint và labeled_indices với SupOnly trước khi tổng hợp. Kiểm tra VRAM CPS và SWDL trên GPU trước khi chạy đủ ngân sách.
 
-Bảng toàn phương pháp dùng nguồn trọng số định trước trong tracker, không chọn nguồn theo điểm cao nhất. Khi phân tích riêng tác động của SSL cùng nguồn trọng số, đánh giá thêm student/net1. Báo cáo best và final, chi phí GPU và chênh DSC với SupOnly tương ứng. Không dùng các đối chứng Plain cũ để suy ra mức cải thiện v2.
+Bảng toàn phương pháp dùng nguồn trọng số định trước trong tracker, không chọn nguồn theo điểm cao nhất. Khi phân tích riêng tác động của SSL cùng nguồn trọng số, đánh giá thêm student/net1. Đối sánh mới ưu tiên Final 15k và chênh DSC với SupOnly cùng L và seed. Ghi riêng Best@step, P/R tại chính bước tương ứng, GPU-giờ, peak VRAM và số bước tối ưu thực hiện được. Best trên 38 ca là kết quả xác thực. Khi dùng BCP để đánh giá ngoài fold phải cố định chuyển pha tại 3k, thay vì chọn theo điểm outer fold.
+
+Bộ chọn stratified dùng mặt nạ toàn pool trước khi che U. Chỉ diễn giải binary v2 theo danh sách đã chọn. Kế hoạch đa lớp 31L sẽ rút ID không dùng mask và khóa L/U theo fold, so SupOnly với MT V-Net 5+ nf16 không bật và bật cả trọng số lớp lẫn lọc bất định. Hai cấu hình W2 với 154L đo riêng hiệu ứng thêm kho ảnh. Không dùng các đối chứng Plain cũ để suy ra mức cải thiện v2.
 
 ### Ma trận cũ trước v2 (chỉ phần multiclass còn áp dụng)
 

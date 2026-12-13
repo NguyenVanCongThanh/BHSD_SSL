@@ -12,7 +12,7 @@ import torch.nn.functional as F
 from core.registry import METHODS
 from core.constants import DEFAULT_SUPERVISED_CE_WEIGHT, DEFAULT_SUPERVISED_DICE_WEIGHT
 from methods.base_method import BaseMethod
-from losses import MaskDiceLoss, extract_multiscale_outputs, compute_ds_weights, resolve_ds_weights
+from losses import MaskDiceLoss, extract_multiscale_outputs, resolve_ds_weights
 from losses.deep_supervision import downsample_target_for_ds
 from utils.ramps import compute_rampup_factor, resolve_rampup_unit
 from utils.checkpoint import get_raw_model
@@ -41,17 +41,29 @@ class CPSMethod(BaseMethod):
         raw_net1 = get_raw_model(self.model)
         self.model2 = copy.deepcopy(raw_net1).to(self.device)
 
-        # Re-initialize weights of model2
+        # Re-initialize weights of model2 aligned with configured activation
+        activation = str(getattr(self.cfg.model, 'activation', 'relu')).lower()
+        nonlinearity = 'relu' if activation == 'relu' else 'leaky_relu'
+        neg_slope = 0.0 if nonlinearity == 'relu' else 0.01
         for m in self.model2.modules():
             if isinstance(m, (nn.Conv3d, nn.ConvTranspose3d)):
-                nn.init.kaiming_normal_(m.weight, mode='fan_out', nonlinearity='relu')
+                nn.init.kaiming_normal_(m.weight, a=neg_slope, mode='fan_out', nonlinearity=nonlinearity)
                 if m.bias is not None:
                     nn.init.constant_(m.bias, 0)
 
         if self.is_ddp:
+            model_name = str(getattr(self.cfg.model, 'name', '')).lower()
+            ds_model_cfg = getattr(self.cfg.model, 'deep_supervision', False)
+            has_ds = bool(ds_model_cfg.get('enabled', False) if isinstance(ds_model_cfg, dict) else ds_model_cfg)
+            find_unused = not (model_name in {'vnet', 'unet3d', 'unetr'} and not has_ds)
+            dev_idx = self.device.index if self.device.type == "cuda" else None
             self.model2 = nn.parallel.DistributedDataParallel(
-                self.model2, device_ids=[self.device.index] if self.device.type == "cuda" else None, broadcast_buffers=False,
-                find_unused_parameters=True)
+                self.model2,
+                device_ids=[dev_idx] if dev_idx is not None else None,
+                output_device=dev_idx,
+                broadcast_buffers=False,
+                find_unused_parameters=find_unused,
+            )
         elif torch.cuda.is_available() and torch.cuda.device_count() > 1:
             self.model2 = nn.DataParallel(self.model2)
 
@@ -73,7 +85,9 @@ class CPSMethod(BaseMethod):
         self.ds_enabled = bool(supports_ds and (model_ds or ds_flag))
 
         ds_cfg = getattr(self.cfg.method, 'deep_supervision', {})
-        if isinstance(ds_cfg, dict) or hasattr(ds_cfg, 'weights'):
+        if isinstance(ds_cfg, dict):
+            self.ds_weights = list(ds_cfg.get('weights', DEFAULT_CPS_DS_WEIGHTS))
+        elif hasattr(ds_cfg, 'weights'):
             self.ds_weights = list(getattr(ds_cfg, 'weights', DEFAULT_CPS_DS_WEIGHTS))
         else:
             self.ds_weights = list(DEFAULT_CPS_DS_WEIGHTS)
@@ -131,12 +145,10 @@ class CPSMethod(BaseMethod):
         loss_sup1, ds_accum1 = self._compute_multi_scale_sup_loss(lab_logits1, aux1_lab, lab_targets)
         loss_sup2, ds_accum2 = self._compute_multi_scale_sup_loss(lab_logits2, aux2_lab, lab_targets)
 
-        # 2. Cross pseudo-labels from argmax predictions
+        # 2. Cross pseudo-labels from argmax predictions (argmax on logits == argmax on softmax)
         with torch.no_grad():
-            prob1 = F.softmax(logits1, dim=1)
-            prob2 = F.softmax(logits2, dim=1)
-            pl1 = torch.argmax(prob1, dim=1).long()
-            pl2 = torch.argmax(prob2, dim=1).long()
+            pl1 = torch.argmax(logits1.detach(), dim=1).long()
+            pl2 = torch.argmax(logits2.detach(), dim=1).long()
 
         # 3. Cross supervision loss
         loss_cps1 = F.cross_entropy(logits1, pl2)

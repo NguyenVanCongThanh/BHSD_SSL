@@ -27,16 +27,22 @@ Chỉ lấy lệnh mới từ `official_runs` trong manifest. Các mục binary 
 | 3 | V2-LEFED-31L | 31 | 123 | net | pending | — | — |
 | 3 | V2-SWDL-31L | 31 | 123 | net | pending | — | — |
 
+### Thứ tự đối sánh trong luận văn
+
+Ưu tiên SupOnly 8L và 31L, sau đó MT và CPS ở cả hai mức. Các hàng R2-01 đến R2-06 trong luận văn dùng seed 1337. R3-01 đến R3-04 là đề xuất lặp SupOnly và CPS ở 8L, lần lượt với 1338 và 1339, chưa có lệnh trong manifest. Không cộng các phiên v1 vào R3. R6–R8 là nghiên cứu 31L đa lớp riêng, không dùng hai cấu hình W2 làm đối chứng ít nhãn.
+
 ## Lịch sử binary v1 và kế hoạch multiclass
 
 ## 1. Bảng theo dõi các Official Runs cần chạy (Đồng bộ với Chương 5 & Phụ lục B.3)
 
 *Ký hiệu trạng thái:* `[ ] Pending` · `[~] Running` · `[x] Done`
 
+Đối chiếu theo ID W&B với [lịch sử MT](../analysis/mt-v2-history.csv) và [bản xuất 21 phiên](../analysis/fkhmrszp-wandb.csv). B1 dùng P/R tại Best bước 5.000. Tại bước 15.000, DSC/P/R là 41,79/45,57/62,96. Phiên CPS 256 `d2aetgi5` và MT 31L `q9k5ig5e` dùng Batch Dice, còn chờ đối chiếu checkpoint và chuỗi khôi phục với B3b và B7. Các mã cũ đã đổi trong nhóm retained được lưu ở `legacy_thesis_id`.
+
 ### Đợt 1 — Binary 3D SSL mốc 5% (`8L + 146U`, `15k` bước)
 | Mã | Trạng thái | Phương pháp & Cấu hình | Patch | Kaggle Acc | W&B ID | Best DSC (%) | Prec / Rec (%) | Thay thế / Cập nhật Thesis |
 |---|:---:|---|---|:---:|:---:|---:|---:|---|
-| **W1-01** | `[x]` | Mean Teacher (`fsl_aligned`, V-Net 5t) | `32×256²` | `acc6` | `yzdw5mfg` | 43,51 | 45,57 / 62,96 | `B1` (Bảng 5.5B, Bảng B.3) |
+| **W1-01** | `[x]` | Mean Teacher (`fsl_aligned`, V-Net 5t) | `32×256²` | `acc6` | `yzdw5mfg` | 43,51 | 47,55 / 65,01 | `B1` (Bảng 5.5B, Bảng B.3) |
 | **W1-02** | `[x]` | UA-MT (`fsl_aligned`, V-Net 5t, `T=8`) | `32×256²` | `acc6` | `skifv276` | 45,18 | 53,11 / 64,57 | `B2` (Bảng 5.5B, Bảng B.3) |
 | **W1-03** | `[x]` | CPS (`fsl_aligned`, V-Net 5t × 2) | `32×192²` | `acc7` | `qge411lq` | 50,80 | 65,76 / 59,06 | `B3` (Bảng 5.5B, Bảng B.3) |
 | **W1-04** | `[x]` | BCP (`fsl_aligned`, V-Net 5t, `3k+12k`) | `32×256²` | `acc7` | `6sc8wkq6` | 43,27 | 42,18 / 69,78 | `B4` (Bảng 5.5B, Bảng B.3) |
@@ -67,7 +73,7 @@ Chỉ lấy lệnh mới từ `official_runs` trong manifest. Các mục binary 
 |---|:---:|---|---|:---:|:---:|---|---|
 | **W4-01** | `[ ]` | CPS 5% đa hạt giống (seeds `1338`, `1339`) | `32×256²` | — | — | — | `MS1` (Bảng 5.5E, Bảng B.3) |
 | **W4-02** | `[ ]` | SupOnly 5% đa hạt giống (seeds `1338`, `1339`) | `32×256²` | — | — | — | `MS1` (Bảng 5.5E, Bảng B.3) |
-| **P-01** | `[ ]` | Đo Peak VRAM (2×T4) cho 8 mô hình + trọn bộ UNETR (`S8`) | — | — | — | — | `P1` / Bảng 5.6, Bảng B.3 |
+| **P-01** | `[ ]` | Đo Peak VRAM (2×T4) cho 8 mô hình + trọn bộ UNETR (`S8`) | — | — | — | — | `P1` / Bảng 5.7, Bảng B.3 |
 | **P-02** | `[ ]` | Kiểm định thống kê ca-theo-ca (Wilcoxon + KS–Holm, HD95, PR-AUC/AUROC trên 38 ca val) | — | — | — | — | `ST1` / `P2` (Bảng 5.5E, Bảng B.3) |
 
 ---
@@ -76,12 +82,12 @@ Chỉ lấy lệnh mới từ `official_runs` trong manifest. Các mục binary 
 
 | Mã Thesis | Cấu hình | W&B Run ID | Best DSC (%) |
 |---|---|---|---:|
-| `S2` | nnU-Net 3D 5 tầng No-DS (`154L`, `15k`) | `x3kjf1lh` | 61,46 |
-| `S4` | V-Net 5+ Overlap Binary (`154L`, `15k`) | `fkhmrszp` | 61,28 |
-| `S5` / `S7` | V-Net 5 tầng Plain (`154L`, `25k` / `15k`) | `va78ky70` / `b6ddcq54` | 60,25 / 58,51 |
+| `S1` | nnU-Net 3D 5 tầng No-DS (`154L`, `15k`) | `x3kjf1lh` | 61,46 |
+| `S2` | V-Net 5+ Overlap Binary nf16 (`154L`, `15k`) | `fkhmrszp` | 61,28 |
+| `S3` / `S5` | V-Net 5 tầng Plain (`154L`, `25k` / `15k`) | `va78ky70` / `b6ddcq54` | 60,25 / 58,51 |
 | `L1`–`L4` | SupOnly 5% / 10% / 20% / 50% (`15k`) | `xlgxzpzw` / `kq94xum2` / `0tce9gg3` / `3cer2hf2` | 48,58 / 53,49 / 55,59 / 59,93 |
 | `M1` / `M2` | V-Net 5+ Multi-class Sample / Batch (`154L`, `15k`) | `y8zmcp58` / `t9r692oe` | 45,41 / 40,10 |
-| `B5` | SWDL 20% (`31L+123U`, `15k`) | `o3zjydi2` | 51,06 |
+| `B10` | SWDL 20% (`31L+123U`, `15k`) | `o3zjydi2` | 51,06 |
 
 ---
 
@@ -91,4 +97,4 @@ Chỉ lấy lệnh mới từ `official_runs` trong manifest. Các mục binary 
 2. Đọc `official_runs_manifest.json`, lấy các run `status == "pending"` theo thứ tự `wave: 1 -> 2 -> 3`.
 3. Chạy `build_cmd` để dry-run kiểm tra cú pháp, sau đó chạy `push_cmd_template` (thay `<ACCOUNT>` bằng tài khoản còn quota từ `kaggle_ctl.py account list`).
 4. Cập nhật trạng thái (`running` → `done`) và điền `wandb_run_id`, `best_dsc`, `precision`, `recall` vào **cả hai file** `official_runs_manifest.json` và `official_runs_tracker.md`.
-5. Khi hoàn tất một đợt, cập nhật trực tiếp số liệu vào `/home/thanh/ResearchPaper/thesis/HCMUT_Thesis/chapter/chapter5-ketquadatduoc.tex`, `chapter/appendix.tex` (Bảng B.2), vẽ lại biểu đồ liên quan và biên dịch lại `thesis.pdf`.
+5. Khi hoàn tất một đợt, cập nhật trực tiếp số liệu vào `/home/thanh/ResearchPaper/thesis/HCMUT_Thesis/chapter/chapter5-ketquadatduoc.tex`, `chapter/appendix.tex` (Bảng B.3), vẽ lại biểu đồ liên quan và biên dịch lại `thesis.pdf`.
