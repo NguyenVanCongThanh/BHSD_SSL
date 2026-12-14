@@ -68,6 +68,7 @@ class NotebookBuilder:
             "bcp",
             "cps",
             "uamt",
+            "dycon",
             "supervised",
             "supervised_vnet",
             "supervised_vnet_v2",

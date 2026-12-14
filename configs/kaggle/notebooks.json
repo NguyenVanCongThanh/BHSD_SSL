@@ -223,6 +223,21 @@
       ],
       "description": "Huấn luyện CPS (Cross Pseudo Supervision) 3D SSL trên Dual GPU T4"
     },
+    "dycon": {
+      "slug": "kaggle-bhsd-dycon-dual-gpu",
+      "title": "kaggle_bhsd_dycon_dual_gpu",
+      "code_file": "kaggle_bhsd_dycon_dual_gpu.ipynb",
+      "language": "python",
+      "kernel_type": "notebook",
+      "is_private": true,
+      "enable_gpu": true,
+      "enable_tpu": false,
+      "enable_internet": true,
+      "dataset_sources": [
+        "thnhnguynvncng/bhsd-fold0-optimal"
+      ],
+      "description": "Huấn luyện DyCON-BHSD 3D SSL trên Dual GPU T4"
+    },
     "uamt": {
       "slug": "kaggle-bhsd-uamt-dual-gpu",
       "title": "kaggle_bhsd_uamt_dual_gpu",

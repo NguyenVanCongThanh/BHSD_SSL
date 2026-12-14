@@ -33,6 +33,7 @@ NOTEBOOK_TYPE_TO_METHOD: Dict[str, Tuple[str, str]] = {
     "swdl": ("swdl", "default"),
     "bcp": ("bcp", "fsl_aligned"),
     "cps": ("cps", "fsl_aligned"),
+    "dycon": ("dycon", "fsl_aligned"),
     "uamt": ("uamt", "fsl_aligned"),
     "supervised": ("supervised", "opt1_nnunet"),
     "supervised_vnet": ("supervised", "vnet"),
@@ -172,6 +173,24 @@ _METHOD_METADATA: Dict[str, Dict[str, Any]] = {
         "verify_viewer": True,
         "step_headings": True,
         "train_heading": "### Step 6: Train CPS End-to-End (DDP)",
+        "timestamp_fmt": "%Y%m%d_%H%M%S",
+        "ckpt_candidates": ("best_model.pth", "checkpoint_latest.pth"),
+        "default_setting": "fsl_aligned",
+    },
+    "dycon": {
+        "title": "# MedSSL-BHSD: DyCON-BHSD Semi-Supervised Segmentation on Dual GPU T4 (Kaggle)\n",
+        "subtitle": (
+            "3D brain hemorrhage segmentation on 2x T4 GPUs using **DyCON-BHSD "
+            "(adapted from DyCON, CVPR 2025)** aligned on BHSD.\n"
+        ),
+        "locate_mode": "mt",
+        "with_magic_cd": True,
+        "clone_timeout": 120,
+        "clone_non_interactive": True,
+        "gpu_detailed": True,
+        "verify_viewer": True,
+        "step_headings": True,
+        "train_heading": "### Step 6: Train DyCON-BHSD End-to-End (DDP)",
         "timestamp_fmt": "%Y%m%d_%H%M%S",
         "ckpt_candidates": ("best_model.pth", "checkpoint_latest.pth"),
         "default_setting": "fsl_aligned",
@@ -513,7 +532,7 @@ def _build_exp_name_line(
             name_parts.append(f"i{max_iter}")
         return f"EXP_NAME = f{json.dumps('_'.join(name_parts) + '_{RUN_TIMESTAMP}')}\n"
 
-    if method_key in ("lefed", "swdl", "bcp", "cps", "uamt"):
+    if method_key in ("lefed", "swdl", "bcp", "cps", "uamt", "dycon"):
         task_tag = "bin" if task == "binary" else "mc"
         gpu_tag = "1gpu" if options.single_gpu else "ddp"
         name_parts = [method_key, canonical_setting, task_tag, f"f{fold_id}", gpu_tag, f"lbl{int(labelnum)}", f"i{max_iter}"]
@@ -547,6 +566,8 @@ def render_training_notebook(
     opts = options if options is not None else NotebookRenderOptions()
 
     task = opts.task or defaults.get("task", "multiclass")
+    if method_key == "dycon" and task != "binary":
+        raise ValueError("DyCON-BHSD supports binary segmentation only")
     fold_id = opts.fold_id if opts.fold_id is not None else int(defaults.get("fold_id", 0))
     exp_dir = repo["exp_dir"]
 

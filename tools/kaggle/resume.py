@@ -94,8 +94,8 @@ def prepare_resume(
         raise RuntimeError('Source run is still running; stop it before resuming')
     cfg = copy.deepcopy(dict(run.config))
     method_name = cfg.get('method', {}).get('name')
-    if method_name not in ('mean_teacher', 'supervised', 'lefed', 'swdl', 'cps', 'uamt', 'bcp'):
-        raise ValueError('Only Mean Teacher, Supervised, LeFeD, SWDL, CPS, UAMT, and BCP resume are supported')
+    if method_name not in ('mean_teacher', 'supervised', 'lefed', 'swdl', 'cps', 'uamt', 'dycon', 'bcp'):
+        raise ValueError('Only Mean Teacher, Supervised, LeFeD, SWDL, CPS, UAMT, DyCON, and BCP resume are supported')
     exp = cfg['experiment']
     layout = cfg.get('resolved', {}).get('batch_layout', {})
     if layout.get('world_size', 1) != max(1, num_gpus):

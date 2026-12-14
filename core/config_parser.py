@@ -408,10 +408,28 @@ def validate_config(cfg_dict: Dict[str, Any]) -> None:
 
     # Strict unknown key validation for known sections
     for sec, allowed in KNOWN_SECTION_KEYS.items():
+        if sec == 'method' and method.get('name') == 'dycon':
+            allowed = allowed | {
+                'beta_min', 'beta_max', 'uncl_weight', 'fecl_weight', 'fecl_temperature',
+                'fecl_gamma', 'fecl_confidence', 'fecl_max_samples', 'fecl_top_k',
+            }
         if isinstance(cfg_dict.get(sec), dict):
             unknown = set(cfg_dict[sec].keys()) - allowed
             if unknown:
                 raise ValueError(f"Unknown parameter(s) in '{sec}': {sorted(list(unknown))}")
+
+    if method.get('name') == 'dycon':
+        if data.get('task', exp.get('task')) != 'binary':
+            raise ValueError('DyCON-BHSD supports binary segmentation only')
+        for key in ('uncl_weight', 'fecl_weight', 'beta_min', 'beta_max',
+                    'fecl_temperature', 'fecl_gamma', 'fecl_confidence'):
+            if not _is_finite_number(method.get(key)) or method[key] < 0:
+                raise ValueError(f'method.{key} must be finite and non-negative')
+        if not 0 < method['beta_min'] <= method['beta_max']:
+            raise ValueError('DyCON requires 0 < beta_min <= beta_max')
+        for key, minimum in (('fecl_max_samples', 4), ('fecl_top_k', 1)):
+            if not _is_int(method.get(key)) or method[key] < minimum:
+                raise ValueError(f'method.{key} must be an integer >= {minimum}')
 
     logging_cfg = cfg_dict.get('logging') or {}
     if 'wandb_resume_new_run' in logging_cfg:

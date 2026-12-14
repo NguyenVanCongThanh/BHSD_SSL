@@ -25,6 +25,7 @@ MedSSL-BHSD standardizes 3D preprocessing, data augmentation, capability-checked
 |---|---|---|---|
 | `supervised` | V-Net (5/7-stage), nnU-Net 3D, 3D U-Net, UNETR | `segmentation` | Fully supervised Dice+CE or Focal Tversky; optional Deep Supervision |
 | `mean_teacher` / `uamt` | V-Net (5/7-stage), nnU-Net 3D, 3D U-Net, UNETR | `segmentation` | EMA Teacher consistency; UA-MT adds MC-Dropout ($T=8$) entropy filtering |
+| `dycon` | V-Net 5+ Overlap (binary) | `segmentation`, `contrastive` | [DyCON-BHSD](docs/guides/dycon.md) with EMA pseudo-labels, UnCL and FeCL |
 | `cps` / `bcp` | V-Net (5/7-stage), nnU-Net 3D, 3D U-Net, UNETR | `segmentation` | Dual-network Cross Pseudo Supervision (`cps`) or Bidirectional Copy-Paste (`bcp`) |
 | `swdl` | SWDLNet | `segmentation`, `dual_decoder` | Dual-decoder with 3D Deep Laplacian Pyramid high-frequency boundary feedback |
 | `lefed` | LeFeDNet | `segmentation`, `dual_feedback` | Dual-decoder feature-level discrepancy feedback into shared encoder |
