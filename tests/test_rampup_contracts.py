@@ -135,6 +135,59 @@ class TestRampupContracts(unittest.TestCase):
         self.assertEqual(bcp.get_current_u_weight(1), 0.5)
         self.assertEqual(bcp.get_current_u_weight(12000), 0.5)
 
+    def test_bcp_region_separated_loss_and_zero_u_weight(self):
+        import numpy as np
+        cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_fsl_aligned_fold0.yaml")
+        bcp = BCPMethod(_TinySegNet(2), cfg)
+        bcp.model.eval()
+        bcp.labeled_bs = 2
+        torch.manual_seed(0)
+        batch = {
+            "image": torch.randn(4, 1, 6, 6, 6),
+            "label": torch.randint(0, 2, (4, 6, 6, 6)),
+        }
+        altered = {k: v.clone() for k, v in batch.items()}
+        altered["image"][2:] += 100.0
+
+        bcp.u_weight = 0.0
+        np.random.seed(10)
+        loss_0, dict_0 = bcp.selftrain_step(batch, 0)
+        np.random.seed(10)
+        loss_0_alt, _ = bcp.selftrain_step(altered, 0)
+        self.assertTrue(torch.allclose(loss_0, loss_0_alt, atol=1e-6))
+
+        bcp.u_weight = 0.5
+        np.random.seed(10)
+        loss_half, dict_half = bcp.selftrain_step(batch, 0)
+
+        bcp.u_weight = 1.0
+        np.random.seed(10)
+        loss_1, dict_1 = bcp.selftrain_step(batch, 0)
+
+        self.assertAlmostEqual(dict_0["supervised"], dict_half["supervised"], places=5)
+        self.assertAlmostEqual(dict_half["consistency"], dict_1["consistency"], places=5)
+        self.assertTrue(torch.allclose(loss_half, loss_0 + 0.5 * (loss_1 - loss_0), atol=1e-5))
+
+    def test_bcp_continuous_global_lr_across_phases(self):
+        cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_fsl_aligned_fold0.yaml")
+        bcp = BCPMethod(_TinySegNet(2), cfg)
+        bcp.setup_optimizer()
+        bcp._active_phase = "pre_train"
+        lr_pre_start = bcp.update_learning_rate(0, 3000)
+        lr_pre_end = bcp.update_learning_rate(2999, 3000)
+        bcp._active_phase = "self_train"
+        lr_self_start = bcp.update_learning_rate(0, 12000)
+        lr_self_end = bcp.update_learning_rate(11999, 12000)
+        self.assertAlmostEqual(lr_pre_start, 0.01, places=6)
+        self.assertGreater(lr_pre_end, 0.008)
+        self.assertLessEqual(lr_self_start, lr_pre_end)
+        self.assertAlmostEqual(lr_pre_end, lr_self_start, places=5)
+        self.assertLess(lr_self_end, 1e-4)
+
+    def test_bcp_multiclass_config_uses_sample_dice(self):
+        cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_plus_mc_fold0.yaml")
+        self.assertFalse(cfg.method.batch_dice)
+
 
 if __name__ == "__main__":
     unittest.main()

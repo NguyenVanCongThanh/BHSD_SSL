@@ -37,7 +37,7 @@ method:
   poly_power: 0.9
   pre_max_iteration: 3000
   self_max_iteration: 12000
-  batch_dice: true
+  batch_dice: false
   mask_ratio: 0.666667
   u_weight: 0.5
   ema_decay: 0.99
