@@ -71,9 +71,9 @@ class LeFeDMethod(BaseMethod):
                 f"feedback_direction must be 'A-B' or 'B-A', got {self.feedback_direction!r}"
             )
         self.sup_branch_mode = str(getattr(self.cfg.method, 'sup_branch_mode', 'shared')).strip().lower()
-        if self.sup_branch_mode not in ('shared', 'differential'):
+        if self.sup_branch_mode not in ('shared', 'differential', 'soft_differential'):
             raise ValueError(
-                f"sup_branch_mode must be 'shared' or 'differential', got {self.sup_branch_mode!r}"
+                f"sup_branch_mode must be 'shared', 'differential', or 'soft_differential', got {self.sup_branch_mode!r}"
             )
         self.ds_weights = list(getattr(self.cfg.method, 'ds_weights', DEFAULT_LEFED_DS_WEIGHTS))
         ds_loss_w_cfg = getattr(self.cfg.method, 'ds_loss_weight', None)
@@ -188,6 +188,11 @@ class LeFeDMethod(BaseMethod):
                 # Paper Eq. (3): Decoder 1 (DS) optimized with region-wise Dice, Decoder 2 with voxel-wise CE
                 loss_sup1 = self.dice_loss(out1_lab, target_lab)
                 loss_sup2 = F.cross_entropy(out2_lab, target_lab)
+            elif self.sup_branch_mode == 'soft_differential':
+                # BHSD-adapted Differential Loss: Decoder 1 pure region-wise Dice,
+                # Decoder 2 voxel-wise dominant (0.8 CE) anchored with 0.2 Dice to prevent background collapse
+                loss_sup1 = self.dice_loss(out1_lab, target_lab)
+                loss_sup2 = 0.8 * F.cross_entropy(out2_lab, target_lab) + 0.2 * self.dice_loss(out2_lab, target_lab)
             else:
                 loss_sup1 = self.sup_ce_weight * F.cross_entropy(out1_lab, target_lab) + self.sup_dice_weight * self.dice_loss(out1_lab, target_lab)
                 loss_sup2 = self.sup_ce_weight * F.cross_entropy(out2_lab, target_lab) + self.sup_dice_weight * self.dice_loss(out2_lab, target_lab)

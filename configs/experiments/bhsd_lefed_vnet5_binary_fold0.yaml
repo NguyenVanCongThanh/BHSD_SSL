@@ -31,8 +31,8 @@ method:
   lr_max_iteration: 15000
   base_lr: 0.01
   lr_scheduler: "poly"
-  batch_dice: true
-  consistency: 0.5
+  batch_dice: false
+  consistency: 0.1
   consistency_rampup: 2500.0
   consistency_rampup_unit: "iter"
   consistency_rampdown_start: 0
@@ -42,11 +42,11 @@ method:
   consistency_mse_weight: 0.2
   bg_consistency_weight: 0.05
   confidence_thresh: 0.0
-  feedback_steps: 3
+  feedback_steps: 2
   feedback_scale: 0.001
   feedback_update_mode: "accumulate"
   feedback_direction: "A-B"
-  sup_branch_mode: "differential"
+  sup_branch_mode: "soft_differential"
   ds_weights: [0.5, 0.25, 0.125, 0.0625, 0.03125]
   ds_loss_weight: 0.5
   ds_downsample_target: true

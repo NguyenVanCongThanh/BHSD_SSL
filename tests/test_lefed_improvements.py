@@ -239,10 +239,13 @@ class LeFeDImprovementsTests(unittest.TestCase):
         self.assertEqual(spec['kwargs']['skip_mode'], 'concat')
         self.assertEqual(spec['kwargs']['activation'], 'leaky_relu')
         self.assertFalse(spec['kwargs']['eval_ensemble'])
-        self.assertEqual(cfg.method.feedback_steps, 3)
+        self.assertFalse(cfg.method.batch_dice)
+        self.assertEqual(cfg.method.feedback_steps, 2)
         self.assertEqual(cfg.method.feedback_direction, 'A-B')
-        self.assertEqual(cfg.method.sup_branch_mode, 'differential')
-        self.assertEqual(cfg.method.consistency_rampup, 3500.0)
+        self.assertEqual(cfg.method.sup_branch_mode, 'soft_differential')
+        self.assertAlmostEqual(cfg.method.consistency, 0.1)
+        self.assertEqual(cfg.method.consistency_rampup, 2500.0)
+        self.assertEqual(cfg.method.consistency_rampdown_start, 0)
         self.assertEqual(spec['kwargs']['gradient_checkpointing'], 'selective')
         model = build_model_from_spec(spec, seed=1337)
         self.assertIsInstance(model, LeFeD_Net)
@@ -397,6 +400,29 @@ class LeFeDImprovementsTests(unittest.TestCase):
         # Verify A-B produces exact negation of B-A on identical inputs
         loss_ba, _ = trainer_ba.optimize_batch(batch, 0)
         self.assertTrue(torch.isfinite(loss_ba))
+
+    def test_lefed_soft_differential_sup_branch_mode(self):
+        torch.manual_seed(11)
+        net = LeFeD_Net(
+            in_channels=1, num_classes=2, n_filters=4,
+            normalization='instancenorm', has_dropout=False,
+            anisotropic_kernels=True, activation='leaky_relu', skip_mode='concat',
+        )
+        trainer = self._build_trainer(net, {
+            'feedback_direction': 'A-B',
+            'sup_branch_mode': 'soft_differential',
+            'feedback_steps': 2,
+            'consistency': 0.1,
+            'batch_dice': False,
+        })
+        batch = {
+            'image': torch.randn(4, 1, 8, 32, 32),
+            'label': torch.randint(0, 2, (4, 8, 32, 32)),
+        }
+        loss, logs = trainer.optimize_batch(batch, 0)
+        self.assertTrue(torch.isfinite(loss))
+        self.assertEqual(trainer.successful_updates, 1)
+        self.assertGreater(logs['supervised'], 0.0)
 
 
 if __name__ == '__main__':
