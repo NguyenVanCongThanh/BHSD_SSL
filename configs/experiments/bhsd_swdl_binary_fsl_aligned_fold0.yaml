@@ -22,7 +22,7 @@ method:
   name: "swdl"
   optimizer: "sgd"
   base_lr: 0.01
-  momentum: 0.99
+  momentum: 0.9
   nesterov: true
   weight_decay: 0.00003
   clip_norm: 12.0
@@ -32,12 +32,12 @@ method:
   lr_max_iteration: 15000
   batch_dice: false
   consistency: 1.0
-  consistency_rampup: 1500.0
+  consistency_rampup: 2500.0
   consistency_rampup_unit: "iter"
   feedback_steps: 3
   feedback_scale: 0.001
   ds_weights: [0.8, 0.6, 0.4, 0.2, 0.1]
-  original_loss_mode: false
+  original_loss_mode: true
 
 data:
   patch_size: [32, 256, 256]

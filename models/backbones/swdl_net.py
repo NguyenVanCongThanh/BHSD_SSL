@@ -364,7 +364,8 @@ class SWDLNet(nn.Module):
     def forward(
         self,
         x: torch.Tensor,
-        en: Optional[List[torch.Tensor]] = None
+        en: Optional[List[torch.Tensor]] = None,
+        labeled_bs: Optional[int] = None,
     ) -> Tuple[torch.Tensor, torch.Tensor, List[List[torch.Tensor]], List[torch.Tensor]]:
         features = self.encoder(x, en)
         out_seg1, stage_feat1 = self.decoder1(features)
@@ -373,7 +374,12 @@ class SWDLNet(nn.Module):
             return out_seg1
 
         out_seg2, stage_feat2 = self.decoder2(features, stage_feat1)
-        deep_outs = self.sideconv(stage_feat1, target_shape=x.shape[2:])
+        side_feats = (
+            [f[:labeled_bs] for f in stage_feat1]
+            if (labeled_bs is not None and 0 < labeled_bs < x.shape[0])
+            else stage_feat1
+        )
+        deep_outs = self.sideconv(side_feats, target_shape=x.shape[2:])
         return (
             out_seg1,
             out_seg2,

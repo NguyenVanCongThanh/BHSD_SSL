@@ -176,8 +176,8 @@ class BaseMethod(abc.ABC):
             is_pick = method_name == 'pick'
             ds_cfg = getattr(cfg.model, 'deep_supervision', False)
             has_ds = bool(ds_cfg.get('enabled', False) if isinstance(ds_cfg, dict) else ds_cfg)
-            # Single-branch backbones without deep supervision use every parameter on every forward pass.
-            find_unused = not (model_name in {'vnet', 'unet3d', 'unetr'} and not has_ds and not is_pick)
+            # Backbones that consume every parameter on every training forward pass (no unused DDP params).
+            find_unused = not (model_name in {'vnet', 'unet3d', 'unetr', 'swdl_net', 'swdl'} and not has_ds and not is_pick)
             self.model = nn.parallel.DistributedDataParallel(
                 self.model,
                 device_ids=[local_rank] if self.device.type == "cuda" else None,

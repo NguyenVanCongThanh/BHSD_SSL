@@ -96,9 +96,9 @@ class SWDLMethod(BaseMethod):
 
         for step in range(self.feedback_steps):
             if step == 0:
-                outputs1, outputs2, masks, deep_outs = self.model(volume_batch, None)
+                outputs1, outputs2, masks, deep_outs = self.model(volume_batch, None, labeled_bs=self.labeled_bs)
             else:
-                outputs1, outputs2, masks, deep_outs = self.model(volume_batch, en)
+                outputs1, outputs2, masks, deep_outs = self.model(volume_batch, en, labeled_bs=self.labeled_bs)
 
             # Compute Stratum-Wise Difference Signal: en = scale * (feat2 - feat1)
             en = []
