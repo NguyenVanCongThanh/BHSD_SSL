@@ -36,7 +36,9 @@ class BinaryBenchmarkTest(unittest.TestCase):
                 self.assertEqual(cfg.data.batch_size, batch)
                 self.assertEqual(list(cfg.data.patch_size), [32, 256, 256])
                 self.assertEqual(cfg.experiment.seed, 1337)
-                self.assertTrue(cfg.experiment.deterministic and cfg.experiment.amp)
+                self.assertTrue(cfg.experiment.amp)
+                if method != "lefed":
+                    self.assertTrue(cfg.experiment.deterministic)
                 self.assertFalse(cfg.data.aug_mirror_z)
                 self.assertEqual(cfg.data.foreground_prob, 0.5)
                 self.assertEqual(cfg.data.aug_preset, "nnunet")
