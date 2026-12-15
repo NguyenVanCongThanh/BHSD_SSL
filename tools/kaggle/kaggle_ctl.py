@@ -538,6 +538,8 @@ def main():
                                     help="Ghi đè method.warmup_iters (vd: 500)")
         command_parser.add_argument("--run-name", default=None,
                                     help="Tên run đồng bộ 1:1 cho cả EXP_NAME và W&B run name (bỏ trống sẽ tự động sinh theo setting + flags)")
+        command_parser.add_argument("--wandb-project", default=None,
+                                    help="Ghi đè tên W&B project (vd: BHSD_FSL để gom chung tất cả các run FSL vào 1 project)")
         command_parser.add_argument("--override", action="append", default=None,
                                     help="Ghi đè tổng quát dạng KEY=VALUE (lặp được nhiều lần, vd: --override method.tversky_alpha=0.3)")
 

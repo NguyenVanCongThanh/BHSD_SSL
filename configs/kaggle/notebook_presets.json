@@ -304,12 +304,16 @@
         "model_name": "unet3d",
         "batch_size": 4,
         "labeled_bs": 4,
+        "max_samples": 154,
+        "labeled_sampling": "stratified",
+        "val_interval": 500,
+        "save_interval": 1000,
         "max_iter": 15000,
         "val_stride_xy": 128,
         "val_stride_z": 16,
         "patch_size_eval": ["32", "256", "256"],
         "config_file": "configs/experiments/bhsd_supervised_unet3d_binary_fold0.yaml",
-        "arch_desc": "- **3D U-Net Đẳng Hướng (Binary FSL-Aligned, 15k iters)**: Patch [32, 256, 256], aug nnU-Net, đối sánh trực tiếp với nnU-Net 3D 5 tầng (S2) và V-Net 5 tầng (S7).\n",
+        "arch_desc": "- **3D U-Net Plain + InstanceNorm3d (Binary Protocol-Aligned, 15k iters)**: Patch [32, 256, 256], aug nnU-Net, Sample Dice, stratified sampling.\n",
         "extra_cli_lines": [
           "    \"--model\", \"unet3d\",\n"
         ]
@@ -318,12 +322,16 @@
         "model_name": "unetr",
         "batch_size": 4,
         "labeled_bs": 4,
+        "max_samples": 154,
+        "labeled_sampling": "stratified",
+        "val_interval": 500,
+        "save_interval": 1000,
         "max_iter": 15000,
         "val_stride_xy": 80,
         "val_stride_z": 16,
         "patch_size_eval": ["32", "160", "160"],
         "config_file": "configs/experiments/bhsd_supervised_unetr_binary_fold0.yaml",
-        "arch_desc": "- **UNETR 3D ViT Transformer (146M params, Binary 15k iters)**: Patch [32, 160, 160], AdamW (lr=1e-4), aug nnU-Net, đối sánh Transformer 3D trên BHSD Fold 0.\n",
+        "arch_desc": "- **UNETR 3D ViT-B/16 + InstanceNorm3d + GELU (146M params, Binary 15k iters)**: Patch [32, 160, 160], AdamW (lr=1e-4) + warmup 1k, aug nnU-Net, Sample Dice, stratified sampling.\n",
         "extra_cli_lines": [
           "    \"--model\", \"unetr\",\n"
         ]

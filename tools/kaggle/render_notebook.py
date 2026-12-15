@@ -291,6 +291,7 @@ class NotebookRenderOptions:
     use_sync_bn: bool = False
     single_gpu: bool = False
     run_name: Optional[str] = None
+    wandb_project: Optional[str] = None
     extra_overrides: List[Tuple[str, str]] = field(default_factory=list)
 
     @classmethod
@@ -335,6 +336,7 @@ class NotebookRenderOptions:
             use_sync_bn=_env_bool("BHSD_USE_SYNC_BN"),
             single_gpu=_env_bool("BHSD_SINGLE_GPU"),
             run_name=_env_opt_str("BHSD_RUN_NAME"),
+            wandb_project=_env_opt_str("BHSD_WANDB_PROJECT"),
             extra_overrides=_parse_extra_overrides(extra_raw),
         )
 
@@ -372,6 +374,7 @@ class NotebookRenderOptions:
             use_sync_bn=bool(getattr(args, "use_sync_bn", False)),
             single_gpu=bool(getattr(args, "single_gpu", False)),
             run_name=getattr(args, "run_name", None),
+            wandb_project=getattr(args, "wandb_project", None),
             extra_overrides=_parse_extra_overrides(getattr(args, "override", None)),
         )
 
@@ -583,7 +586,7 @@ def render_training_notebook(
 
     val_interval = int(spec.get("val_interval", defaults["val_interval"]))
     save_interval = int(spec.get("save_interval", defaults["save_interval"]))
-    wandb_project = spec.get("wandb_project", defaults["wandb_project"])
+    wandb_project = opts.wandb_project or spec.get("wandb_project", defaults["wandb_project"])
 
     model_name = spec["model_name"]
     batch_size = int(opts.batch_size if opts.batch_size is not None else spec["batch_size"])
