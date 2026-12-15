@@ -47,6 +47,7 @@ class BCPMethod(BaseMethod):
 
         self.mask_ratio = float(getattr(self.cfg.method, 'mask_ratio', 2 / 3))
         self.u_weight = float(getattr(self.cfg.method, 'u_weight', 0.5))
+        self.confidence_thresh = float(getattr(self.cfg.method, 'confidence_thresh', 0.0))
         self.consistency_rampup = float(getattr(self.cfg.method, 'consistency_rampup', 0.0))
         self.consistency_rampup_unit = resolve_rampup_unit(
             getattr(self.cfg.method, 'consistency_rampup_unit', None),
@@ -70,6 +71,13 @@ class BCPMethod(BaseMethod):
         self.dice_loss = MaskDiceLoss(
             nclass=self.num_classes,
             batch_dice=self.batch_dice,
+            ddp=self.is_ddp
+        )
+        # Stage 2 masked regions can be empty on single samples (especially small lesions in 29.6% inner crops);
+        # aggregate inter/union across both BCP directions and DDP ranks to prevent empty-target Dice gradient collapse.
+        self.self_dice_loss = MaskDiceLoss(
+            nclass=self.num_classes,
+            batch_dice=True,
             ddp=self.is_ddp
         )
         sup_ce_cfg = getattr(self.cfg.method, 'sup_ce_weight', None)
@@ -160,13 +168,20 @@ class BCPMethod(BaseMethod):
         unimg_a, unimg_b = batch.unimg_a, batch.unimg_b
         sub_bs = batch.sub_bs
 
-        # 1. EMA Teacher predicts pseudo-labels on unlabeled data
+        # 1. EMA Teacher predicts pseudo-labels (and optional confidence mask) on unlabeled data
         with torch.no_grad():
             un_logits = extract_logits(self.ema_model(unimg))
             un_prob = F.softmax(un_logits, dim=1)
-            plab = torch.argmax(un_prob, dim=1).long()
+            un_conf, plab = torch.max(un_prob, dim=1)
+            plab = plab.long()
+            if self.confidence_thresh > 0.0:
+                conf_mask = (un_conf >= self.confidence_thresh).float()
+            else:
+                conf_mask = torch.ones_like(un_conf)
             plab_a = plab[:sub_bs]
             plab_b = plab[sub_bs:2 * sub_bs] if plab.shape[0] >= 2 * sub_bs else plab[:sub_bs]
+            conf_a = conf_mask[:sub_bs]
+            conf_b = conf_mask[sub_bs:2 * sub_bs] if conf_mask.shape[0] >= 2 * sub_bs else conf_mask[:sub_bs]
 
             img_mask, _ = context_mask(img_a, self.mask_ratio)
 
@@ -185,30 +200,32 @@ class BCPMethod(BaseMethod):
         logits_out = student_logits[sub_bs:]
 
         # 4. Region-separated BCP loss (Bai et al., CVPR 2023, Eq. 6-7):
-        # Compute CE and Dice separately on labeled (weight 1.0) and unlabeled (weight current_u_weight)
-        # regions so u_weight is never cancelled in Dice and CE respects the exact 1:alpha ratio.
+        # Compute CE separately per direction/region, and aggregate Dice inter/union across both
+        # directions + DDP ranks for GT (sup) and confidence-filtered pseudo-labels (unsup).
         current_u_weight = self.get_current_u_weight(iter_num)
         mask_f = img_mask.float()
         inv_mask_f = 1.0 - mask_f
+        mask_b = mask_f.unsqueeze(0).expand(sub_bs, -1, -1, -1)
+        inv_mask_b = inv_mask_f.unsqueeze(0).expand(sub_bs, -1, -1, -1)
 
         loss_ce_sup = 0.5 * (
             compute_masked_ce_loss(logits_in, lab_a, mask_f)
             + compute_masked_ce_loss(logits_out, lab_b, inv_mask_f)
         )
-        loss_dice_sup = 0.5 * (
-            self.dice_loss(logits_in, lab_a, mask=mask_f)
-            + self.dice_loss(logits_out, lab_b, mask=inv_mask_f)
-        )
+        sup_targets = torch.cat((lab_a, lab_b), dim=0)
+        sup_mask = torch.cat((mask_b, inv_mask_b), dim=0)
+        loss_dice_sup = self.self_dice_loss(student_logits, sup_targets, mask=sup_mask)
         loss_sup = self.sup_ce_weight * loss_ce_sup + self.sup_dice_weight * loss_dice_sup
 
+        unsup_mask_in = inv_mask_b * conf_a
+        unsup_mask_out = mask_b * conf_b
         loss_ce_unsup = 0.5 * (
-            compute_masked_ce_loss(logits_in, plab_a, inv_mask_f)
-            + compute_masked_ce_loss(logits_out, plab_b, mask_f)
+            compute_masked_ce_loss(logits_in, plab_a, unsup_mask_in)
+            + compute_masked_ce_loss(logits_out, plab_b, unsup_mask_out)
         )
-        loss_dice_unsup = 0.5 * (
-            self.dice_loss(logits_in, plab_a, mask=inv_mask_f)
-            + self.dice_loss(logits_out, plab_b, mask=mask_f)
-        )
+        unsup_targets = torch.cat((plab_a, plab_b), dim=0)
+        unsup_mask = torch.cat((unsup_mask_in, unsup_mask_out), dim=0)
+        loss_dice_unsup = self.self_dice_loss(student_logits, unsup_targets, mask=unsup_mask)
         loss_unsup = self.sup_ce_weight * loss_ce_unsup + self.sup_dice_weight * loss_dice_unsup
 
         total_loss = loss_sup + current_u_weight * loss_unsup
@@ -222,6 +239,7 @@ class BCPMethod(BaseMethod):
             "weight": float(current_u_weight),
             "ce": float(loss_ce_total.item()),
             "dice": float(loss_dice_total.item()),
+            "plab_conf_ratio": float(conf_mask.mean().item()),
         }
         return total_loss, loss_dict
 

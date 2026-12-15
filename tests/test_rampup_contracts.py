@@ -128,12 +128,19 @@ class TestRampupContracts(unittest.TestCase):
         self.assertEqual(mt_rd.consistency_rampdown_start, 11000)
         self.assertAlmostEqual(mt_rd.get_current_consistency_weight(15000, 15000 / 64), 0.025, places=6)
 
-    def test_bcp_constant_u_weight_when_rampup_zero(self):
+    def test_bcp_rampup_and_conf_thresh_defaults(self):
         cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_fsl_aligned_fold0.yaml")
         bcp = BCPMethod(_TinySegNet(2), cfg)
-        self.assertEqual(bcp.consistency_rampup, 0.0)
+        self.assertEqual(bcp.consistency_rampup, 2500.0)
+        self.assertEqual(bcp.confidence_thresh, 0.85)
+        self.assertEqual(bcp.ema_decay, 0.995)
+        self.assertLess(bcp.get_current_u_weight(0), 0.02)
+        self.assertAlmostEqual(bcp.get_current_u_weight(2500), 0.5, places=6)
+        self.assertAlmostEqual(bcp.get_current_u_weight(12000), 0.5, places=6)
+
+        # Explicit zero rampup retains constant u_weight
+        bcp.consistency_rampup = 0.0
         self.assertEqual(bcp.get_current_u_weight(1), 0.5)
-        self.assertEqual(bcp.get_current_u_weight(12000), 0.5)
 
     def test_bcp_region_separated_loss_and_zero_u_weight(self):
         import numpy as np
@@ -141,6 +148,8 @@ class TestRampupContracts(unittest.TestCase):
         bcp = BCPMethod(_TinySegNet(2), cfg)
         bcp.model.eval()
         bcp.labeled_bs = 2
+        bcp.confidence_thresh = 0.0
+        bcp.consistency_rampup = 0.0
         torch.manual_seed(0)
         batch = {
             "image": torch.randn(4, 1, 6, 6, 6),
@@ -164,9 +173,30 @@ class TestRampupContracts(unittest.TestCase):
         np.random.seed(10)
         loss_1, dict_1 = bcp.selftrain_step(batch, 0)
 
+        self.assertIn("plab_conf_ratio", dict_half)
+        self.assertGreaterEqual(dict_half["plab_conf_ratio"], 0.0)
+        self.assertLessEqual(dict_half["plab_conf_ratio"], 1.0)
         self.assertAlmostEqual(dict_0["supervised"], dict_half["supervised"], places=5)
         self.assertAlmostEqual(dict_half["consistency"], dict_1["consistency"], places=5)
         self.assertTrue(torch.allclose(loss_half, loss_0 + 0.5 * (loss_1 - loss_0), atol=1e-5))
+
+    def test_bcp_aggregated_self_dice_prevents_empty_region_collapse(self):
+        import numpy as np
+        cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_fsl_aligned_fold0.yaml")
+        bcp = BCPMethod(_TinySegNet(2), cfg)
+        bcp.model.eval()
+        bcp.labeled_bs = 2
+        bcp.u_weight = 0.0
+        torch.manual_seed(1)
+        # First labeled sample has foreground; second labeled sample is completely empty
+        labels = torch.zeros(4, 6, 6, 6, dtype=torch.long)
+        labels[0, :, :, :] = 1
+        batch = {"image": torch.randn(4, 1, 6, 6, 6), "label": labels}
+        np.random.seed(3)
+        loss, _ = bcp.selftrain_step(batch, 0)
+        loss.backward()
+        grad_norm = sum(p.grad.abs().sum().item() for p in bcp.model.parameters() if p.grad is not None)
+        self.assertGreater(grad_norm, 1e-4)
 
     def test_bcp_continuous_global_lr_across_phases(self):
         cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_fsl_aligned_fold0.yaml")
