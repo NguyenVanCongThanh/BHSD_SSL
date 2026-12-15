@@ -34,12 +34,25 @@ class SingleConv3DBlock(nn.Module):
         return self.block(x)
 
 
+def _make_norm3d(normalization: str, num_features: int) -> nn.Module:
+    norm = str(normalization).strip().lower()
+    if norm in ("batchnorm", "bn", "batch"):
+        return nn.BatchNorm3d(num_features)
+    if norm in ("instancenorm", "in", "instance"):
+        return nn.InstanceNorm3d(num_features, affine=True)
+    if norm in ("groupnorm", "gn", "group"):
+        return nn.GroupNorm(min(16, num_features), num_features)
+    if norm == "none":
+        return nn.Identity()
+    raise ValueError(f"Unsupported normalization for UNETR: {normalization!r}")
+
+
 class Conv3DBlock(nn.Module):
-    def __init__(self, in_planes: int, out_planes: int, kernel_size: int = 3):
+    def __init__(self, in_planes: int, out_planes: int, kernel_size: int = 3, normalization: str = "batchnorm"):
         super().__init__()
         self.block = nn.Sequential(
             SingleConv3DBlock(in_planes, out_planes, kernel_size),
-            nn.BatchNorm3d(out_planes),
+            _make_norm3d(normalization, out_planes),
             nn.ReLU(inplace=True)
         )
 
@@ -48,12 +61,12 @@ class Conv3DBlock(nn.Module):
 
 
 class Deconv3DBlock(nn.Module):
-    def __init__(self, in_planes: int, out_planes: int, kernel_size: int = 3):
+    def __init__(self, in_planes: int, out_planes: int, kernel_size: int = 3, normalization: str = "batchnorm"):
         super().__init__()
         self.block = nn.Sequential(
             SingleDeconv3DBlock(in_planes, out_planes),
             SingleConv3DBlock(out_planes, out_planes, kernel_size),
-            nn.BatchNorm3d(out_planes),
+            _make_norm3d(normalization, out_planes),
             nn.ReLU(inplace=True)
         )
 
@@ -106,14 +119,21 @@ class SelfAttention(nn.Module):
 
 
 class PositionwiseFeedForward(nn.Module):
-    def __init__(self, d_model: int = 768, d_ff: int = 2048, dropout: float = 0.1):
+    def __init__(self, d_model: int = 768, d_ff: int = 2048, dropout: float = 0.1, mlp_act: str = "relu"):
         super().__init__()
         self.w_1 = nn.Linear(d_model, d_ff)
         self.w_2 = nn.Linear(d_ff, d_model)
         self.dropout = nn.Dropout(dropout)
+        act = str(mlp_act).strip().lower()
+        if act == "gelu":
+            self.act = F.gelu
+        elif act == "relu":
+            self.act = F.relu
+        else:
+            raise ValueError(f"Unsupported mlp_act for UNETR: {mlp_act!r}")
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.w_2(self.dropout(F.relu(self.w_1(x))))
+        return self.w_2(self.dropout(self.act(self.w_1(x))))
 
 
 class Embeddings(nn.Module):
@@ -139,11 +159,19 @@ class Embeddings(nn.Module):
 
 
 class TransformerBlock(nn.Module):
-    def __init__(self, embed_dim: int, num_heads: int, dropout: float, cube_size: Tuple[int, int, int], patch_size: int):
+    def __init__(
+        self,
+        embed_dim: int,
+        num_heads: int,
+        dropout: float,
+        cube_size: Tuple[int, int, int],
+        patch_size: int,
+        mlp_act: str = "relu",
+    ):
         super().__init__()
         self.attention_norm = nn.LayerNorm(embed_dim, eps=1e-6)
         self.mlp_norm = nn.LayerNorm(embed_dim, eps=1e-6)
-        self.mlp = PositionwiseFeedForward(embed_dim, 2048, dropout)
+        self.mlp = PositionwiseFeedForward(embed_dim, 2048, dropout, mlp_act=mlp_act)
         self.attn = SelfAttention(num_heads, embed_dim, dropout)
 
     def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
@@ -168,14 +196,15 @@ class Transformer(nn.Module):
         num_heads: int,
         num_layers: int,
         dropout: float,
-        extract_layers: List[int]
+        extract_layers: List[int],
+        mlp_act: str = "relu",
     ):
         super().__init__()
         self.embeddings = Embeddings(input_dim, embed_dim, cube_size, patch_size, dropout)
         self.layer = nn.ModuleList()
         self.extract_layers = extract_layers
         for _ in range(num_layers):
-            self.layer.append(TransformerBlock(embed_dim, num_heads, dropout, cube_size, patch_size))
+            self.layer.append(TransformerBlock(embed_dim, num_heads, dropout, cube_size, patch_size, mlp_act=mlp_act))
 
     def forward(self, x: torch.Tensor) -> List[torch.Tensor]:
         extract_layers = []
@@ -201,7 +230,9 @@ class UNETR(nn.Module):
         embed_dim: int = 768,
         patch_size: int = 16,
         num_heads: int = 12,
-        dropout: float = 0.1
+        dropout: float = 0.1,
+        normalization: str = "batchnorm",
+        mlp_act: str = "relu",
     ):
         super().__init__()
         self.input_dim = in_channels
@@ -209,50 +240,53 @@ class UNETR(nn.Module):
         self.embed_dim = embed_dim
         self.img_shape = img_shape
         self.patch_size = patch_size
+        self.normalization = normalization
+        self.mlp_act = mlp_act
         self.num_layers = 12
         self.ext_layers = [3, 6, 9, 12]
         self.patch_dim = [int(x / patch_size) for x in img_shape]
 
         self.transformer = Transformer(
             in_channels, embed_dim, img_shape, patch_size,
-            num_heads, self.num_layers, dropout, self.ext_layers
+            num_heads, self.num_layers, dropout, self.ext_layers,
+            mlp_act=mlp_act,
         )
 
         self.decoder0 = nn.Sequential(
-            Conv3DBlock(in_channels, 32, 3),
-            Conv3DBlock(32, 64, 3)
+            Conv3DBlock(in_channels, 32, 3, normalization=normalization),
+            Conv3DBlock(32, 64, 3, normalization=normalization)
         )
         self.decoder3 = nn.Sequential(
-            Deconv3DBlock(embed_dim, 512),
-            Deconv3DBlock(512, 256),
-            Deconv3DBlock(256, 128)
+            Deconv3DBlock(embed_dim, 512, normalization=normalization),
+            Deconv3DBlock(512, 256, normalization=normalization),
+            Deconv3DBlock(256, 128, normalization=normalization)
         )
         self.decoder6 = nn.Sequential(
-            Deconv3DBlock(embed_dim, 512),
-            Deconv3DBlock(512, 256),
+            Deconv3DBlock(embed_dim, 512, normalization=normalization),
+            Deconv3DBlock(512, 256, normalization=normalization),
         )
-        self.decoder9 = Deconv3DBlock(embed_dim, 512)
+        self.decoder9 = Deconv3DBlock(embed_dim, 512, normalization=normalization)
         self.decoder12_upsampler = SingleDeconv3DBlock(embed_dim, 512)
 
         self.decoder9_upsampler = nn.Sequential(
-            Conv3DBlock(1024, 512),
-            Conv3DBlock(512, 512),
-            Conv3DBlock(512, 512),
+            Conv3DBlock(1024, 512, normalization=normalization),
+            Conv3DBlock(512, 512, normalization=normalization),
+            Conv3DBlock(512, 512, normalization=normalization),
             SingleDeconv3DBlock(512, 256)
         )
         self.decoder6_upsampler = nn.Sequential(
-            Conv3DBlock(512, 256),
-            Conv3DBlock(256, 256),
+            Conv3DBlock(512, 256, normalization=normalization),
+            Conv3DBlock(256, 256, normalization=normalization),
             SingleDeconv3DBlock(256, 128)
         )
         self.decoder3_upsampler = nn.Sequential(
-            Conv3DBlock(256, 128),
-            Conv3DBlock(128, 128),
+            Conv3DBlock(256, 128, normalization=normalization),
+            Conv3DBlock(128, 128, normalization=normalization),
             SingleDeconv3DBlock(128, 64)
         )
         self.decoder0_header = nn.Sequential(
-            Conv3DBlock(128, 64),
-            Conv3DBlock(64, 64),
+            Conv3DBlock(128, 64, normalization=normalization),
+            Conv3DBlock(64, 64, normalization=normalization),
             SingleConv3DBlock(64, num_classes, 1)
         )
 

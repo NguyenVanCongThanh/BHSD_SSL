@@ -15,17 +15,39 @@ from torch.nn import (
 from core.registry import MODELS
 
 
+def _make_norm3d(normalization: str, num_features: int) -> nn.Module:
+    norm = str(normalization).strip().lower()
+    if norm in ("batchnorm", "bn", "batch"):
+        return BatchNorm3d(num_features)
+    if norm in ("instancenorm", "in", "instance"):
+        return nn.InstanceNorm3d(num_features, affine=True)
+    if norm in ("groupnorm", "gn", "group"):
+        return nn.GroupNorm(min(16, num_features), num_features)
+    if norm == "none":
+        return nn.Identity()
+    raise ValueError(f"Unsupported normalization for UNet3D: {normalization!r}")
+
+
 class Conv3DBlock(Module):
-    def __init__(self, in_feat: int, out_feat: int, kernel: int = 3, stride: int = 1, padding: int = 1, residual: Optional[str] = None):
+    def __init__(
+        self,
+        in_feat: int,
+        out_feat: int,
+        kernel: int = 3,
+        stride: int = 1,
+        padding: int = 1,
+        residual: Optional[str] = None,
+        normalization: str = "batchnorm",
+    ):
         super(Conv3DBlock, self).__init__()
         self.conv1 = Sequential(
             Conv3d(in_feat, out_feat, kernel_size=kernel, stride=stride, padding=padding, bias=True),
-            BatchNorm3d(out_feat),
+            _make_norm3d(normalization, out_feat),
             ReLU(inplace=True)
         )
         self.conv2 = Sequential(
             Conv3d(out_feat, out_feat, kernel_size=kernel, stride=stride, padding=padding, bias=True),
-            BatchNorm3d(out_feat),
+            _make_norm3d(normalization, out_feat),
             ReLU(inplace=True)
         )
         self.residual = residual
@@ -68,6 +90,7 @@ class UNet3D(Module):
         feat_channels: Optional[List[int]] = None,
         residual: Optional[str] = 'conv',
         has_dropout: bool = True,
+        normalization: str = 'batchnorm',
         **kwargs
     ):
         super(UNet3D, self).__init__()
@@ -75,6 +98,7 @@ class UNet3D(Module):
             logging.warning("[UNet3D] Ignored unsupported kwargs: %s", sorted(kwargs.keys()))
         if feat_channels is None:
             feat_channels = [32, 64, 128, 256, 512]
+        self.normalization = normalization
 
         self.pool1 = MaxPool3d((2, 2, 2))
         self.pool2 = MaxPool3d((2, 2, 2))
@@ -82,17 +106,17 @@ class UNet3D(Module):
         self.pool4 = MaxPool3d((2, 2, 2))
 
         # Encoder convolutions
-        self.conv_blk1 = Conv3DBlock(in_channels, feat_channels[0], residual=residual)
-        self.conv_blk2 = Conv3DBlock(feat_channels[0], feat_channels[1], residual=residual)
-        self.conv_blk3 = Conv3DBlock(feat_channels[1], feat_channels[2], residual=residual)
-        self.conv_blk4 = Conv3DBlock(feat_channels[2], feat_channels[3], residual=residual)
-        self.conv_blk5 = Conv3DBlock(feat_channels[3], feat_channels[4], residual=residual)
+        self.conv_blk1 = Conv3DBlock(in_channels, feat_channels[0], residual=residual, normalization=normalization)
+        self.conv_blk2 = Conv3DBlock(feat_channels[0], feat_channels[1], residual=residual, normalization=normalization)
+        self.conv_blk3 = Conv3DBlock(feat_channels[1], feat_channels[2], residual=residual, normalization=normalization)
+        self.conv_blk4 = Conv3DBlock(feat_channels[2], feat_channels[3], residual=residual, normalization=normalization)
+        self.conv_blk5 = Conv3DBlock(feat_channels[3], feat_channels[4], residual=residual, normalization=normalization)
 
         # Decoder convolutions
-        self.dec_conv_blk4 = Conv3DBlock(2 * feat_channels[3], feat_channels[3], residual=residual)
-        self.dec_conv_blk3 = Conv3DBlock(2 * feat_channels[2], feat_channels[2], residual=residual)
-        self.dec_conv_blk2 = Conv3DBlock(2 * feat_channels[1], feat_channels[1], residual=residual)
-        self.dec_conv_blk1 = Conv3DBlock(2 * feat_channels[0], feat_channels[0], residual=residual)
+        self.dec_conv_blk4 = Conv3DBlock(2 * feat_channels[3], feat_channels[3], residual=residual, normalization=normalization)
+        self.dec_conv_blk3 = Conv3DBlock(2 * feat_channels[2], feat_channels[2], residual=residual, normalization=normalization)
+        self.dec_conv_blk2 = Conv3DBlock(2 * feat_channels[1], feat_channels[1], residual=residual, normalization=normalization)
+        self.dec_conv_blk1 = Conv3DBlock(2 * feat_channels[0], feat_channels[0], residual=residual, normalization=normalization)
 
         # Decoder upsamplers
         self.deconv_blk4 = Deconv3DBlock(feat_channels[4], feat_channels[3])

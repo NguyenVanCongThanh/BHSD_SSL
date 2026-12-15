@@ -1,12 +1,13 @@
-# Experiment Preset: BHSD Binary Supervised UNETR (3D ViT Transformer Baseline, Fold 0)
-# Official Wave 3 benchmark: 146M-param Transformer reference (15k iters, AdamW, patch 32x160x160 for T4 VRAM).
+# Experiment Preset: BHSD Binary Supervised UNETR (3D ViT-B/16 Transformer Baseline, Protocol-Aligned, Fold 0)
+# Aligned with bhsd_supervised_vnet5_plus_binary_fold0.yaml (15k iters, Sample Dice, stratified sampling),
+# with Transformer-standard AdamW + linear warmup (1k iters), GELU MLP, InstanceNorm3d decoder, and 32x160^2 patch for T4 VRAM.
 experiment:
   name: "bhsd_supervised_unetr_binary_fold0"
   task: "binary"
   num_classes: 2
   fold: 0
   seed: 1337
-  deterministic: false
+  deterministic: true
   phase: "all"
   amp: true
 
@@ -20,6 +21,8 @@ model:
   patch_size: 16
   num_heads: 12
   dropout: 0.1
+  normalization: "instancenorm"
+  mlp_act: "gelu"
 
 method:
   name: "supervised"
@@ -29,10 +32,13 @@ method:
   clip_norm: 12.0
   lr_scheduler: "poly"
   poly_power: 0.9
+  warmup_iters: 1000
   max_iteration: 15000
   lr_max_iteration: 15000
   deep_supervision: false
   batch_dice: false
+  sup_ce_weight: 0.5
+  sup_dice_weight: 0.5
 
 data:
   patch_size: [32, 160, 160]
@@ -40,7 +46,7 @@ data:
   labeled_bs: 4
   labelnum: 154
   max_samples: 154
-  labeled_sampling: "first"
+  labeled_sampling: "stratified"
   foreground_prob: 0.5
   aug_preset: "nnunet"
   extended_aug: true
@@ -56,6 +62,7 @@ logging:
   val_eval_space: "preprocessed"
   val_gaussian: true
   val_amp: true
+  val_tta: false
   val_visualize: true
   num_vis_samples: 4
   use_wandb: true
