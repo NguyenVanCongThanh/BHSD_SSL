@@ -132,8 +132,9 @@ class TestRampupContracts(unittest.TestCase):
         cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_fsl_aligned_fold0.yaml")
         bcp = BCPMethod(_TinySegNet(2), cfg)
         self.assertEqual(bcp.consistency_rampup, 2500.0)
-        self.assertEqual(bcp.confidence_thresh, 0.85)
+        self.assertEqual(bcp.confidence_thresh, 0.0)
         self.assertEqual(bcp.ema_decay, 0.995)
+        self.assertFalse(bcp.batch_dice)
         self.assertLess(bcp.get_current_u_weight(0), 0.02)
         self.assertAlmostEqual(bcp.get_current_u_weight(2500), 0.5, places=6)
         self.assertAlmostEqual(bcp.get_current_u_weight(12000), 0.5, places=6)
@@ -142,7 +143,7 @@ class TestRampupContracts(unittest.TestCase):
         bcp.consistency_rampup = 0.0
         self.assertEqual(bcp.get_current_u_weight(1), 0.5)
 
-    def test_bcp_region_separated_loss_and_zero_u_weight(self):
+    def test_bcp_unified_weighted_loss_and_zero_u_weight(self):
         import numpy as np
         cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_fsl_aligned_fold0.yaml")
         bcp = BCPMethod(_TinySegNet(2), cfg)
@@ -174,13 +175,14 @@ class TestRampupContracts(unittest.TestCase):
         loss_1, dict_1 = bcp.selftrain_step(batch, 0)
 
         self.assertIn("plab_conf_ratio", dict_half)
-        self.assertGreaterEqual(dict_half["plab_conf_ratio"], 0.0)
-        self.assertLessEqual(dict_half["plab_conf_ratio"], 1.0)
-        self.assertAlmostEqual(dict_0["supervised"], dict_half["supervised"], places=5)
-        self.assertAlmostEqual(dict_half["consistency"], dict_1["consistency"], places=5)
-        self.assertTrue(torch.allclose(loss_half, loss_0 + 0.5 * (loss_1 - loss_0), atol=1e-5))
+        self.assertEqual(dict_half["plab_conf_ratio"], 1.0)
+        self.assertEqual(dict_0["weight"], 0.0)
+        self.assertEqual(dict_half["weight"], 0.5)
+        self.assertEqual(dict_1["weight"], 1.0)
+        self.assertFalse(torch.allclose(loss_0, loss_half))
+        self.assertFalse(torch.allclose(loss_half, loss_1))
 
-    def test_bcp_aggregated_self_dice_prevents_empty_region_collapse(self):
+    def test_bcp_unified_sample_dice_keeps_valid_gradients(self):
         import numpy as np
         cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_fsl_aligned_fold0.yaml")
         bcp = BCPMethod(_TinySegNet(2), cfg)
@@ -198,7 +200,7 @@ class TestRampupContracts(unittest.TestCase):
         grad_norm = sum(p.grad.abs().sum().item() for p in bcp.model.parameters() if p.grad is not None)
         self.assertGreater(grad_norm, 1e-4)
 
-    def test_bcp_continuous_global_lr_across_phases(self):
+    def test_bcp_independent_phase_lr_schedules(self):
         cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_fsl_aligned_fold0.yaml")
         bcp = BCPMethod(_TinySegNet(2), cfg)
         bcp.setup_optimizer()
@@ -209,9 +211,8 @@ class TestRampupContracts(unittest.TestCase):
         lr_self_start = bcp.update_learning_rate(0, 12000)
         lr_self_end = bcp.update_learning_rate(11999, 12000)
         self.assertAlmostEqual(lr_pre_start, 0.01, places=6)
-        self.assertGreater(lr_pre_end, 0.008)
-        self.assertLessEqual(lr_self_start, lr_pre_end)
-        self.assertAlmostEqual(lr_pre_end, lr_self_start, places=5)
+        self.assertLess(lr_pre_end, 1e-4)
+        self.assertAlmostEqual(lr_self_start, 0.01, places=6)
         self.assertLess(lr_self_end, 1e-4)
 
     def test_bcp_multiclass_config_uses_sample_dice(self):

@@ -91,7 +91,7 @@ class LogicAuditTests(unittest.TestCase):
         third, _ = trainer.train_step(altered, 0)
         self.assertFalse(torch.allclose(first, third))
 
-    def test_bcp_region_separated_loss_scales_linearly_with_u_weight(self):
+    def test_bcp_unified_weighted_loss_responds_to_u_weight(self):
         trainer = self.trainer(BCPMethod)
         trainer.u_weight = 0.0
         np.random.seed(7)
@@ -102,11 +102,13 @@ class LogicAuditTests(unittest.TestCase):
         trainer.u_weight = 1.0
         np.random.seed(7)
         loss_1, dict_1 = trainer.train_step(self.batch, 0)
-        self.assertAlmostEqual(dict_0['supervised'], dict_half['supervised'], places=5)
-        self.assertAlmostEqual(dict_half['consistency'], dict_1['consistency'], places=5)
-        self.assertTrue(torch.allclose(loss_half, loss_0 + 0.5 * (loss_1 - loss_0), atol=1e-5))
+        self.assertEqual(dict_0['weight'], 0.0)
+        self.assertEqual(dict_half['weight'], 0.5)
+        self.assertEqual(dict_1['weight'], 1.0)
+        self.assertFalse(torch.allclose(loss_0, loss_half))
+        self.assertFalse(torch.allclose(loss_half, loss_1))
 
-    def test_bcp_continuous_global_lr_across_phases(self):
+    def test_bcp_independent_phase_lr_schedules(self):
         trainer = self.trainer(BCPMethod)
         trainer.phase = 'all'
         trainer.pre_max_iteration = 3000
@@ -117,11 +119,10 @@ class LogicAuditTests(unittest.TestCase):
         trainer._active_phase = 'self_train'
         lr_self_start = trainer.update_learning_rate(0, 12000)
         lr_self_end = trainer.update_learning_rate(11999, 12000)
-        self.assertAlmostEqual(lr_pre_start, 0.01, places=6)
-        self.assertGreater(lr_pre_end, 0.008)
-        self.assertLessEqual(lr_self_start, lr_pre_end)
-        self.assertAlmostEqual(lr_pre_end, lr_self_start, places=5)
-        self.assertLess(lr_self_end, 1e-4)
+        self.assertAlmostEqual(lr_pre_start, 0.1, places=6)
+        self.assertLess(lr_pre_end, 1e-3)
+        self.assertAlmostEqual(lr_self_start, 0.1, places=6)
+        self.assertLess(lr_self_end, 1e-3)
 
     def test_fp16_dice_reduction_stays_finite(self):
         logits = torch.zeros(1, 2, 32, 64, 64, dtype=torch.float16)

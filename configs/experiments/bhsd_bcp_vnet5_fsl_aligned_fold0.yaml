@@ -43,7 +43,7 @@ method:
   sup_dice_weight: 0.5
   mask_ratio: 0.666667
   u_weight: 0.5
-  confidence_thresh: 0.85
+  confidence_thresh: 0.0
   consistency_rampup: 2500.0
   consistency_rampup_unit: "iter"
   ema_decay: 0.995
