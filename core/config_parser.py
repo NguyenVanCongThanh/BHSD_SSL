@@ -168,6 +168,7 @@ SECTION_MAPPING = {
     'optimizer': 'method',
     'pre_max_iteration': 'method',
     'self_max_iteration': 'method',
+    'self_lr_scale': 'method',
     'max_iteration': 'method',
     'lr_max_iteration': 'method',
     'lr-max-iteration': 'method',
@@ -346,7 +347,7 @@ KNOWN_SECTION_KEYS = {
     },
     'method': {
         'name', 'base_lr', 'momentum', 'weight_decay', 'lr_scheduler', 'poly_power',
-        'max_iteration', 'lr_max_iteration', 'pre_max_iteration', 'self_max_iteration', 'consistency',
+        'max_iteration', 'lr_max_iteration', 'pre_max_iteration', 'self_max_iteration', 'self_lr_scale', 'consistency',
         'consistency_rampup', 'consistency_rampup_unit', 'consistency_rampdown_start', 'consistency_min_factor',
         'consistency_type', 'bg_consistency_weight', 'confidence_thresh',
         'fg_confidence_max_thresh', 'consistency_dice_weight', 'consistency_mse_weight',

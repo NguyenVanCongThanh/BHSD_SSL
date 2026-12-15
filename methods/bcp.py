@@ -54,6 +54,7 @@ class BCPMethod(BaseMethod):
             self.consistency_rampup,
         )
         self.ema_decay = float(getattr(self.cfg.method, 'ema_decay', 0.99))
+        self.self_lr_scale = float(getattr(self.cfg.method, 'self_lr_scale', 1.0))
         self.pre_max_iteration = int(getattr(self.cfg.method, 'pre_max_iteration', 2000))
         self.self_max_iteration = int(getattr(self.cfg.method, 'self_max_iteration', 10000))
         self.phase = str(getattr(self.cfg.experiment, 'phase', 'all')).lower()
@@ -71,6 +72,14 @@ class BCPMethod(BaseMethod):
         self.dice_loss = MaskDiceLoss(
             nclass=self.num_classes,
             batch_dice=self.batch_dice,
+            ddp=self.is_ddp
+        )
+        # Stage 2 CutMix inner boxes (29.6% volume) frequently contain no foreground voxels on single samples
+        # under DDP (sub_bs=1); aggregate inter/union across both BCP directions and DDP ranks to prevent
+        # empty-target Dice gradient spikes while keeping Stage 1 and validation identical to other methods.
+        self.self_dice_loss = MaskDiceLoss(
+            nclass=self.num_classes,
+            batch_dice=True,
             ddp=self.is_ddp
         )
         sup_ce_cfg = getattr(self.cfg.method, 'sup_ce_weight', None)
@@ -206,7 +215,7 @@ class BCPMethod(BaseMethod):
         weights = torch.cat((w_in, w_out), dim=0)
 
         loss_ce = compute_masked_ce_loss(student_logits, mix_labs, weights)
-        loss_dice = self.dice_loss(student_logits, mix_labs, mask=weights)
+        loss_dice = self.self_dice_loss(student_logits, mix_labs, mask=weights)
         total_loss = self.sup_ce_weight * loss_ce + self.sup_dice_weight * loss_dice
 
         loss_dict = {
@@ -219,6 +228,15 @@ class BCPMethod(BaseMethod):
             "plab_conf_ratio": float(conf_mask.mean().item()),
         }
         return total_loss, loss_dict
+
+    def update_learning_rate(self, iter_num: int, max_iterations: int) -> float:
+        """Apply independent per-phase LR schedules with optional Stage 2 scale factor for smooth handoff."""
+        current_lr = super().update_learning_rate(iter_num, max_iterations)
+        if self._active_phase == 'self_train' and self.self_lr_scale != 1.0:
+            current_lr = float(current_lr * self.self_lr_scale)
+            for param_group in self.optimizer.param_groups:
+                param_group['lr'] = current_lr
+        return current_lr
 
     def after_optimizer_step(self, iter_num: int):
         """Update EMA Teacher strictly after validated optimizer step during Stage 2."""

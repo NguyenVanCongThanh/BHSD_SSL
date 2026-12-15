@@ -134,7 +134,10 @@ class TestRampupContracts(unittest.TestCase):
         self.assertEqual(bcp.consistency_rampup, 2500.0)
         self.assertEqual(bcp.confidence_thresh, 0.0)
         self.assertEqual(bcp.ema_decay, 0.995)
+        self.assertEqual(bcp.self_lr_scale, 0.5)
         self.assertFalse(bcp.batch_dice)
+        self.assertFalse(bcp.dice_loss.batch_dice)
+        self.assertTrue(bcp.self_dice_loss.batch_dice)
         self.assertLess(bcp.get_current_u_weight(0), 0.02)
         self.assertAlmostEqual(bcp.get_current_u_weight(2500), 0.5, places=6)
         self.assertAlmostEqual(bcp.get_current_u_weight(12000), 0.5, places=6)
@@ -212,7 +215,7 @@ class TestRampupContracts(unittest.TestCase):
         lr_self_end = bcp.update_learning_rate(11999, 12000)
         self.assertAlmostEqual(lr_pre_start, 0.01, places=6)
         self.assertLess(lr_pre_end, 1e-4)
-        self.assertAlmostEqual(lr_self_start, 0.01, places=6)
+        self.assertAlmostEqual(lr_self_start, 0.005, places=6)
         self.assertLess(lr_self_end, 1e-4)
 
     def test_bcp_multiclass_config_uses_sample_dice(self):
