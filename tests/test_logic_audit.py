@@ -88,7 +88,7 @@ class LogicAuditTests(unittest.TestCase):
         self.assertTrue(torch.allclose(first, second))
         trainer.u_weight = 1.
         np.random.seed(10)
-        third, _ = trainer.train_step(altered, 0)
+        third, _ = trainer.train_step(self.batch, 0)
         self.assertFalse(torch.allclose(first, third))
 
     def test_bcp_unified_weighted_loss_responds_to_u_weight(self):
@@ -108,20 +108,24 @@ class LogicAuditTests(unittest.TestCase):
         self.assertFalse(torch.allclose(loss_0, loss_half))
         self.assertFalse(torch.allclose(loss_half, loss_1))
 
-    def test_bcp_independent_phase_lr_schedules(self):
+    def test_bcp_continuous_global_lr_schedule(self):
         trainer = self.trainer(BCPMethod)
         trainer.phase = 'all'
         trainer.pre_max_iteration = 3000
         trainer.self_max_iteration = 12000
+        trainer.self_warmup_iters = 500
         trainer._active_phase = 'pre_train'
         lr_pre_start = trainer.update_learning_rate(0, 3000)
         lr_pre_end = trainer.update_learning_rate(2999, 3000)
         trainer._active_phase = 'self_train'
         lr_self_start = trainer.update_learning_rate(0, 12000)
+        lr_self_post_warmup = trainer.update_learning_rate(500, 12000)
         lr_self_end = trainer.update_learning_rate(11999, 12000)
         self.assertAlmostEqual(lr_pre_start, 0.1, places=6)
-        self.assertLess(lr_pre_end, 1e-3)
-        self.assertAlmostEqual(lr_self_start, 0.1, places=6)
+        self.assertGreater(lr_pre_end, 0.08)
+        self.assertAlmostEqual(lr_self_start, lr_pre_end * 0.1, places=3)
+        self.assertGreater(lr_self_post_warmup, 0.075)
+        self.assertLess(lr_self_post_warmup, lr_pre_end)
         self.assertLess(lr_self_end, 1e-3)
 
     def test_fp16_dice_reduction_stays_finite(self):

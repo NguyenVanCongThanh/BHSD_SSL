@@ -103,7 +103,10 @@ def update_ema_variables(
     Supports dynamic alpha rampup early on or cosine schedule across training.
     """
     import math
-    if schedule == 'cosine' and global_step >= 0 and max_steps > 0:
+    sched = str(schedule or 'cosine').strip().lower()
+    if sched == 'fixed':
+        actual_alpha = alpha
+    elif sched == 'cosine' and global_step >= 0 and max_steps > 0:
         min_alpha = 0.99
         progress = min(max(global_step / max_steps, 0.0), 1.0)
         actual_alpha = min_alpha + (alpha - min_alpha) * 0.5 * (1.0 - math.cos(math.pi * progress))

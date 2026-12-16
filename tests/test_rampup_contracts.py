@@ -131,22 +131,26 @@ class TestRampupContracts(unittest.TestCase):
     def test_bcp_rampup_and_conf_thresh_defaults(self):
         cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_fsl_aligned_fold0.yaml")
         bcp = BCPMethod(_TinySegNet(2), cfg)
+        self.assertEqual(bcp.u_weight, 0.25)
         self.assertEqual(bcp.consistency_rampup, 2500.0)
-        self.assertEqual(bcp.confidence_thresh, 0.0)
-        self.assertEqual(bcp.ema_decay, 0.995)
-        self.assertEqual(bcp.self_lr_scale, 0.5)
+        self.assertEqual(bcp.confidence_thresh, 0.90)
+        self.assertEqual(bcp.ema_decay, 0.999)
+        self.assertEqual(bcp.ema_schedule, "fixed")
+        self.assertEqual(bcp.self_warmup_iters, 500)
         self.assertFalse(bcp.batch_dice)
         self.assertFalse(bcp.dice_loss.batch_dice)
-        self.assertTrue(bcp.self_dice_loss.batch_dice)
-        self.assertLess(bcp.get_current_u_weight(0), 0.02)
-        self.assertAlmostEqual(bcp.get_current_u_weight(2500), 0.5, places=6)
-        self.assertAlmostEqual(bcp.get_current_u_weight(12000), 0.5, places=6)
+        self.assertFalse(bcp.dice_loss.include_background)
+        self.assertFalse(bcp.unsup_dice_loss.batch_dice)
+        self.assertTrue(bcp.unsup_dice_loss.include_background)
+        self.assertLess(bcp.get_current_u_weight(0), 0.01)
+        self.assertAlmostEqual(bcp.get_current_u_weight(2500), 0.25, places=6)
+        self.assertAlmostEqual(bcp.get_current_u_weight(12000), 0.25, places=6)
 
         # Explicit zero rampup retains constant u_weight
         bcp.consistency_rampup = 0.0
-        self.assertEqual(bcp.get_current_u_weight(1), 0.5)
+        self.assertEqual(bcp.get_current_u_weight(1), 0.25)
 
-    def test_bcp_unified_weighted_loss_and_zero_u_weight(self):
+    def test_bcp_region_separated_loss_and_zero_u_weight(self):
         import numpy as np
         cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_fsl_aligned_fold0.yaml")
         bcp = BCPMethod(_TinySegNet(2), cfg)
@@ -169,23 +173,27 @@ class TestRampupContracts(unittest.TestCase):
         loss_0_alt, _ = bcp.selftrain_step(altered, 0)
         self.assertTrue(torch.allclose(loss_0, loss_0_alt, atol=1e-6))
 
-        bcp.u_weight = 0.5
+        bcp.u_weight = 0.25
         np.random.seed(10)
-        loss_half, dict_half = bcp.selftrain_step(batch, 0)
+        loss_quarter, dict_quarter = bcp.selftrain_step(batch, 0)
 
         bcp.u_weight = 1.0
         np.random.seed(10)
         loss_1, dict_1 = bcp.selftrain_step(batch, 0)
 
-        self.assertIn("plab_conf_ratio", dict_half)
-        self.assertEqual(dict_half["plab_conf_ratio"], 1.0)
+        self.assertIn("plab_conf_ratio", dict_quarter)
+        self.assertIn("plab_fg_ratio", dict_quarter)
+        self.assertIn("gt_fg_ratio", dict_quarter)
+        self.assertEqual(dict_quarter["plab_conf_ratio"], 1.0)
         self.assertEqual(dict_0["weight"], 0.0)
-        self.assertEqual(dict_half["weight"], 0.5)
+        self.assertEqual(dict_0["consistency"], 0.0)
+        self.assertEqual(dict_quarter["weight"], 0.25)
+        self.assertGreater(dict_quarter["consistency"], 0.0)
         self.assertEqual(dict_1["weight"], 1.0)
-        self.assertFalse(torch.allclose(loss_0, loss_half))
-        self.assertFalse(torch.allclose(loss_half, loss_1))
+        self.assertFalse(torch.allclose(loss_0, loss_quarter))
+        self.assertFalse(torch.allclose(loss_quarter, loss_1))
 
-    def test_bcp_unified_sample_dice_keeps_valid_gradients(self):
+    def test_bcp_sample_dice_keeps_valid_gradients(self):
         import numpy as np
         cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_fsl_aligned_fold0.yaml")
         bcp = BCPMethod(_TinySegNet(2), cfg)
@@ -203,7 +211,7 @@ class TestRampupContracts(unittest.TestCase):
         grad_norm = sum(p.grad.abs().sum().item() for p in bcp.model.parameters() if p.grad is not None)
         self.assertGreater(grad_norm, 1e-4)
 
-    def test_bcp_independent_phase_lr_schedules(self):
+    def test_bcp_continuous_global_lr_with_stage2_warmup(self):
         cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_fsl_aligned_fold0.yaml")
         bcp = BCPMethod(_TinySegNet(2), cfg)
         bcp.setup_optimizer()
@@ -212,15 +220,36 @@ class TestRampupContracts(unittest.TestCase):
         lr_pre_end = bcp.update_learning_rate(2999, 3000)
         bcp._active_phase = "self_train"
         lr_self_start = bcp.update_learning_rate(0, 12000)
+        lr_self_post_warmup = bcp.update_learning_rate(500, 12000)
         lr_self_end = bcp.update_learning_rate(11999, 12000)
         self.assertAlmostEqual(lr_pre_start, 0.01, places=6)
-        self.assertLess(lr_pre_end, 1e-4)
-        self.assertAlmostEqual(lr_self_start, 0.005, places=6)
+        self.assertGreater(lr_pre_end, 0.008)
+        self.assertAlmostEqual(lr_self_start, lr_pre_end * 0.1, places=4)
+        self.assertGreater(lr_self_post_warmup, 0.0075)
+        self.assertLess(lr_self_post_warmup, lr_pre_end)
         self.assertLess(lr_self_end, 1e-4)
+
+    def test_bcp_fixed_ema_schedule_honors_exact_decay(self):
+        cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_fsl_aligned_fold0.yaml")
+        bcp = BCPMethod(_TinySegNet(2), cfg)
+        with torch.no_grad():
+            for p in bcp.model.parameters():
+                p.fill_(1.0)
+            for p in bcp.ema_model.parameters():
+                p.fill_(0.0)
+        bcp._active_phase = "self_train"
+        bcp.after_optimizer_step(iter_num=0)
+        first_ema = next(bcp.ema_model.parameters())
+        self.assertTrue(torch.allclose(first_ema, torch.full_like(first_ema, 0.001), atol=1e-6))
 
     def test_bcp_multiclass_config_uses_sample_dice(self):
         cfg = load_config(config_path="configs/experiments/bhsd_bcp_vnet5_plus_mc_fold0.yaml")
         self.assertFalse(cfg.method.batch_dice)
+        self.assertEqual(cfg.method.u_weight, 0.25)
+        self.assertEqual(cfg.method.confidence_thresh, 0.90)
+        self.assertEqual(cfg.method.ema_decay, 0.999)
+        self.assertEqual(cfg.method.ema_schedule, "fixed")
+        self.assertEqual(cfg.method.self_warmup_iters, 500)
 
 
 if __name__ == "__main__":

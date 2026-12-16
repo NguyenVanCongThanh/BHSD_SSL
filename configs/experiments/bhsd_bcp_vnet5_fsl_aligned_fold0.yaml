@@ -42,12 +42,13 @@ method:
   sup_ce_weight: 0.5
   sup_dice_weight: 0.5
   mask_ratio: 0.666667
-  u_weight: 0.5
-  confidence_thresh: 0.0
+  u_weight: 0.25
+  confidence_thresh: 0.90
   consistency_rampup: 2500.0
   consistency_rampup_unit: "iter"
-  ema_decay: 0.995
-  self_lr_scale: 0.5
+  ema_decay: 0.999
+  ema_schedule: "fixed"
+  self_warmup_iters: 500
 
 data:
   patch_size: [32, 256, 256]
