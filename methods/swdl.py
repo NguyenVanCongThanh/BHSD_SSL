@@ -15,9 +15,15 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from core.registry import METHODS
-from core.constants import DEFAULT_SUPERVISED_CE_WEIGHT, DEFAULT_SUPERVISED_DICE_WEIGHT
+from core.constants import (
+    DEFAULT_CONSISTENCY_DICE_WEIGHT,
+    DEFAULT_CONSISTENCY_MSE_WEIGHT,
+    DEFAULT_FG_CONFIDENCE_MAX_THRESH,
+    DEFAULT_SUPERVISED_CE_WEIGHT,
+    DEFAULT_SUPERVISED_DICE_WEIGHT,
+)
 from methods.base_method import BaseMethod
-from losses import MaskDiceLoss
+from losses import MaskDiceLoss, ConsistencyLoss
 from utils.ramps import compute_rampup_factor, resolve_rampup_unit
 
 DEFAULT_SWDL_DS_WEIGHTS = [0.8, 0.6, 0.4, 0.2, 0.1]
@@ -48,6 +54,11 @@ class SWDLMethod(BaseMethod):
         self.feedback_scale = float(getattr(self.cfg.method, 'feedback_scale', 1e-3))
         self.ds_weights = getattr(self.cfg.method, 'ds_weights', DEFAULT_SWDL_DS_WEIGHTS)
         self.original_loss_mode = bool(getattr(self.cfg.method, 'original_loss_mode', False))
+        self.sup_branch_mode = str(getattr(self.cfg.method, 'sup_branch_mode', 'standard')).lower()
+
+        swdl_cons_type = getattr(self.cfg.method, 'consistency_type', None)
+        self.consistency_type = str(swdl_cons_type).lower() if swdl_cons_type is not None else 'mse'
+        self.confidence_thresh = float(getattr(self.cfg.method, 'confidence_thresh', 0.0))
 
         sup_ce_cfg = getattr(self.cfg.method, 'sup_ce_weight', None)
         sup_dice_cfg = getattr(self.cfg.method, 'sup_dice_weight', None)
@@ -56,9 +67,43 @@ class SWDLMethod(BaseMethod):
 
         self.dice_loss = MaskDiceLoss(
             nclass=self.num_classes,
+            include_background=False,
             batch_dice=self.batch_dice,
             ddp=self.is_ddp
         )
+
+        if self.consistency_type != 'mse':
+            if self.num_classes >= 2:
+                bg_weight = float(getattr(self.cfg.method, 'bg_consistency_weight', 0.05))
+                weights = [bg_weight] + [1.0] * (self.num_classes - 1)
+                self.class_weights = torch.tensor(weights, device=self.device).view(1, -1, 1, 1, 1)
+            else:
+                self.class_weights = None
+
+            fg_conf_cfg = getattr(self.cfg.method, 'fg_confidence_max_thresh', None)
+            cons_dice_cfg = getattr(self.cfg.method, 'consistency_dice_weight', None)
+            cons_mse_cfg = getattr(self.cfg.method, 'consistency_mse_weight', None)
+            self.consistency_loss = ConsistencyLoss(
+                consistency_type=self.consistency_type,
+                num_classes=self.num_classes,
+                is_binary=self.is_binary,
+                confidence_thresh=self.confidence_thresh,
+                class_weights=self.class_weights,
+                fg_confidence_max_thresh=(
+                    DEFAULT_FG_CONFIDENCE_MAX_THRESH if fg_conf_cfg is None else float(fg_conf_cfg)
+                ),
+                weight_dice=(
+                    DEFAULT_CONSISTENCY_DICE_WEIGHT if cons_dice_cfg is None else float(cons_dice_cfg)
+                ),
+                weight_mse=(
+                    DEFAULT_CONSISTENCY_MSE_WEIGHT if cons_mse_cfg is None else float(cons_mse_cfg)
+                ),
+                batch_dice=self.batch_dice,
+                ddp=self.is_ddp,
+            )
+        else:
+            self.class_weights = None
+            self.consistency_loss = None
 
     def get_current_consistency_weight(self, epoch: float, iter_num: int = 0) -> float:
         return self.consistency * compute_rampup_factor(
@@ -118,6 +163,11 @@ class SWDLMethod(BaseMethod):
                 loss_sup1 = self._squared_dice_loss(out1_lab, target_lab)
                 loss_sup2 = F.cross_entropy(out2_lab, target_lab)
                 loss_sup = loss_sup1 + loss_sup2
+            elif self.sup_branch_mode == 'soft_differential':
+                # BHSD-adapted Differential Loss: Dec1 pure Dice, Dec2 0.8 CE + 0.2 Dice anchor
+                loss_sup1 = self.dice_loss(out1_lab, target_lab)
+                loss_sup2 = 0.8 * F.cross_entropy(out2_lab, target_lab) + 0.2 * self.dice_loss(out2_lab, target_lab)
+                loss_sup = loss_sup1 + loss_sup2
             else:
                 l_ce1 = F.cross_entropy(out1_lab, target_lab)
                 l_dice1 = self.dice_loss(out1_lab, target_lab)
@@ -142,9 +192,12 @@ class SWDLMethod(BaseMethod):
                     loss_ds = loss_ds + w * (self.sup_ce_weight * l_ce + self.sup_dice_weight * l_dice)
 
             # 3. Stratum-wise consistency between Decoder 1 and Decoder 2
-            prob1 = F.softmax(outputs1, dim=1)
-            prob2 = F.softmax(outputs2, dim=1)
-            loss_cons = torch.mean((prob1 - prob2) ** 2)
+            if self.consistency_loss is not None:
+                loss_cons = self.consistency_loss(outputs1, outputs2)
+            else:
+                prob1 = F.softmax(outputs1, dim=1)
+                prob2 = F.softmax(outputs2, dim=1)
+                loss_cons = torch.mean((prob1 - prob2) ** 2)
 
             loss_step = loss_sup + loss_ds + consistency_weight * loss_cons
 

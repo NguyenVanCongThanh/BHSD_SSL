@@ -12,6 +12,7 @@ import torch.nn.functional as F
 from core.registry import METHODS
 from core.constants import DEFAULT_SUPERVISED_CE_WEIGHT, DEFAULT_SUPERVISED_DICE_WEIGHT
 from methods.base_method import BaseMethod
+from methods.ssl_utils import compute_masked_ce_loss
 from losses import MaskDiceLoss, extract_multiscale_outputs, resolve_ds_weights
 from losses.deep_supervision import downsample_target_for_ds
 from utils.ramps import compute_rampup_factor, resolve_rampup_unit
@@ -30,6 +31,10 @@ class CPSMethod(BaseMethod):
         super(CPSMethod, self).__init__(model, cfg)
 
         self.cps_weight = float(getattr(self.cfg.method, 'cps_weight', 1.5))
+        self.confidence_thresh = float(getattr(self.cfg.method, 'confidence_thresh', 0.0))
+        self.cps_use_dice = bool(getattr(self.cfg.method, 'cps_use_dice', False))
+        self.cps_ce_weight = float(getattr(self.cfg.method, 'cps_ce_weight', 0.5))
+        self.cps_dice_weight = float(getattr(self.cfg.method, 'cps_dice_weight', 0.5))
         self.consistency_rampup = float(getattr(self.cfg.method, 'consistency_rampup', 40.0))
         self.consistency_rampup_unit = resolve_rampup_unit(
             getattr(self.cfg.method, 'consistency_rampup_unit', None),
@@ -70,6 +75,13 @@ class CPSMethod(BaseMethod):
         self.optimizer2 = build_optimizer(self.model2, self.cfg)
 
         self.dice_loss = MaskDiceLoss(nclass=self.num_classes, batch_dice=self.batch_dice, ddp=self.is_ddp)
+        # Pseudo-label Dice retains background anchor to prevent foreground FP dilation
+        self.cps_dice_loss = MaskDiceLoss(
+            nclass=self.num_classes,
+            include_background=True,
+            batch_dice=self.batch_dice,
+            ddp=self.is_ddp,
+        )
         sup_ce_cfg = getattr(self.cfg.method, 'sup_ce_weight', None)
         sup_dice_cfg = getattr(self.cfg.method, 'sup_dice_weight', None)
         self.sup_ce_weight = DEFAULT_SUPERVISED_CE_WEIGHT if sup_ce_cfg is None else float(sup_ce_cfg)
@@ -145,14 +157,39 @@ class CPSMethod(BaseMethod):
         loss_sup1, ds_accum1 = self._compute_multi_scale_sup_loss(lab_logits1, aux1_lab, lab_targets)
         loss_sup2, ds_accum2 = self._compute_multi_scale_sup_loss(lab_logits2, aux2_lab, lab_targets)
 
-        # 2. Cross pseudo-labels from argmax predictions (argmax on logits == argmax on softmax)
+        # 2. Cross pseudo-labels from argmax predictions with optional confidence filtering
         with torch.no_grad():
-            pl1 = torch.argmax(logits1.detach(), dim=1).long()
-            pl2 = torch.argmax(logits2.detach(), dim=1).long()
+            if self.confidence_thresh > 0.0:
+                prob1 = F.softmax(logits1.detach().float(), dim=1)
+                prob2 = F.softmax(logits2.detach().float(), dim=1)
+                conf1, pl1 = torch.max(prob1, dim=1)
+                conf2, pl2 = torch.max(prob2, dim=1)
+                pl1 = pl1.long()
+                pl2 = pl2.long()
+                mask1 = (conf1 >= self.confidence_thresh).float()
+                mask2 = (conf2 >= self.confidence_thresh).float()
+            else:
+                pl1 = torch.argmax(logits1.detach(), dim=1).long()
+                pl2 = torch.argmax(logits2.detach(), dim=1).long()
+                mask1 = None
+                mask2 = None
 
-        # 3. Cross supervision loss
-        loss_cps1 = F.cross_entropy(logits1, pl2)
-        loss_cps2 = F.cross_entropy(logits2, pl1)
+        # 3. Cross supervision loss (canonical CE or BHSD-adapted confidence-filtered CE + Dice)
+        if mask2 is not None:
+            ce_cps1 = compute_masked_ce_loss(logits1, pl2, mask2)
+            ce_cps2 = compute_masked_ce_loss(logits2, pl1, mask1)
+        else:
+            ce_cps1 = F.cross_entropy(logits1, pl2)
+            ce_cps2 = F.cross_entropy(logits2, pl1)
+
+        if self.cps_use_dice:
+            dice_cps1 = self.cps_dice_loss(logits1, pl2, mask=mask2)
+            dice_cps2 = self.cps_dice_loss(logits2, pl1, mask=mask1)
+            loss_cps1 = self.cps_ce_weight * ce_cps1 + self.cps_dice_weight * dice_cps1
+            loss_cps2 = self.cps_ce_weight * ce_cps2 + self.cps_dice_weight * dice_cps2
+        else:
+            loss_cps1 = ce_cps1
+            loss_cps2 = ce_cps2
 
         cur_epoch = iter_num / max(len(self.trainloader), 1)
         cur_weight = self.cps_weight * compute_rampup_factor(
@@ -176,6 +213,8 @@ class CPSMethod(BaseMethod):
         if self.ds_enabled and len(aux1) > 0:
             loss_dict["ds1"] = float(ds_accum1)
             loss_dict["ds2"] = float(ds_accum2)
+        if mask1 is not None and mask2 is not None:
+            loss_dict["plab_conf_ratio"] = float(0.5 * (mask1.mean().item() + mask2.mean().item()))
 
         return total_loss, loss_dict
 

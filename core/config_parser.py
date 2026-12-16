@@ -359,6 +359,7 @@ KNOWN_SECTION_KEYS = {
         'pretrain_pseudo_switch_iter', 'selftrain_pseudo_thresh',
         'perturb_student', 'student_noise_std', 'student_intensity_scale',
         'deep_supervision', 'lambda_', 'lambda_mim', 'mask_ratio', 'cps_weight',
+        'cps_use_dice', 'cps_ce_weight', 'cps_dice_weight',
         'ema_decay', 'ema_schedule', 'u_weight', 'temperature', 'threshold',
         'warmup_epochs', 'warmup_iters', 'min_lr', 'nesterov', 'betas', 'eps',
         'loss_name', 'aux_loss_weight', 'optimizer',
@@ -366,6 +367,7 @@ KNOWN_SECTION_KEYS = {
         'loss_type', 'tversky_alpha', 'tversky_beta', 'focal_gamma', 'ds_rampdown_start',
         'batch_dice', 'ds_zero_lowest_scale', 'ds_downsample_target',
         'mc_t', 'mc_noise_std', 'mc_noise_clamp', 'uncertainty_min_ratio', 'uncertainty_max_ratio',
+        'soft_uncertainty_weight', 'uncertainty_min_weight',
         'conf_threshold', 'noise_std_range', 'intensity_scale_range', 'cutout_prob', 'cutout_size_ratio'
     },
     'logging': {

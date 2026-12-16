@@ -16,6 +16,7 @@ model:
   n_filters: 16
   normalization: "instancenorm"
   has_dropout: true
+  dropout_prob: 0.15
   has_residual: false
 
 method:
@@ -31,13 +32,16 @@ method:
   max_iteration: 15000
   lr_max_iteration: 15000
   batch_dice: false
-  consistency: 1.0
+  consistency: 0.1
   consistency_rampup: 2500.0
   consistency_rampup_unit: "iter"
+  consistency_type: "hybrid"
+  bg_consistency_weight: 0.05
   feedback_steps: 3
   feedback_scale: 0.001
   ds_weights: [0.8, 0.6, 0.4, 0.2, 0.1]
-  original_loss_mode: true
+  original_loss_mode: false
+  sup_branch_mode: "soft_differential"
 
 data:
   patch_size: [32, 256, 256]

@@ -41,7 +41,11 @@ method:
   batch_dice: false
   sup_ce_weight: 0.5
   sup_dice_weight: 0.5
-  cps_weight: 1.5
+  cps_weight: 0.5
+  confidence_thresh: 0.85
+  cps_use_dice: true
+  cps_ce_weight: 0.5
+  cps_dice_weight: 0.5
   consistency_rampup: 2500.0
   consistency_rampup_unit: "iter"
 

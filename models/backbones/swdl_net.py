@@ -165,7 +165,15 @@ class SWDLUpsamplingFunction(nn.Module):
 
 class SWDLEncoder(nn.Module):
     """SWDL Feature Encoder with multi-level feedback receptors matching decoder levels."""
-    def __init__(self, in_channels: int = 1, n_filters: int = 16, normalization: str = 'groupnorm', has_dropout: bool = False, has_residual: bool = False):
+    def __init__(
+        self,
+        in_channels: int = 1,
+        n_filters: int = 16,
+        normalization: str = 'groupnorm',
+        has_dropout: bool = False,
+        has_residual: bool = False,
+        dropout_prob: Optional[float] = None,
+    ):
         super(SWDLEncoder, self).__init__()
         self.has_dropout = has_dropout
         block_cls = ConvBlock if not has_residual else ResidualConvBlock
@@ -183,7 +191,8 @@ class SWDLEncoder(nn.Module):
         self.block_four_dw = DownsamplingConvBlock(n_filters * 8, n_filters * 16, normalization=normalization)
 
         self.block_five = block_cls(3, n_filters * 16, n_filters * 16, normalization=normalization)
-        self.dropout = nn.Dropout3d(p=0.3, inplace=False)
+        enc_drop = 0.3 if dropout_prob is None else float(dropout_prob)
+        self.dropout = nn.Dropout3d(p=enc_drop, inplace=False)
 
     def forward(self, x: torch.Tensor, en: Optional[List[torch.Tensor]] = None) -> List[torch.Tensor]:
         if en is not None and len(en) == 5:
@@ -224,7 +233,16 @@ class SWDLEncoder(nn.Module):
 
 class SWDLDecoder(nn.Module):
     """Decoder incorporating SWDLUpsamplingFunction for stratum-wise reconstruction."""
-    def __init__(self, num_classes: int = 6, n_filters: int = 16, normalization: str = 'groupnorm', has_dropout: bool = False, has_residual: bool = False, up_type: int = 0):
+    def __init__(
+        self,
+        num_classes: int = 6,
+        n_filters: int = 16,
+        normalization: str = 'groupnorm',
+        has_dropout: bool = False,
+        has_residual: bool = False,
+        up_type: int = 0,
+        dropout_prob: Optional[float] = None,
+    ):
         super(SWDLDecoder, self).__init__()
         self.up_type = up_type
         self.has_dropout = has_dropout
@@ -243,7 +261,8 @@ class SWDLDecoder(nn.Module):
         self.block_nine = block_cls(1, n_filters, n_filters, normalization=normalization)
 
         self.out_conv = nn.Conv3d(n_filters, num_classes, kernel_size=1, padding=0)
-        self.dropout = nn.Dropout3d(p=0.5, inplace=False)
+        dec_drop = 0.5 if dropout_prob is None else float(dropout_prob)
+        self.dropout = nn.Dropout3d(p=dec_drop, inplace=False)
 
     def forward(self, features: List[torch.Tensor], f1: Optional[List[torch.Tensor]] = None) -> Tuple[torch.Tensor, List[torch.Tensor]]:
         x1, x2, x3, x4, x5 = features[0], features[1], features[2], features[3], features[4]
@@ -331,7 +350,8 @@ class SWDLNet(nn.Module):
         n_filters: int = 16,
         normalization: str = 'groupnorm',
         has_dropout: bool = False,
-        has_residual: bool = False
+        has_residual: bool = False,
+        dropout_prob: Optional[float] = None,
     ):
         super(SWDLNet, self).__init__()
         self.num_classes = num_classes
@@ -341,7 +361,8 @@ class SWDLNet(nn.Module):
             n_filters=n_filters,
             normalization=normalization,
             has_dropout=has_dropout,
-            has_residual=has_residual
+            has_residual=has_residual,
+            dropout_prob=dropout_prob,
         )
         self.decoder1 = SWDLDecoder(
             num_classes=num_classes,
@@ -349,7 +370,8 @@ class SWDLNet(nn.Module):
             normalization=normalization,
             has_dropout=has_dropout,
             has_residual=has_residual,
-            up_type=0
+            up_type=0,
+            dropout_prob=dropout_prob,
         )
         self.decoder2 = SWDLDecoder(
             num_classes=num_classes,
@@ -357,7 +379,8 @@ class SWDLNet(nn.Module):
             normalization=normalization,
             has_dropout=has_dropout,
             has_residual=has_residual,
-            up_type=1
+            up_type=1,
+            dropout_prob=dropout_prob,
         )
         self.sideconv = SWDLSideConv(num_classes=num_classes, n_filters=n_filters)
 
