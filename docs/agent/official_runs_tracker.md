@@ -1,7 +1,7 @@
 # Official Runs Tracker (Human & AI Agent Runbook)
 
 - **Nguồn dữ liệu máy đọc đồng bộ:** [`official_runs_manifest.json`](official_runs_manifest.json)
-- **Cập nhật lần cuối:** 2026-12-13
+- **Cập nhật lần cuối:** 2026-12-16
 - **Chuẩn khóa chung:** `bhsd-fold0-optimal` (`[2.715, 0.488, 0.488]` mm), Fold 0, `InstanceNorm3d`, `aug_preset=nnunet` (`aug_mirror_z=false`, `p_fg=0.5`), `AMP FP16`, **15.000 bước**, `seed=1337`.
 
 ---
@@ -12,20 +12,22 @@ Chỉ lấy lệnh mới từ `official_runs` trong manifest. Các mục binary 
 
 | Đợt | ID | L | U | Trọng số validation | Trạng thái | Tài khoản / thời gian | W&B / DSC / P / R |
 |---|---|---:|---:|---|---|---|---|
-| 1 | V2-SUPERVISED-8L | 8 | 0 | net | pending | — | — |
-| 1 | V2-SUPERVISED-31L | 31 | 0 | net | pending | — | — |
-| 2 | V2-MEAN_TEACHER-8L | 8 | 146 | ema_net | pending | — | — |
-| 2 | V2-CPS-8L | 8 | 146 | net | pending | — | — |
-| 2 | V2-UAMT-8L | 8 | 146 | ema_net | pending | — | — |
+| 1 | V2-SUPERVISED-8L | 8 | 0 | net | done | — | `di71mqfd` / 48.52 / 62.21 / 62.77 @ 10000 |
+| 1 | V2-SUPERVISED-31L | 31 | 0 | net | done | — | `b7bk0w1a` / 52.76 / 63.17 / 67.66 @ 14000 |
+| 2 | V2-MEAN_TEACHER-8L | 8 | 146 | ema_net | done | — | `nnl423ai` / 48.82 / 57.19 / 66.42 @ 7000 |
+| 2 | V2-CPS-8L | 8 | 146 | net | done | — | `l91bwufn` / 52.83 / 69.09 / 63.23 @ 6000 |
+| 2 | V2-UAMT-8L | 8 | 146 | ema_net | done | — | `2y587z1i` / 50.29 / 63.31 / 67.93 @ 15000 |
 | 2 | V2-BCP-8L | 8 | 146 | ema_net (self_train) | pending | — | — |
-| 2 | V2-MEAN_TEACHER-31L | 31 | 123 | ema_net | pending | — | — |
+| 2 | V2-MEAN_TEACHER-31L | 31 | 123 | ema_net | done | — | `6hizxqy8` / 55.60 / 67.94 / 69.09 @ 14000 |
 | 2 | V2-CPS-31L | 31 | 123 | net | pending | — | — |
-| 2 | V2-UAMT-31L | 31 | 123 | ema_net | pending | — | — |
+| 2 | V2-UAMT-31L | 31 | 123 | ema_net | done | — | `x4f75pam` / 51.51 / 59.80 / 71.55 @ 10500 |
 | 2 | V2-BCP-31L | 31 | 123 | ema_net (self_train) | pending | — | — |
-| 3 | V2-LEFED-8L | 8 | 146 | net | pending | — | — |
+| 3 | V2-LEFED-8L | 8 | 146 | net | running | — | `ly1vu780` / 50.74 / 59.16 / 68.40 @ 13500 |
 | 3 | V2-SWDL-8L | 8 | 146 | net | pending | — | — |
 | 3 | V2-LEFED-31L | 31 | 123 | net | pending | — | — |
 | 3 | V2-SWDL-31L | 31 | 123 | net | pending | — | — |
+
+Đối chiếu [W&B ngày 16/12](../analysis/binary-v2-20261216.md). DSC/P/R cùng bước Best, tạm thời nếu còn chạy. Chưa xác nhận tài khoản và thời điểm submit Kaggle. Manifest lưu riêng thời điểm tạo run W&B. UA-MT dùng dropout 0,5 theo giao thức. BCP 8L có hai bản triển khai, BCP 31L khác cấu hình, SWDL 8L dừng ở 10k và LeFeD 31L đang chạy chặng 8k. Các phiên này có trong báo cáo, chưa chốt cho hàng 15k tương ứng. Kiểm tra trước khi gửi lại bất kỳ hàng pending nào.
 
 ### Thứ tự đối sánh trong luận văn
 
