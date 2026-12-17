@@ -9,6 +9,7 @@ Integrates:
 - Deep supervision across all hierarchical feature levels.
 """
 
+import math
 from typing import Dict, Tuple, List, Optional, Iterator
 import torch
 import torch.nn as nn
@@ -22,15 +23,16 @@ from core.constants import (
     DEFAULT_SUPERVISED_CE_WEIGHT,
     DEFAULT_SUPERVISED_DICE_WEIGHT,
 )
-from methods.base_method import BaseMethod
+from methods.feedback import FeedbackMethod
 from losses import MaskDiceLoss, ConsistencyLoss
+from losses.deep_supervision import resolve_ds_weights
 from utils.ramps import compute_rampup_factor, resolve_rampup_unit
 
 DEFAULT_SWDL_DS_WEIGHTS = [0.8, 0.6, 0.4, 0.2, 0.1]
 
 
 @METHODS.register("swdl")
-class SWDLMethod(BaseMethod):
+class SWDLMethod(FeedbackMethod):
     """
     SWDL Semi-Supervised Learning Framework:
     - Multi-step feedback loop (default 3 steps per batch).
@@ -51,10 +53,23 @@ class SWDLMethod(BaseMethod):
             default_unit='epoch',
         )
         self.feedback_steps = int(getattr(self.cfg.method, 'feedback_steps', 3))
+        if self.feedback_steps < 1:
+            raise ValueError('feedback_steps must be positive')
+        self.feedback_update_mode = str(getattr(self.cfg.method, 'feedback_update_mode', 'sequential')).strip().lower()
+        if self.feedback_update_mode not in ('sequential', 'accumulate'):
+            raise ValueError(f'Invalid feedback_update_mode: {self.feedback_update_mode}')
         self.feedback_scale = float(getattr(self.cfg.method, 'feedback_scale', 1e-3))
         self.ds_weights = getattr(self.cfg.method, 'ds_weights', DEFAULT_SWDL_DS_WEIGHTS)
         self.original_loss_mode = bool(getattr(self.cfg.method, 'original_loss_mode', False))
         self.sup_branch_mode = str(getattr(self.cfg.method, 'sup_branch_mode', 'standard')).lower()
+
+        # Preserve raw side-head weights for legacy presets without a DS budget.
+        ds_budget = getattr(self.cfg.method, 'ds_loss_weight', None)
+        if ds_budget is not None and not self.original_loss_mode:
+            ds_budget = float(ds_budget)
+            if not math.isfinite(ds_budget) or ds_budget < 0:
+                raise ValueError('ds_loss_weight must be finite and nonnegative')
+            self.ds_weights = [ds_budget * w for w in resolve_ds_weights(5, self.ds_weights)]
 
         swdl_cons_type = getattr(self.cfg.method, 'consistency_type', None)
         self.consistency_type = str(swdl_cons_type).lower() if swdl_cons_type is not None else 'mse'
@@ -167,7 +182,7 @@ class SWDLMethod(BaseMethod):
                 # BHSD-adapted Differential Loss: Dec1 pure Dice, Dec2 0.8 CE + 0.2 Dice anchor
                 loss_sup1 = self.dice_loss(out1_lab, target_lab)
                 loss_sup2 = 0.8 * F.cross_entropy(out2_lab, target_lab) + 0.2 * self.dice_loss(out2_lab, target_lab)
-                loss_sup = loss_sup1 + loss_sup2
+                loss_sup = 0.5 * (loss_sup1 + loss_sup2)
             else:
                 l_ce1 = F.cross_entropy(out1_lab, target_lab)
                 l_dice1 = self.dice_loss(out1_lab, target_lab)
@@ -209,26 +224,6 @@ class SWDLMethod(BaseMethod):
                 'weight': float(consistency_weight),
             }
 
-    @staticmethod
-    def _mean_logs(steps) -> Dict[str, float]:
-        n = float(len(steps))
-        keys = list(steps[0][1].keys())
-        tensor_keys: List[str] = []
-        tensor_means: List[torch.Tensor] = []
-        result: Dict[str, float] = {}
-        for key in keys:
-            vals = [log[key] for _, log in steps]
-            if isinstance(vals[0], torch.Tensor):
-                tensor_keys.append(key)
-                tensor_means.append(torch.stack([v.float() for v in vals]).mean())
-            else:
-                result[key] = float(sum(vals) / n)
-        if tensor_means:
-            synced = torch.stack(tensor_means).detach().cpu().tolist()
-            for key, val in zip(tensor_keys, synced):
-                result[key] = float(val)
-        return result
-
     def train_step(
         self,
         sampled_batch: Dict,
@@ -238,19 +233,3 @@ class SWDLMethod(BaseMethod):
         steps = list(self._feedback_steps(sampled_batch, iter_num, mim_mask))
         mean_loss = sum(loss for loss, _ in steps) / len(steps)
         return mean_loss, self._mean_logs(steps)
-
-    def optimize_batch(self, sampled_batch, iter_num, mim_mask=None, step_fn=None):
-        """Execute gradient updates across feedback steps with AMP support."""
-        if step_fn is not None and step_fn != self.train_step:
-            return super().optimize_batch(sampled_batch, iter_num, mim_mask, step_fn)
-        steps = []
-        generator = self._feedback_steps(sampled_batch, iter_num, mim_mask)
-        while True:
-            with torch.amp.autocast(self.device.type, enabled=self.use_amp):
-                try:
-                    loss, logs = next(generator)
-                except StopIteration:
-                    break
-            self.apply_gradients(loss, iter_num)
-            steps.append((loss.detach(), logs))
-        return steps[-1][0], self._mean_logs(steps)

@@ -23,7 +23,7 @@ method:
   name: "swdl"
   optimizer: "sgd"
   base_lr: 0.01
-  momentum: 0.9
+  momentum: 0.99
   nesterov: true
   weight_decay: 0.00003
   clip_norm: 12.0
@@ -37,8 +37,12 @@ method:
   consistency_rampup_unit: "iter"
   consistency_type: "hybrid"
   bg_consistency_weight: 0.05
-  feedback_steps: 3
+  consistency_dice_weight: 0.5
+  consistency_mse_weight: 0.5
+  feedback_steps: 2
+  feedback_update_mode: "accumulate"
   feedback_scale: 0.001
+  ds_loss_weight: 0.5
   ds_weights: [0.8, 0.6, 0.4, 0.2, 0.1]
   original_loss_mode: false
   sup_branch_mode: "soft_differential"

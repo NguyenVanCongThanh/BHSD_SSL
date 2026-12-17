@@ -274,6 +274,34 @@ class TestSWDLContracts(unittest.TestCase):
             for key in ("total", "supervised", "consistency", "weight"):
                 self.assertIn(key, logs)
 
+    def test_swdl_aligned_feedback_budget(self):
+        from methods.swdl import SWDLMethod
+        from models.backbones.swdl_net import SWDLNet
+
+        cfg = load_config(config_path="configs/experiments/bhsd_swdl_binary_fsl_aligned_fold0.yaml",
+                          method_config="swdl")
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg.experiment.exp_dir = tmp
+            cfg.experiment.amp = False
+            cfg.data.batch_size, cfg.data.labeled_bs = 4, 2
+            model = SWDLNet(in_channels=1, num_classes=2, n_filters=4)
+            trainer = _build_trainer(SWDLMethod, cfg, model=model, shape=(16, 16, 16))
+            self.assertEqual(trainer.feedback_update_mode, "accumulate")
+            self.assertEqual(trainer.optimizer.param_groups[0]["momentum"], 0.99)
+            self.assertEqual((trainer.consistency_loss.weight_dice, trainer.consistency_loss.weight_mse),
+                             (0.5, 0.5))
+            np.testing.assert_allclose(trainer.ds_weights, np.array([8, 6, 4, 2, 1]) / 42)
+            batch = _make_batch(shape=(16, 16, 16))
+            batch["label"][2:] = -1
+            passes, updates = [], []
+            model.register_forward_hook(lambda m, args, out: passes.append(args[1] is not None))
+            trainer.optimizer.register_step_post_hook(lambda *args: updates.append(True))
+            loss, logs = trainer.optimize_batch(batch, iter_num=3000)
+            self.assertTrue(torch.isfinite(loss))
+            self.assertAlmostEqual(loss.item(), logs["total"], places=5)
+            self.assertEqual(passes, [False, True])
+            self.assertEqual(len(updates), 1)
+
     def test_swdl_original_loss_mode_and_unclipped_gradients(self):
         from core.config_parser import load_config
         from methods.swdl import SWDLMethod

@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-17",
   "protocol_lock": {
     "dataset": "thnhnguynvncng/bhsd-fold0-optimal",
     "spacing_mm": [
@@ -370,16 +370,18 @@
       "validation_weights": "net",
       "build_cmd": "python3 tools/kaggle/kaggle_ctl.py build --notebook lefed --setting vnet5 --task binary --labelnum 8 --max-iteration 15000",
       "push_cmd_template": "python3 tools/kaggle/kaggle_ctl.py push --account <ACCOUNT> --notebook lefed --setting vnet5 --task binary --labelnum 8 --max-iteration 15000",
-      "status": "running",
+      "status": "done",
       "kaggle_account": null,
       "submitted_at": null,
       "wandb_run_id": "ly1vu780",
-      "best_dsc": null,
-      "precision": null,
-      "recall": null,
+      "best_dsc": 50.74,
+      "precision": 59.16,
+      "recall": 68.4,
       "thesis_synced": false,
       "source_revision": "02a238f23a79d334b3676025738ce926c39319eb",
-      "wandb_created_at": "2026-12-14T20:57:41Z"
+      "wandb_created_at": "2026-12-14T20:57:41Z",
+      "best_iter": 13500,
+      "final_dsc": 49.88
     },
     {
       "run_id": "V2-SWDL-8L",
@@ -432,14 +434,15 @@
       "validation_weights": "net",
       "build_cmd": "python3 tools/kaggle/kaggle_ctl.py build --notebook lefed --setting vnet5 --task binary --labelnum 31 --max-iteration 15000",
       "push_cmd_template": "python3 tools/kaggle/kaggle_ctl.py push --account <ACCOUNT> --notebook lefed --setting vnet5 --task binary --labelnum 31 --max-iteration 15000",
-      "status": "pending",
+      "status": "running",
       "kaggle_account": null,
       "submitted_at": null,
-      "wandb_run_id": null,
+      "wandb_run_id": "z6rxg9i9",
       "best_dsc": null,
       "precision": null,
       "recall": null,
-      "thesis_synced": false
+      "thesis_synced": false,
+      "wandb_created_at": "2026-12-16T07:43:32Z"
     },
     {
       "run_id": "V2-SWDL-31L",

@@ -1,7 +1,7 @@
 # Official Runs Tracker (Human & AI Agent Runbook)
 
 - **Nguồn dữ liệu máy đọc đồng bộ:** [`official_runs_manifest.json`](official_runs_manifest.json)
-- **Cập nhật lần cuối:** 2026-12-16
+- **Cập nhật lần cuối:** 2026-12-17
 - **Chuẩn khóa chung:** `bhsd-fold0-optimal` (`[2.715, 0.488, 0.488]` mm), Fold 0, `InstanceNorm3d`, `aug_preset=nnunet` (`aug_mirror_z=false`, `p_fg=0.5`), `AMP FP16`, **15.000 bước**, `seed=1337`.
 
 ---
@@ -22,12 +22,14 @@ Chỉ lấy lệnh mới từ `official_runs` trong manifest. Các mục binary 
 | 2 | V2-CPS-31L | 31 | 123 | net | pending | — | — |
 | 2 | V2-UAMT-31L | 31 | 123 | ema_net | done | — | `x4f75pam` / 51.51 / 59.80 / 71.55 @ 10500 |
 | 2 | V2-BCP-31L | 31 | 123 | ema_net (self_train) | pending | — | — |
-| 3 | V2-LEFED-8L | 8 | 146 | net | running | — | `ly1vu780` / 50.74 / 59.16 / 68.40 @ 13500 |
+| 3 | V2-LEFED-8L | 8 | 146 | net | done | — | `ly1vu780` / 50.74 / 59.16 / 68.40 @ 13500 · Final 49.88 |
 | 3 | V2-SWDL-8L | 8 | 146 | net | pending | — | — |
-| 3 | V2-LEFED-31L | 31 | 123 | net | pending | — | — |
+| 3 | V2-LEFED-31L | 31 | 123 | net | running | — | `z6rxg9i9` / 53.21 / 69.55 / 64.83 @ 10500 |
 | 3 | V2-SWDL-31L | 31 | 123 | net | pending | — | — |
 
-Đối chiếu [W&B ngày 16/12](../analysis/binary-v2-20261216.md). DSC/P/R cùng bước Best, tạm thời nếu còn chạy. Chưa xác nhận tài khoản và thời điểm submit Kaggle. Manifest lưu riêng thời điểm tạo run W&B. UA-MT dùng dropout 0,5 theo giao thức. BCP 8L có hai bản triển khai, BCP 31L khác cấu hình, SWDL 8L dừng ở 10k và LeFeD 31L đang chạy chặng 8k. Các phiên này có trong báo cáo, chưa chốt cho hàng 15k tương ứng. Kiểm tra trước khi gửi lại bất kỳ hàng pending nào.
+Đối chiếu [W&B ngày 16/12](../analysis/binary-v2-20261216.md). DSC/P/R cùng bước Best, tạm thời nếu còn chạy. Chưa xác nhận tài khoản và thời điểm submit Kaggle. Manifest lưu riêng thời điểm tạo run W&B. UA-MT dùng dropout 0,5 theo giao thức. BCP 8L có hai bản triển khai, BCP 31L khác cấu hình, SWDL 8L cũ dừng ở 10k. Các phiên này có trong báo cáo, chưa chốt cho hàng 15k tương ứng. Kiểm tra trước khi gửi lại bất kỳ hàng pending nào.
+
+Ngày 17/12, LeFeD 31L đã tiếp tục tới mục tiêu 15k. SWDL mới cần chạy từ đầu với 2 lượt forward và 1 cập nhật mỗi batch. Nếu tách 8k + 7k, đặt `--lr-max-iteration 15000` ngay từ đầu rồi resume `latest` của chính phiên mới với `--max-iteration 15000`.
 
 ### Thứ tự đối sánh trong luận văn
 
