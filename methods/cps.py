@@ -209,12 +209,17 @@ class CPSMethod(BaseMethod):
             "sup2": float(loss_sup2.item()),
             "cps1": float(loss_cps1.item()),
             "cps2": float(loss_cps2.item()),
+            "plab_fg_ratio": float(0.5 * ((pl1 > 0).float().mean().item() + (pl2 > 0).float().mean().item())),
+            "plab_agreement": float((pl1 == pl2).float().mean().item()),
         }
         if self.ds_enabled and len(aux1) > 0:
             loss_dict["ds1"] = float(ds_accum1)
             loss_dict["ds2"] = float(ds_accum2)
         if mask1 is not None and mask2 is not None:
             loss_dict["plab_conf_ratio"] = float(0.5 * (mask1.mean().item() + mask2.mean().item()))
+            loss_dict["plab_conf_fg_ratio"] = float(
+                0.5 * (((pl1 > 0).float() * mask1).mean().item() + ((pl2 > 0).float() * mask2).mean().item())
+            )
 
         return total_loss, loss_dict
 

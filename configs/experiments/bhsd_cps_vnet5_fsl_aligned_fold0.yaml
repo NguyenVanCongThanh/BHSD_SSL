@@ -41,7 +41,7 @@ method:
   batch_dice: false
   sup_ce_weight: 0.5
   sup_dice_weight: 0.5
-  cps_weight: 0.5
+  cps_weight: 0.25
   confidence_thresh: 0.85
   cps_use_dice: true
   cps_ce_weight: 0.5
