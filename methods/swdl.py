@@ -192,7 +192,7 @@ class SWDLMethod(FeedbackMethod):
                 l_dice2 = self.dice_loss(out2_lab, target_lab)
                 loss_sup2 = self.sup_ce_weight * l_ce2 + self.sup_dice_weight * l_dice2
 
-                loss_sup = loss_sup1 + loss_sup2
+                loss_sup = 0.5 * (loss_sup1 + loss_sup2)
 
             # 2. Multi-level deep supervision
             loss_ds = torch.tensor(0.0, device=self.device)

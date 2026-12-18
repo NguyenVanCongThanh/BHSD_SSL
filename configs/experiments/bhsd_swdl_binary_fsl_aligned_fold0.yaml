@@ -45,7 +45,7 @@ method:
   ds_loss_weight: 0.5
   ds_weights: [0.8, 0.6, 0.4, 0.2, 0.1]
   original_loss_mode: false
-  sup_branch_mode: "soft_differential"
+  sup_branch_mode: "standard"
 
 data:
   patch_size: [32, 256, 256]
